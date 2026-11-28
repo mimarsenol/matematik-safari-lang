@@ -12,12 +12,12 @@
   .tbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #cfe2ff}
   .qcard .qtext,.qcard .ctq{cursor:pointer}
   #tahta{position:fixed;inset:0;z-index:25;background:#fffdf6;display:flex;flex-direction:column;touch-action:none}
-  #tahta .tw{position:absolute;left:14px;top:calc(12px + env(safe-area-inset-top));right:14px;pointer-events:none;z-index:1;
+  #tahta .tw{position:absolute;left:50%;transform:translateX(-50%);text-align:center;top:calc(12px + env(safe-area-inset-top));pointer-events:none;z-index:1;
     font-family:'Kalam','Segoe Print','Comic Sans MS','Chalkboard SE',cursive;font-weight:700;color:#0b2a78}
   #tahta .tw{font-size:30px;width:max-content;max-width:none}
   #tahta .tw .qt{font-size:1em;line-height:1.25}
   #tahta .tw .qt *{font-family:inherit}
-  #tahta .tw .vis{display:block;margin:10px 0 0 6px}
+  #tahta .tw .vis{display:flex;justify-content:center;margin:10px auto 0}
   #tahta .tw .aa{font-family:'Kalam','Segoe Print','Comic Sans MS',cursive;font-size:1.3em;color:#0b2a78}
   #tahta .tw .aa .q{visibility:hidden}          /* cevap yeri boş kalsın: çocuk oraya yazar */
   #tahta canvas{z-index:2}

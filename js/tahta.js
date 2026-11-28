@@ -14,10 +14,11 @@
   #tahta{position:fixed;inset:0;z-index:25;background:#fffdf6;display:flex;flex-direction:column;touch-action:none}
   #tahta .tw{position:absolute;left:14px;top:calc(12px + env(safe-area-inset-top));right:14px;pointer-events:none;z-index:1;
     font-family:'Kalam','Segoe Print','Comic Sans MS','Chalkboard SE',cursive;font-weight:700;color:#0b2a78}
-  #tahta .tw .qt{font-size:30px;line-height:1.25}
+  #tahta .tw{font-size:30px;width:max-content;max-width:none}
+  #tahta .tw .qt{font-size:1em;line-height:1.25}
   #tahta .tw .qt *{font-family:inherit}
   #tahta .tw .vis{display:block;margin:10px 0 0 6px}
-  #tahta .tw .aa{font-family:'Kalam','Segoe Print','Comic Sans MS',cursive;font-size:38px;color:#0b2a78}
+  #tahta .tw .aa{font-family:'Kalam','Segoe Print','Comic Sans MS',cursive;font-size:1.3em;color:#0b2a78}
   #tahta .tw .aa .q{visibility:hidden}          /* cevap yeri boş kalsın: çocuk oraya yazar */
   #tahta canvas{z-index:2}
   #tahta .tc{flex:1;position:relative;overflow:hidden}
@@ -75,7 +76,21 @@
     const cv = board.querySelector('canvas'), ctx = cv.getContext('2d');
     let color = '#1f2a44', erase = false, cur = null, penSeen = false;
 
+    // Soruyu ekrana uygun büyüklükte yaz: genişliğe sığsın, tahtanın en çok ~%42'sini kaplasın
+    function fitQ() {
+      const tw = board.querySelector('.tw'), box = board.querySelector('.tc').getBoundingClientRect();
+      tw.style.fontSize = '30px'; tw.style.whiteSpace = 'nowrap';
+      let w = tw.scrollWidth, h = tw.scrollHeight;
+      const maxW = box.width - 28, maxH = box.height * .42;
+      if (w > maxW * 1.6) {                 // çok uzun yazı: satıra bölünmesine izin ver, sonra yeniden ölç
+        tw.style.whiteSpace = 'normal'; tw.style.width = maxW + 'px'; w = Math.min(tw.scrollWidth, maxW); h = tw.scrollHeight;
+      } else tw.style.width = '';
+      const k = Math.max(.55, Math.min(2.4, maxW / w, maxH / h));
+      tw.style.fontSize = Math.round(30 * k) + 'px';
+      if (tw.style.whiteSpace === 'normal') tw.style.width = maxW + 'px';
+    }
     function size() {
+      fitQ();
       const r = cv.getBoundingClientRect(), dpr = Math.min(3, window.devicePixelRatio || 1);
       cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0); redraw();

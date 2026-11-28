@@ -12,13 +12,17 @@
   .tbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #cfe2ff}
   .qcard .qtext,.qcard .ctq{cursor:pointer}
   #tahta{position:fixed;inset:0;z-index:25;background:#fffdf6;display:flex;flex-direction:column;touch-action:none}
-  #tahta .tq{flex:none;padding:calc(8px + env(safe-area-inset-top)) 12px 6px;background:#fff;border-bottom:3px solid #e9e1cf;text-align:center;max-height:38vh;overflow:auto}
-  #tahta .tq .qt{font-weight:800;font-size:24px;line-height:1.25}
-  #tahta .tq .vis{margin:4px auto 0}
-  #tahta .tq .aa{font-size:24px}
+  #tahta .tw{position:absolute;left:14px;top:calc(12px + env(safe-area-inset-top));right:14px;pointer-events:none;z-index:1;
+    font-family:'Kalam','Segoe Print','Comic Sans MS','Chalkboard SE',cursive;font-weight:700;color:#0b2a78}
+  #tahta .tw .qt{font-size:30px;line-height:1.25}
+  #tahta .tw .qt *{font-family:inherit}
+  #tahta .tw .vis{display:block;margin:10px 0 0 6px}
+  #tahta .tw .aa{font-family:'Kalam','Segoe Print','Comic Sans MS',cursive;font-size:38px;color:#0b2a78}
+  #tahta .tw .aa .q{visibility:hidden}          /* cevap yeri boş kalsın: çocuk oraya yazar */
+  #tahta canvas{z-index:2}
   #tahta .tc{flex:1;position:relative;overflow:hidden}
-  #tahta canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair;
-    background-color:#fffdf6;background-image:linear-gradient(rgba(80,120,200,.14) 1px,transparent 1px),linear-gradient(90deg,rgba(80,120,200,.14) 1px,transparent 1px);background-size:28px 28px}
+  #tahta canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair;background:transparent}
+  #tahta .tc{background-color:#fffdf6;background-image:linear-gradient(rgba(80,120,200,.14) 1px,transparent 1px),linear-gradient(90deg,rgba(80,120,200,.14) 1px,transparent 1px);background-size:28px 28px}
   #tahta .tbar{flex:none;display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:#fff;border-top:3px solid #e9e1cf}
   #tahta .tbar button{min-width:46px;height:46px;border-radius:14px;background:#f4f1ea;font-size:22px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 10px}
   #tahta .tbar button.on{outline:3px solid var(--pri,#ff8a3d);background:#fff}
@@ -55,8 +59,8 @@
     const card = view.querySelector('.qcard');
     const q = qNode(), vis = card && card.querySelector(':scope > .vis');
     board = document.createElement('div'); board.id = 'tahta';
-    board.innerHTML = `<div class="tq"><div class="qt">${q ? q.innerHTML : ''}</div>${vis ? `<div class="vis">${vis.innerHTML}</div>` : ''}</div>
-      <div class="tc"><canvas></canvas></div>
+    // Soru, kareli kâğıdın üstüne el yazısıyla yazılır; çocuk hemen yanına/altına yazarak çözer
+    board.innerHTML = `<div class="tc"><div class="tw"><div class="qt">${q ? q.innerHTML : ''}</div>${vis ? `<div class="vis">${vis.innerHTML}</div>` : ''}</div><canvas></canvas></div>
       <div class="tbar">
         <button data-c="#1f2a44" class="on" aria-label="Siyah kalem"><i class="dot" style="background:#1f2a44"></i></button>
         <button data-c="#1565c0" aria-label="Mavi kalem"><i class="dot" style="background:#1565c0"></i></button>

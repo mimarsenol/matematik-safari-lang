@@ -2,7 +2,8 @@
 /* =========================================================
    Çarpım Tablosu Serisi (Zebra Çizgi) — kilit.js'ten sonra, en son yüklenir.
    - 1×1 … 10×10 arasındaki 100 olgunun her biri ayrı takip edilir (S.ct.f["7x8"]).
-   - Bir olgu, 3 FARKLI GÜNDE hızlı (≤ 5 sn) ve doğru cevaplanınca "öğrenildi" sayılır.
+   - Bir olgu 3 kez doğru cevaplanınca "öğrenildi" (yeşil) sayılır; süre şartı yok (hızlılar ⚡ ile gösterilir).
+     Yanlış cevap öğrenme sayacını 2 geri alır ve "zorlanıyor"a (kırmızı) iter; yavaş ama doğru cevap kırmızıyı azaltır.
    - Aralıklı tekrar: hızlı doğru → kutu bir üst basamağa (1-2-4-7-14 gün sonra tekrar);
      yavaş doğru → ertesi gün; yanlış → kutu sıfırlanır, aynı turda 3 soru sonra yeniden sorulur.
      Zorlanılan ve vakti gelen olgular soru seçiminde daha ağır basar.
@@ -15,7 +16,8 @@
    ========================================================= */
 (function () {
   const FAST = 5000;                 // ms: bu sürenin altında doğru = hızlı
-  const DAYS_NEEDED = 3;             // öğrenildi sayılması için gereken farklı gün
+  const NEED = 3;                    // öğrenildi sayılması için gereken doğru sayısı
+  const DAYS_NEEDED = NEED;          // (eski ad; aralıklı tekrar günleri için)
   const INT = [0, 1, 2, 4, 7, 14];   // kutu → kaç gün sonra tekrar
   const ROUND = 12, MASTER_ROUND = 20, REVIEW_ROUND = 10;
   const ANI = '🦓', ANIMAL = T('Zebra Çizgi');
@@ -25,13 +27,18 @@
   const D = () => {
     if (!S.ct || typeof S.ct !== 'object') S.ct = {};
     const d = S.ct; d.f = d.f || {}; d.lv = d.lv || {}; d.tm = d.tm || {};
+    // Eski kurallardan geçiş (bir kez): yavaş-doğru cevapların artırdığı zorluk puanı sıfırlanır,
+    // yalnız son cevabı yanlış olanlar "zorlanıyor"da kalır; öğrenme sayacı doğru sayısından başlar.
+    if (!d.v2) { Object.values(d.f).forEach(f => { if (f && typeof f.k !== 'number') { f.k = Math.min(6, f.c || 0); f.h = f.l === 'w' ? 2 : 0; } }); d.v2 = 1; }
     return d;
   };
   const dayNum = () => { const d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 864e5); };
   const K = (a, b) => a + 'x' + b;
   const ALL = []; for (let a = 1; a <= 10; a++) for (let b = 1; b <= 10; b++) ALL.push([a, b]);
   const tableFacts = k => ALL.filter(([a, b]) => a === k || b === k);
-  const learnedF = f => !!f && (f.d || []).length >= DAYS_NEEDED && (f.h || 0) < 2;
+  // Öğrenme sayacı k: doğru +1 (en çok 6), yanlış −2. Eski kayıtlarda k yoksa doğru sayısından başlatılır.
+  const kOf = f => (typeof f.k === 'number' ? f.k : Math.min(6, f.c || 0));
+  const learnedF = f => !!f && kOf(f) >= NEED && (f.h || 0) < 2;
   function status(f) {
     if (!f || !f.n) return 'new';
     if (learnedF(f)) return 'ok';
@@ -51,19 +58,19 @@
     const d = D(), key = K(a, b), day = today(), dn = dayNum();
     const f = d.f[key] || (d.f[key] = { n: 0, c: 0, w: 0, h: 0, b: 0, d: [], due: 0, t: 0 });
     const wasLearned = learnedF(f);
+    if (typeof f.k !== 'number') f.k = Math.min(6, f.c || 0);
     f.n++;
     const fast = ok && ms <= FAST;
-    if (ok) { f.c++; f.t = Math.round(f.t ? f.t * .6 + ms * .4 : ms); }
+    if (ok) { f.c++; f.k = Math.min(6, f.k + 1); f.t = Math.round(f.t ? f.t * .6 + ms * .4 : ms); }
     if (fast) {
       f.h = Math.max(0, f.h - 1);
       if (!f.d.includes(day)) { f.d.push(day); f.d = f.d.slice(-6); f.b = Math.min(5, f.b + 1); }
       f.due = dn + INT[f.b]; f.l = 'f';
     } else if (ok) {
-      f.h = Math.min(6, f.h + 1); f.due = dn + 1; f.l = 's';
+      f.h = Math.max(0, f.h - 1); f.due = dn + 1; f.l = 's';     // yavaş ama doğru: kırmızıyı azaltır
     } else {
       f.w++; f.h = Math.min(6, f.h + 2); f.b = 0; f.due = dn; f.l = 'w';
-      // Öğrenilmiş bir olgu yanlışsa: bir gün daha hızlı doğru gerekir
-      if (wasLearned) f.d = f.d.filter(x => x !== day).slice(-(DAYS_NEEDED - 1));
+      f.k = Math.max(0, f.k - 2);                                  // yanlış: öğrenme sayacı 2 geri
     }
     f.ld = day;
     return { fast, nowLearned: !wasLearned && learnedF(f) };
@@ -171,9 +178,9 @@
   function factInfo(a, b) {
     const f = fact(a, b), st = status(f);
     const lbl = { ok: T('✅ Öğrendin!'), mid: T('🟡 Öğreniyorsun'), hard: T('🔴 Biraz zorlanıyorsun'), new: T('⚪ Henüz sorulmadı') }[st];
-    const days = f ? (f.d || []).length : 0;
+    const prog = f ? Math.min(kOf(f), NEED) : 0;
     openModal(T`<div class="head"><div class="big">${ANI}</div><h2>${a} × ${b} = ${a * b}</h2><p><b>${lbl}</b></p>
-      ${f && f.n ? T`<p class="muted">${f.c} doğru · ${f.w} yanlış${f.t ? T` · ortalama ${fmtS(f.t)} sn` : ''}<br>Hızlı ve doğru bildiğin gün: ${Math.min(days, DAYS_NEEDED)}/${DAYS_NEEDED}</p>` : ''}</div>
+      ${f && f.n ? T`<p class="muted">${f.c} doğru · ${f.w} yanlış${f.t ? T` · ortalama ${fmtS(f.t)} sn` : ''}<br>Öğrenme: ${prog}/${NEED} doğru${f.d && f.d.length ? T` · ⚡ hızlı bildiğin gün: ${f.d.length}` : ''}</p>` : ''}</div>
       <div class="fb hint" style="margin-top:0"><b class="t">💡 Püf noktası</b>${tip(a, b)}</div>
       <button class="btn" onclick="closeModal()">Tamam</button>`);
   }
@@ -386,7 +393,7 @@
   function celebrate() {
     sndWin(); confetti(['🏅', '🎉', ANI, '⭐', '✖️']); setTimeout(() => confetti(['🏅', '🎉', '🌟']), 900);
     openModal(T`<div class="head"><div class="big" style="font-size:90px">🏅</div><h2>Çarpım Tablosu Ustası!</h2>
-      <p>Tebrikler ${esc(S.name)}! 1 × 1'den 10 × 10'a kadar <b>100 olgunun hepsini</b> öğrendin. Her birini 3 farklı günde hızlı ve doğru bildin!</p>
+      <p>Tebrikler ${esc(S.name)}! 1 × 1'den 10 × 10'a kadar <b>100 olgunun hepsini</b> öğrendin. Her birini defalarca doğru bildin!</p>
       <p class="muted">${ANIMAL}: Arada bir Ustalık Turu yaparak bu bilgiyi taze tut. 🦓</p></div>
       <button class="btn share" id="ctSh">📤 Rozetimi paylaş</button><button class="btn" onclick="closeModal()">Yaşasın! 🎉</button>`);
     $('ctSh').onclick = () => window.paylas && window.paylas(T('Matematik Safarisi\'nde çarpım tablosunun 100 olgusunun hepsini öğrendim! 🏅'),
@@ -423,7 +430,7 @@
     tbl.insertAdjacentHTML('beforebegin', T`<div class="ctpar"><b>${ANI} Çarpım tablosu</b>
       <p style="margin:4px 0;font-size:15px">Öğrenildi: <b>${c.ok}/100</b> · Öğreniliyor: <b>${c.mid}</b> · Zorlanılan: <b>${c.hard}</b> · Hiç görülmedi: <b>${c.new}</b>${D().badge ? T` · 🏅 Rozet: ${esc(D().badge)}` : ''}</p>
       ${gridHTML(true)}
-      <p class="muted" style="font-size:13px;margin:4px 0">Bir olgu, ${DAYS_NEEDED} farklı günde ${FAST / 1000} saniyeden kısa sürede doğru cevaplanınca "öğrenildi" sayılır. Yanlış ya da yavaş cevaplananlar daha sık sorulur.</p>
+      <p class="muted" style="font-size:13px;margin:4px 0">Bir olgu ${NEED} kez doğru cevaplanınca "öğrenildi" sayılır; yanlış cevap "zorlanıyor"a çevirir ve öğrenmeyi 2 adım geri alır. Yanlış ya da yavaş cevaplananlar daha sık sorulur, öğrenilenler de arada tekrar edilir.</p>
       <b style="font-size:15px">Zorlanılan olgular</b>
       ${hard.length ? `<ul>${hard.slice(0, 15).map(x => T`<li><b>${x.a} × ${x.b} = ${x.a * x.b}</b> — ${x.f.c} doğru / ${x.f.w} yanlış${x.f.t ? T` · ort. ${fmtS(x.f.t)} sn` : ''}</li>`).join('')}</ul>${hard.length > 15 ? T`<p class="muted" style="font-size:13px;margin:0">… ve ${hard.length - 15} olgu daha</p>` : ''}`
         : `<p class="muted" style="font-size:14px;margin:4px 0">${c.ok + c.mid ? T('Şu anda zorlandığı bir olgu yok 🎉') : T('Henüz çarpım tablosu çalışılmadı.')}</p>`}

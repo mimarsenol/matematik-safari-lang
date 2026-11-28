@@ -137,7 +137,7 @@
       if (b.dataset.c) { color = b.dataset.c; erase = false; }
       else if (b.dataset.e) erase = true;
       else if (b.dataset.u) { strokes.pop(); redraw(); return; }
-      else if (b.dataset.x) { if (strokes.length && confirm(T('Tahta temizlensin mi?'))) { strokes = []; redraw(); } return; }
+      else if (b.dataset.x) { if (strokes.length) onayla(T('Yazdıkların silinecek.'), { emoji: '🧽', baslik: T('Tahta temizlensin mi?'), evet: T('Temizle') }).then(ok => { if (ok) { strokes = []; redraw(); } }); return; }
       else if (b.classList.contains('done')) { close(); return; }
       board.querySelectorAll('.tbar button[data-c],.tbar button[data-e]').forEach(x => x.classList.toggle('on', x === b));
     });

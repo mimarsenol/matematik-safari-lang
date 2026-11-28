@@ -82,7 +82,7 @@
       $('aD').onclick = delModal;
       $('aS').onclick = async () => { await push(true); accModal('me'); };
       $('aO').onclick = async () => {
-        if (!confirm(T('Çıkış yapılsın mı? İlerlemen bulutta kalır, tekrar girince geri gelir.'))) return;
+        if (!await onayla(T('İlerlemen bulutta kalır, tekrar girince geri gelir.'), { emoji: '👋', baslik: T('Çıkış yapılsın mı?'), evet: T('Çıkış yap') })) { accModal('me'); return; }
         await push(true); signOut(false);
       };
       return;

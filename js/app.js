@@ -803,7 +803,7 @@ function settings() {
   $('ss').onclick = e => e.target.classList.toggle('on');
   $('su').onclick = e => e.target.classList.toggle('on');
   $('sv').onclick = () => { S.name = $('sn').value.trim() || S.name; S.sound = $('ss').classList.contains('on'); S.unlockAll = $('su').classList.contains('on'); save(); home(); };
-  $('sr').onclick = () => { if (confirm(T('Tüm yıldızlar ve puanlar silinsin mi? Bu geri alınamaz.'))) { const n = S.name; S = { ...DEF, name: n, welcomed: true }; save(); home(); } };
+  $('sr').onclick = async () => { if (await onayla(T('Tüm yıldızlar ve puanlar silinsin mi? Bu geri alınamaz.'), { emoji: '🗑️', baslik: T('İlerlemeyi sıfırla'), evet: T('Evet, sıfırla'), tehlike: true })) { const n = S.name; S = { ...DEF, name: n, welcomed: true }; save(); home(); } else settings(); };
 }
 
 // ---------- Klavye desteği ----------

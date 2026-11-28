@@ -133,7 +133,8 @@
       $('lkDay').onclick = () => { sess().open = true; store(); paint(); closeModal(); };
     }, { cancel: T('Çalışmaya devam ✏️') });
   });
-  window.addEventListener('beforeunload', e => { if (locked() && !exitOk) { e.preventDefault(); e.returnValue = ''; } });
+  // Not: tarayıcının "Siteden ayrılsın mı?" kutusu (beforeunload) kullanılmıyor: görünümü değiştirilemiyor ve
+  // sayfa yenilemede de çıkıyordu. Çıkış engeli geri tuşu + ebeveyn şifresi penceresiyle (uygulamanın kendi tasarımı) yapılıyor.
 
   // ---------------------------------------------------------------- Ayarlar: ebeveyn bölümü
   const GUIDE = T`<details style="margin-top:8px"><summary style="cursor:pointer;font-weight:700">📱 Telefonun kendi kilidi (önerilir)</summary>

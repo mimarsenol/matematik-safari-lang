@@ -50,9 +50,25 @@
   .aibox .dots i:nth-child(2){animation-delay:.15s}.aibox .dots i:nth-child(3){animation-delay:.3s}
   @keyframes aidot{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-4px)}}
   @keyframes aiin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  #modal{z-index:40}
+  .btn.danger{background:var(--bad);box-shadow:0 5px 0 #b3263a}
+  .cfm p{font-size:18px;margin:8px 0 4px}
   .guide{background:#eafbf1;border-left:6px solid var(--ok);border-radius:12px;padding:10px 12px;margin:10px 0;text-align:left}
   `;
   document.head.appendChild(css);
+
+  // ---------------------------------------------------------------- onay penceresi (tarayıcının confirm/alert kutuları yerine)
+  // onayla(metin, {emoji, baslik, evet, hayir, tehlike}) → Promise<boolean>;  bildir(metin, {emoji, baslik}) → Promise
+  window.onayla = (msg, o = {}) => new Promise(res => {
+    let done = false; const fin = v => { if (done) return; done = true; closeModal(); res(v); };
+    openModal(`<div class="head cfm"><div class="big">${o.emoji || '🤔'}</div>${o.baslik ? `<h2>${o.baslik}</h2>` : ''}<p>${msg}</p></div>
+      <div class="row"><button class="btn ghost" id="cfNo">${o.hayir || T('Vazgeç')}</button><button class="btn${o.tehlike ? ' danger' : ''}" id="cfYes">${o.evet || T('Evet')}</button></div>`);
+    $('cfNo').onclick = () => fin(false); $('cfYes').onclick = () => fin(true);
+  });
+  window.bildir = (msg, o = {}) => new Promise(res => {
+    openModal(`<div class="head cfm"><div class="big">${o.emoji || 'ℹ️'}</div>${o.baslik ? `<h2>${o.baslik}</h2>` : ''}<p>${msg}</p></div><button class="btn" id="cfOk">${T('Tamam')}</button>`);
+    $('cfOk').onclick = () => { closeModal(); res(); };
+  });
 
   // ---------------------------------------------------------------- 1) alt menü
   const nav = document.createElement('nav');

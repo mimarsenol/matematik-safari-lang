@@ -1,0 +1,138 @@
+'use strict';
+/* Karalama tahtası — soru ekranında soruya (ya da "✏️ Tahtada çöz" düğmesine) dokununca açılır.
+   - Soru (ve alt alta yazılmış hali) üstte durur; altında kareli defter kâğıdı gibi bir tahta.
+   - Parmakla ya da kalemle yazılır: siyah / mavi / kırmızı kalem, silgi, geri al, temizle.
+   - Kalem varsa basınca göre kalınlık değişir; avuç içi dokunuşları kalemle yazarken yok sayılır.
+   - Aynı soruya dönülürse çizim kaybolmaz; yeni soruda tahta temizlenir.
+   - Süreli turlarda ve oyunlarda gösterilmez. (tüm modüllerden sonra yüklenir) */
+(function () {
+  const css = document.createElement('style');
+  css.textContent = `
+  .tbtn{display:inline-flex;align-items:center;gap:6px;margin:8px auto 0;padding:7px 14px;border-radius:14px;background:#eef6ff;color:#1f4fa0;font-weight:800;font-size:16px;box-shadow:0 3px 0 #cfe2ff}
+  .tbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #cfe2ff}
+  .qcard .qtext,.qcard .ctq{cursor:pointer}
+  #tahta{position:fixed;inset:0;z-index:25;background:#fffdf6;display:flex;flex-direction:column;touch-action:none}
+  #tahta .tq{flex:none;padding:calc(8px + env(safe-area-inset-top)) 12px 6px;background:#fff;border-bottom:3px solid #e9e1cf;text-align:center;max-height:38vh;overflow:auto}
+  #tahta .tq .qt{font-weight:800;font-size:24px;line-height:1.25}
+  #tahta .tq .vis{margin:4px auto 0}
+  #tahta .tq .aa{font-size:24px}
+  #tahta .tc{flex:1;position:relative;overflow:hidden}
+  #tahta canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair;
+    background-color:#fffdf6;background-image:linear-gradient(rgba(80,120,200,.14) 1px,transparent 1px),linear-gradient(90deg,rgba(80,120,200,.14) 1px,transparent 1px);background-size:28px 28px}
+  #tahta .tbar{flex:none;display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:#fff;border-top:3px solid #e9e1cf}
+  #tahta .tbar button{min-width:46px;height:46px;border-radius:14px;background:#f4f1ea;font-size:22px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 10px}
+  #tahta .tbar button.on{outline:3px solid var(--pri,#ff8a3d);background:#fff}
+  #tahta .tbar .dot{width:22px;height:22px;border-radius:50%;display:block}
+  #tahta .tbar .done{background:var(--ok,#22a861);color:#fff;font-size:18px;padding:0 16px;margin-left:6px}
+  `;
+  document.head.appendChild(css);
+
+  let strokes = [], forKey = '', board = null;
+  const isQuiz = () => !!view.querySelector('.qtop') && !!view.querySelector('.qcard') && !(typeof Q !== 'undefined' && Q && Q.mode === 'speed');
+  const qNode = () => view.querySelector('.qcard .qtext, .qcard .ctq');
+  const keyOf = () => { const n = qNode(); return n ? n.textContent.trim() : ''; };
+
+  // ---------------------------------------------------------------- soru kartına düğme
+  function decorate() {
+    if (!isQuiz()) return;
+    const card = view.querySelector('.qcard'), q = qNode();
+    if (!q || card.querySelector('.tbtn')) return;
+    const b = document.createElement('button');
+    b.className = 'tbtn'; b.type = 'button'; b.innerHTML = T('✏️ Tahtada çöz');
+    const wrap = document.createElement('div'); wrap.style.textAlign = 'center'; wrap.appendChild(b);
+    const vis = card.querySelector(':scope > .vis');
+    (vis || q).after(wrap);
+    b.onclick = open;
+    q.onclick = open;
+  }
+  new MutationObserver(() => requestAnimationFrame(decorate)).observe(view, { childList: true, subtree: true });
+
+  // ---------------------------------------------------------------- tahta
+  function open() {
+    if (board) return;
+    const k = keyOf();
+    if (k !== forKey) { strokes = []; forKey = k; }
+    const card = view.querySelector('.qcard');
+    const q = qNode(), vis = card && card.querySelector(':scope > .vis');
+    board = document.createElement('div'); board.id = 'tahta';
+    board.innerHTML = `<div class="tq"><div class="qt">${q ? q.innerHTML : ''}</div>${vis ? `<div class="vis">${vis.innerHTML}</div>` : ''}</div>
+      <div class="tc"><canvas></canvas></div>
+      <div class="tbar">
+        <button data-c="#1f2a44" class="on" aria-label="Siyah kalem"><i class="dot" style="background:#1f2a44"></i></button>
+        <button data-c="#1565c0" aria-label="Mavi kalem"><i class="dot" style="background:#1565c0"></i></button>
+        <button data-c="#d32f2f" aria-label="Kırmızı kalem"><i class="dot" style="background:#d32f2f"></i></button>
+        <button data-e="1" aria-label="Silgi">🧽</button>
+        <button data-u="1" aria-label="Geri al">↶</button>
+        <button data-x="1" aria-label="Temizle">🗑️</button>
+        <button class="done">${T('✔ Bitti, cevabı yaz')}</button>
+      </div>`;
+    document.body.appendChild(board);
+    document.body.style.overflow = 'hidden';
+    const cv = board.querySelector('canvas'), ctx = cv.getContext('2d');
+    let color = '#1f2a44', erase = false, cur = null, penSeen = false;
+
+    function size() {
+      const r = cv.getBoundingClientRect(), dpr = Math.min(3, window.devicePixelRatio || 1);
+      cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); redraw();
+    }
+    // Kareli kâğıt CSS arka planında; tuvalde yalnızca yazılar var (silgi kâğıdı silmez)
+    function paper() { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); ctx.restore(); }
+    function drawStroke(s) {
+      const p = s.p; if (!p.length) return;
+      ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.globalCompositeOperation = s.e ? 'destination-out' : 'source-over';
+      ctx.strokeStyle = s.e ? '#000' : s.c;
+      if (p.length === 1) { ctx.fillStyle = ctx.strokeStyle; ctx.beginPath(); ctx.arc(p[0][0], p[0][1], s.w * (p[0][2] || 1) / 2, 0, 7); ctx.fill(); }
+      for (let i = 1; i < p.length; i++) {
+        ctx.lineWidth = s.w * ((p[i][2] || 1) + (p[i - 1][2] || 1)) / 2;
+        ctx.beginPath(); ctx.moveTo(p[i - 1][0], p[i - 1][1]); ctx.lineTo(p[i][0], p[i][1]); ctx.stroke();
+      }
+      ctx.restore();
+    }
+    function redraw() { paper(); strokes.forEach(drawStroke); }
+    const pt = e => { const r = cv.getBoundingClientRect(); const pr = e.pointerType === 'pen' ? Math.max(.35, Math.min(1.6, (e.pressure || .5) * 2)) : 1; return [e.clientX - r.left, e.clientY - r.top, pr]; };
+
+    cv.addEventListener('pointerdown', e => {
+      if (e.pointerType === 'pen') penSeen = true;
+      if (penSeen && e.pointerType === 'touch') return;          // kalemle yazarken avuç içini yok say
+      cv.setPointerCapture(e.pointerId);
+      cur = { c: color, e: erase, w: erase ? 26 : (e.pointerType === 'pen' ? 3.2 : 4), p: [pt(e)] };
+      strokes.push(cur); drawStroke(cur);
+      e.preventDefault();
+    });
+    cv.addEventListener('pointermove', e => {
+      if (!cur) return;
+      const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+      const before = cur.p.length;
+      evs.forEach(ev => cur.p.push(pt(ev)));
+      // yalnızca yeni parçayı çiz
+      const s = { ...cur, p: cur.p.slice(Math.max(0, before - 1)) };
+      drawStroke(s);
+      e.preventDefault();
+    });
+    const up = () => { cur = null; };
+    cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('pointerleave', up);
+
+    board.querySelectorAll('.tbar button').forEach(b => b.onclick = () => {
+      if (b.dataset.c) { color = b.dataset.c; erase = false; }
+      else if (b.dataset.e) erase = true;
+      else if (b.dataset.u) { strokes.pop(); redraw(); return; }
+      else if (b.dataset.x) { if (strokes.length && confirm(T('Tahta temizlensin mi?'))) { strokes = []; redraw(); } return; }
+      else if (b.classList.contains('done')) { close(); return; }
+      board.querySelectorAll('.tbar button[data-c],.tbar button[data-e]').forEach(x => x.classList.toggle('on', x === b));
+    });
+    const onR = () => size();
+    window.addEventListener('resize', onR);
+    board._off = () => window.removeEventListener('resize', onR);
+    requestAnimationFrame(size);
+  }
+  function close() {
+    if (!board) return;
+    board._off && board._off();
+    board.remove(); board = null; document.body.style.overflow = '';
+  }
+  window.tahta = { open, close };
+  // Soru ekranından çıkılırsa tahta da kapansın
+  new MutationObserver(() => { if (board && !view.querySelector('.qcard')) close(); }).observe(view, { childList: true });
+})();

@@ -44,20 +44,20 @@
     if (scope === 'week') prizeCard(j, A);
     if (A) await checkInbox(true);
     list.innerHTML = j.top.length ? j.top.map((t, i) => {
-      const me = A && t.u === A.user;
+      const me = !!t.me;   // sunucu yalnızca takma ad + şifreli kimlik verir; kullanıcı adları görünmez
       return `<div class="it" style="display:flex;align-items:center;gap:10px;${me ? 'border:3px solid var(--pri);background:#fff4e8' : ''}">
         <b style="font-size:${i < 3 ? 28 : 18}px;width:42px;text-align:center">${medal(i)}</b>
         <div style="flex:1;font-weight:800;font-size:18px;overflow:hidden;text-overflow:ellipsis">${esc(t.u)}${me ? ' <span class="muted">(sen)</span>' : ''}</div>
-        <span class="chip">⭐ ${t.xp}</span>${A && !me && tepkiOn ? `<button class="lbEmo" data-to="${esc(t.u)}" aria-label="${esc(t.u)} ${T('kişisine emoji gönder')}">😊</button>` : ''}</div>`;
+        <span class="chip">⭐ ${t.xp}</span>${A && !me && tepkiOn && t.id ? `<button class="lbEmo" data-to="${esc(t.id)}" data-ad="${esc(t.u)}" aria-label="${esc(t.u)} ${T('kişisine emoji gönder')}">😊</button>` : ''}</div>`;
     }).join('') : `<div class="it" style="text-align:center">${scope === 'week' ? T('Bu hafta henüz kimse puan toplamadı. İlk sen ol! 🚀') : T('Henüz kimse yok. İlk sen ol! 🚀')}</div>`;
-    list.querySelectorAll('.lbEmo').forEach(b => b.onclick = () => { sndTap(); emojiPick(b.dataset.to, b); });
+    list.querySelectorAll('.lbEmo').forEach(b => b.onclick = () => { sndTap(); emojiPick(b.dataset.to, b.dataset.ad, b); });
     if (!A) {
       meBox.innerHTML = T`<div class="card" style="display:flex;gap:10px;align-items:center"><div style="font-size:34px">👤</div>
         <div style="flex:1;font-size:15px"><b>Listede yer almak ister misin?</b><br><span class="muted">Ücretsiz hesap aç, puanların listeye girsin.</span></div>
         <button class="btn" id="lbAcc" style="width:auto;margin:0;font-size:16px;padding:10px 14px">Hesap aç</button></div>`;
       $('lbAcc').onclick = () => $('btnAcc') && $('btnAcc').click();
     } else if (j.me) {
-      const m = j.me, inTop = j.top.some(t => t.u === A.user);
+      const m = j.me, inTop = j.top.some(t => t.me);
       meBox.innerHTML = m.hidden ? T`<div class="card muted" style="font-size:15px">🙈 Adın listede gizli. Ayarlar'dan "Liderlik tablosunda adımı göster" seçeneğini açabilirsin.</div>`
         : !m.xp ? `<div class="card" style="font-size:15px">${scope === 'week' ? T('Bu hafta henüz puanın yok. Bir alıştırma çöz, listeye gir! ✏️') : T('Henüz puanın yok. Bir alıştırma çöz, listeye gir! ✏️')}</div>`
         : !inTop ? T`<div class="card" style="font-size:16px;border:3px solid var(--pri)">Senin sıran: <b>#${m.rank}</b> · ⭐ ${m.xp}. ${m.rank <= 50 ? T('İlk 20\'ye çok az kaldı! 💪') : T('Her gün biraz çalış, yükselirsin! 💪')}</div>` : '';
@@ -78,8 +78,8 @@
     .emoToast b{font-size:32px;line-height:1}.emoToast small{display:block;font-weight:600;color:var(--muted)}
     @keyframes emoIn{from{transform:translateY(-20px);opacity:0}to{transform:none;opacity:1}}`;
   document.head.appendChild(ecss);
-  function emojiPick(to, fromEl) {
-    openModal(T`<div class="head"><div class="big">💌</div><h2>${esc(to)} için emoji seç</h2><p class="muted">Arkadaşını tebrik et ya da yarışa davet et!</p></div>
+  function emojiPick(to, ad, fromEl) {
+    openModal(T`<div class="head"><div class="big">💌</div><h2>${esc(ad)} için emoji seç</h2><p class="muted">Arkadaşını tebrik et ya da yarışa davet et!</p></div>
       <div class="emoPick">${EMOJIS.map(e => `<button data-e="${e}">${e}</button>`).join('')}</div>
       <button class="btn ghost" onclick="closeModal()">Vazgeç</button>`);
     document.querySelectorAll('.emoPick button').forEach(b => b.onclick = async () => {
@@ -114,11 +114,11 @@
   function showToasts() {
     if (!pend.length || (typeof Q !== 'undefined' && Q)) return;
     let box = $('emoToasts'); if (!box) { box = document.createElement('div'); box.id = 'emoToasts'; document.body.appendChild(box); }
-    const by = {}; pend.forEach(x => { (by[x.u] = by[x.u] || []).push(x.e); }); pend = [];
+    const by = {}; pend.forEach(x => { const g = by[x.u] = by[x.u] || { id: x.id, es: [] }; g.es.push(x.e); }); pend = [];
     Object.keys(by).slice(0, 4).forEach((u, i) => {
-      const es = by[u], d = document.createElement('div'); d.className = 'emoToast';
+      const es = by[u].es, id = by[u].id, d = document.createElement('div'); d.className = 'emoToast';
       d.innerHTML = `<b>${es.slice(-3).join('')}</b><div style="flex:1">${T`${esc(u)} sana emoji gönderdi!`}<small>${T('Dokun, karşılık ver')}</small></div>`;
-      d.onclick = () => { d.remove(); emojiPick(u); };
+      d.onclick = () => { d.remove(); if (id) emojiPick(id, u); };
       box.appendChild(d); sndWin && i === 0 && sndWin();
       setTimeout(() => { d.style.transition = 'opacity .5s'; d.style.opacity = '0'; setTimeout(() => d.remove(), 500); }, 7000 + i * 800);
     });

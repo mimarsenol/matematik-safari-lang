@@ -167,6 +167,29 @@
   .bz-ans{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
   .bz-ans button{background:#fff;border:3px solid var(--line);border-radius:16px;padding:12px 4px;font-size:22px;font-weight:800}
   .bz-ans button.ok{border-color:var(--ok);background:var(--okbg)}.bz-ans button.no{border-color:var(--bad);background:var(--badbg)}
+  .iz-box{position:relative;margin:0 -4px}
+  .iz-wrap{overflow:auto;height:min(62vh,600px);border-radius:24px;background:radial-gradient(120% 80% at 50% 40%,#bfe9ff 0,#d8f3ff 55%,#a9dcf5 100%);box-shadow:0 6px 0 rgba(0,0,0,.1),inset 0 0 0 3px rgba(255,255,255,.6);-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+  .iz-map{position:relative}
+  .iz-map>svg{position:absolute;left:0;top:0;display:block}
+  .iz-front{pointer-events:none}
+  .iz-layer{position:absolute;inset:0;pointer-events:none}
+  .bz-an.iz{position:absolute;font-size:var(--az);transform:translate(-50%,-86%);transition:left 2.8s ease-in-out,top 2.8s ease-in-out;filter:drop-shadow(0 3px 0 rgba(0,0,0,.2))}
+  .bz-an.iz.baby{font-size:calc(var(--az)*.62)}
+  .bz-an.iz i,.iz-v i{display:inline-block;font-style:normal;transition:transform .3s}
+  .bz-an.iz i.hop{animation:bzh .6s}
+  .bz-egg.iz{position:absolute;font-size:calc(var(--az)*.6);transform:translate(-50%,-90%)}
+  .iz-v{position:absolute;font-size:var(--vz);transform:translate(-50%,-90%);transition:left 3s linear,top 3s linear;filter:drop-shadow(0 2px 0 rgba(0,0,0,.2))}
+  .iz-badge{position:absolute;transform:translate(-50%,-100%);background:#fff;color:#2d4a1f;border-radius:999px;min-width:30px;text-align:center;padding:2px 9px;font-weight:900;font-size:15px;box-shadow:0 3px 0 rgba(0,0,0,.18);z-index:9000;white-space:nowrap}
+  .iz-badge::after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:#fff}
+  .iz-badge.alert{background:#fff3c4;animation:bzp 1.3s ease-in-out infinite}
+  .iz-badge.alert::after{border-top-color:#fff3c4}
+  .iz-sign{position:absolute;transform:translate(-50%,0);background:#fff8e6;border:2px solid #b7814a;border-radius:10px;padding:1px 8px 3px;font-size:12px;font-weight:800;white-space:nowrap;color:#5a3a1a;z-index:9000;text-align:center;line-height:1.3}
+  .iz-hp{display:block;height:5px;border-radius:5px;background:#eadfca;overflow:hidden;margin-top:1px}.iz-hp b{display:block;height:100%}
+  .iz-gate{position:absolute;transform:translate(-50%,0);background:linear-gradient(#ff9a3c,#f07a1a);color:#fff;font-weight:900;font-size:14px;padding:5px 14px;border-radius:12px;border:3px solid #fff;box-shadow:0 4px 0 #b85a10;white-space:nowrap;z-index:9001}
+  .iz-zoom{position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;gap:6px;z-index:5}
+  .iz-zoom button{width:40px;height:40px;border-radius:50%;background:#fff;font-size:22px;font-weight:900;box-shadow:0 3px 0 rgba(0,0,0,.18);color:#2d4a1f}
+  .iz-heart{position:absolute;transform:translate(-50%,0);font-size:16px;animation:izh 1.6s ease-out forwards;z-index:9500}
+  @keyframes izh{from{opacity:1;margin-top:0}to{opacity:0;margin-top:-34px}}
   @keyframes bzh{0%,100%{transform:translateY(0)}40%{transform:translateY(-10px)}}
   @keyframes bzw{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
   @keyframes bzp{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
@@ -193,45 +216,206 @@
     return h;
   }
   function hybHTML(id) { const h = lab()[id]; if (!h) return '❓'; return `<span class="bz-hyb"><i>${h.a}</i><i>${h.b}</i><i>✨</i></span>`; }
-  function plotHTML(p, i) {
-    tick(p);
-    const hp = happy(p), bio = biomeOf(p.sp), coins = boxCoins(p);
-    const bub = hp < 35 ? `<span class="bz-bub">${FOOD_EMOJI[bio]} aç!</span>` : coins >= 5 ? `<span class="bz-bub">💰 ${coins}</span>` : p.newBaby ? `<span class="bz-bub">🍼 yavru!</span>` : '';
-    return `<div class="bz-plot${mode === 'move' && pickA === i ? ' pick' : ''}" data-p="${i}"><div style="position:relative">${scene(bio)}${animalsHTML(p)}${bub}</div>
-      <div class="bz-tag"><span>${p.sp.startsWith('hyb:') ? '✨ ' : ''}${esc(nameOf(p.sp))} · ${p.an.length}/${cap(p)}</span><span>${'🏠'.repeat(p.lvl)}</span></div>
-      <div class="bz-bar"><i style="width:${hp}%;background:${hp > 60 ? '#4cc36b' : hp > 30 ? '#ffc93c' : '#ff6b6b'}"></i></div></div>`;
+  // ---------------------------------------------------------------- izometrik (perspektif) park
+  const GROUND = { savan: ['#ecc76f', '#e3b85c'], tropik: ['#62b863', '#58ad59'], buzul: ['#f0f8ff', '#e0eefa'], ciftlik: ['#9fd873', '#93cd67'], golet: ['#88cf6e', '#7ec464'], koru: ['#72b761', '#68ac57'], deniz: ['#f1dca0', '#e9d292'], col: ['#f2c878', '#e9bc68'], bocek: ['#afe183', '#a4d878'], dag: ['#bccb96', '#b0bf8a'], dino: ['#97c362', '#8cb857'], gizem: ['#bfa8f4', '#b19aec'] };
+  const FENCE_C = { buzul: ['#c9dcea', '#8eaabe'], dag: ['#a9a095', '#716960'], gizem: ['#9a7ade', '#5c40a6'], deniz: ['#eeeef4', '#a9a9ba'] };
+  const PS = 4, STEP = 5;
+  let lay = null, zoomK = window.innerWidth < 560 ? .8 : 1, lastScroll = null;
+  function layout(n) {
+    const k = n <= 4 ? 2 : n <= 9 ? 3 : 4, rows = Math.ceil(n / k);
+    const cols = k * STEP + 1, rws = rows * STEP + 1;
+    const tw = Math.round(64 * zoomK), th = tw / 2, pad = tw * 1.3, top = tw * 1.7;
+    const ox = (rws + 1) * tw / 2 + pad, oy = top + th;
+    const W = Math.round((cols + rws + 2) * tw / 2 + pad * 2), H = Math.round((cols + rws + 2) * th / 2 + top + pad + th);
+    const P = (gx, gy) => [ox + (gx - gy) * tw / 2, oy + (gx + gy) * th / 2];
+    const at = i => [1 + (i % k) * STEP, 1 + Math.floor(i / k) * STEP];
+    return { k, rows, cols, rws, tw, th, W, H, P, at, z: tw / 64 };
   }
+  const f1 = v => Math.round(v * 10) / 10;
+  const poly = (pts, fill, extra = '') => `<polygon points="${pts.map(p => f1(p[0]) + ',' + f1(p[1])).join(' ')}" fill="${fill}" ${extra}/>`;
+  const up = (p, h) => [p[0], p[1] - h];
+  const tile = (L, x, y, w = 1, h = 1) => [L.P(x, y), L.P(x + w, y), L.P(x + w, y + h), L.P(x, y + h)];
+  const isPath = (x, y) => lay && x >= 0 && y >= 0 && x < lay.cols && y < lay.rws && (x % STEP === 0 || y % STEP === 0);
+  function isoBox(L, gx, gy, w, d, h, c) {
+    const n = L.P(gx, gy), e = L.P(gx + w, gy), s = L.P(gx + w, gy + d), wv = L.P(gx, gy + d); h *= L.z;
+    return poly([wv, s, up(s, h), up(wv, h)], c[1]) + poly([s, e, up(e, h), up(s, h)], c[2]) + poly([up(n, h), up(e, h), up(s, h), up(wv, h)], c[0]);
+  }
+  function isoRoof(L, gx, gy, w, d, h, rh, c) {
+    h *= L.z; rh *= L.z; const o = .12;
+    const e = up(L.P(gx + w + o, gy - o), h), s = up(L.P(gx + w + o, gy + d + o), h), wv = up(L.P(gx - o, gy + d + o), h), n = up(L.P(gx - o, gy - o), h);
+    const c0 = L.P(gx + w / 2, gy + d / 2), apex = [c0[0], c0[1] - h - rh];
+    return poly([n, e, apex], c[1]) + poly([n, wv, apex], c[0]) + poly([wv, s, apex], c[0]) + poly([s, e, apex], c[1]);
+  }
+  const spr = (L, gx, gy, fn, s, off) => { const [x, y] = L.P(gx, gy); return fn(x, y - off * s * L.z, s * L.z); };
+  const ell = (L, gx, gy, r, fill, ex = '') => { const [x, y] = L.P(gx, gy); return `<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${f1(r * L.tw / 1.414)}" ry="${f1(r * L.th / 1.414)}" fill="${fill}" ${ex}/>`; };
+  const shadow = (L, gx, gy, r) => ell(L, gx, gy, r, 'rgba(0,0,0,.14)');
+  const acacia = (x, y, s) => `<g transform="translate(${f1(x)} ${f1(y)}) scale(${s})"><path d="M-2 0L-3-24M2 0L5-22" stroke="#7a5230" stroke-width="5" stroke-linecap="round"/><path d="M-34-24Q0-46 34-24Q0-16-34-24Z" fill="#7aa83a"/><path d="M-22-30Q0-48 22-30Q0-26-22-30Z" fill="#93c34a"/></g>`;
+  const cactus = (x, y, s) => `<g transform="translate(${f1(x)} ${f1(y)}) scale(${s})"><rect x="-5" y="-34" width="10" height="34" rx="5" fill="#4fa64f"/><rect x="-15" y="-24" width="7" height="14" rx="3.5" fill="#4fa64f"/><rect x="-15" y="-14" width="12" height="6" rx="3" fill="#4fa64f"/><rect x="8" y="-28" width="7" height="14" rx="3.5" fill="#5bb35b"/><path d="M-1-30V-4" stroke="#3d8a3d" stroke-width="1.5"/></g>`;
+  const reed = (x, y, s) => `<g transform="translate(${f1(x)} ${f1(y)}) scale(${s})"><path d="M0 0Q-2-16 1-28M4 0Q6-12 4-22M-4 0Q-6-10-5-18" stroke="#4f8a2b" stroke-width="2" fill="none"/><ellipse cx="1" cy="-28" rx="2.4" ry="6" fill="#8a5a2b"/></g>`;
+  const crystal = (x, y, s) => `<g transform="translate(${f1(x)} ${f1(y)}) scale(${s})"><path d="M0-30L9-10L0 0L-9-10Z" fill="#7fe8ff" stroke="#fff" stroke-width="1.2"/><path d="M0-30L4-10L0 0Z" fill="#fff" opacity=".45"/><path d="M10-16L15-6L10 0L5-6Z" fill="#c59bff"/></g>`;
+  const mountain = (x, y, s) => `<g transform="translate(${f1(x)} ${f1(y)}) scale(${s})"><path d="M-44 0L-4-58L36 0Z" fill="#8a94a6"/><path d="M-4-58L36 0H10Z" fill="#737d90"/><path d="M-16-40L-4-58L8-40L1-44L-6-38Z" fill="#fff"/></g>`;
+  const volcano = (x, y, s) => `<g transform="translate(${f1(x)} ${f1(y)}) scale(${s})"><path d="M-40 0L-12-44H12L40 0Z" fill="#7a5a4a"/><path d="M0-44H12L40 0H14Z" fill="#634838"/><path d="M-12-44Q0-52 12-44L8-34Q0-40-6-32Z" fill="#ff6a3a"/><circle cx="2" cy="-58" r="6" fill="#ccc" opacity=".6"/><circle cx="10" cy="-70" r="8" fill="#ddd" opacity=".5"/></g>`;
+  const bush = (x, y, s, c = '#4fae4f') => `<g transform="translate(${f1(x)} ${f1(y)}) scale(${s})"><circle cx="-7" cy="-6" r="7" fill="${c}"/><circle cx="6" cy="-6" r="7" fill="${c}"/><circle cy="-11" r="8" fill="${c}"/><circle cx="-3" cy="-14" r="3" fill="#fff" opacity=".18"/></g>`;
+  const igloo = (x, y, s) => `<g transform="translate(${f1(x)} ${f1(y)}) scale(${s})"><path d="M-24 0A24 22 0 0 1 24 0Z" fill="#fff" stroke="#bcd9ee" stroke-width="2"/><path d="M-9 0A9 10 0 0 1 9 0Z" fill="#7fb4d6"/><path d="M-21-9H21M-15-17H15M-8-9V0M8-9V0M0-17V-9" stroke="#d3e6f4" stroke-width="1.5"/></g>`;
+
+  function props(L, b, ox, oy) {
+    const S = (u, v, fn, s, off) => shadow(L, ox + u, oy + v, .35 * s) + spr(L, ox + u, oy + v, fn, s, off);
+    const E = (u, v, r, f, ex) => ell(L, ox + u, oy + v, r, f, ex);
+    const B = (u, v, w, d, h, c) => isoBox(L, ox + u, oy + v, w, d, h, c);
+    const Rf = (u, v, w, d, h, rh, c) => isoRoof(L, ox + u, oy + v, w, d, h, rh, c);
+    const Fl = (u, v, c) => { const [x, y] = L.P(ox + u, oy + v); return `<g transform="translate(${f1(x)} ${f1(y - 5 * L.z)}) scale(${1.5 * L.z})">${flower(0, 0, c)}</g>`; };
+    const pond = (u, v, r, c1 = '#4aa6d9', c2 = '#8fd2f5') => E(u, v, r + .12, '#c9a46a') + E(u, v, r, c1) + E(u - r * .25, v - r * .25, r * .35, c2, 'opacity=".7"');
+    switch (b) {
+      case 'savan': return pond(1.1, 3, .55) + S(.9, .9, (x, y, s) => rock(x, y, s, '#c49a6c'), 1.3, 6) + S(3, .9, acacia, 1.1, 0) + S(3.4, 2.8, (x, y, s) => bush(x, y, s, '#9fae3a'), .9, 0);
+      case 'tropik': return pond(2.7, 3, .55) + S(.6, .7, palm, 1.25, 16) + S(3.4, .6, palm, 1.35, 16) + S(.6, 3.2, (x, y, s) => bush(x, y, s, '#2f9b4f'), 1.2, 0) + S(1.9, .5, (x, y, s) => tree(x, y, s, '#2f9b4f'), .9, 14);
+      case 'buzul': return E(1.6, 2.4, 1.05, '#5fb3e8') + E(1.35, 2.2, .4, '#bfe6ff', 'opacity=".8"') + S(3.1, 1, igloo, 1.1, 0) + B(.3, .4, .5, .5, 12, ['#ffffff', '#d6ebf8', '#c3def2']) + B(.9, .3, .4, .4, 9, ['#ffffff', '#d6ebf8', '#c3def2']);
+      case 'ciftlik': return B(2.5, .3, 1.2, 1.2, 26, ['#e0533d', '#c8432f', '#a83626']) + Rf(2.5, .3, 1.2, 1.2, 26, 20, ['#8a2b20', '#6e2219']) + (() => { const [x, y] = L.P(ox + 3.1, oy + 1.5); return `<rect x="${f1(x - 6 * L.z)}" y="${f1(y - 20 * L.z)}" width="${f1(12 * L.z)}" height="${f1(16 * L.z)}" fill="#fff3e0"/>`; })() + S(.7, .7, tree, 1, 14) + B(.5, 2.9, .9, .35, 6, ['#c98b4b', '#a8743c', '#8a5f30']) + Fl(2.2, 3.4, '#ff7aa2') + Fl(2.6, 3.6, '#ffd54a') + Fl(3.5, 3.2, '#b48cff');
+      case 'golet': return pond(2, 2, 1.3, '#55aee0') + E(1.6, 2.3, .18, '#3fa34d') + E(2.4, 1.5, .16, '#3fa34d') + E(2.6, 2.5, .14, '#3fa34d') + S(.4, 1.1, reed, 1, 0) + S(.5, 1.7, reed, .9, 0) + S(3.6, 3.3, reed, 1, 0) + S(3.4, .5, (x, y, s) => bush(x, y, s), .9, 0);
+      case 'koru': return S(.5, .5, pine, 1.05, 15) + S(1.6, .3, pine, .85, 15) + S(3.5, .6, pine, 1.15, 15) + S(.4, 2, pine, .8, 15) + B(2.7, 2.8, .9, .9, 14, ['#b37a43', '#9a6534', '#7f522a']) + Rf(2.7, 2.8, .9, .9, 14, 14, ['#6b4423', '#57361b']) + S(1.6, 3.4, (x, y, s) => `<g transform="translate(${f1(x)} ${f1(y)}) scale(${s})"><rect x="-14" y="-8" width="28" height="8" rx="4" fill="#8a5a2b"/><circle cx="14" cy="-4" r="4" fill="#c69060"/></g>`, 1, 0);
+      case 'deniz': return poly(tile(L, ox + .35, oy + .35, 3.3, 3.3), '#2b8fd6') + poly(tile(L, ox + .7, oy + .7, 2.6, 2.6), '#3aa6e8') + E(1.5, 1.6, .2, '#fff', 'opacity=".5"') + E(2.7, 2.4, .15, '#fff', 'opacity=".5"') + S(3.3, 3.3, (x, y, s) => rock(x, y, s, '#9aa3ad'), 1, 6);
+      case 'col': return E(1.4, 2.6, 1, '#f7d58f') + S(.8, .9, cactus, 1.1, 0) + S(3.3, 1.2, cactus, .8, 0) + S(2.8, 3.2, (x, y, s) => rock(x, y, s, '#c98d5a'), 1.1, 6) + S(3.5, .4, palm, .9, 16);
+      case 'bocek': return B(2.8, .4, .7, .7, 16, ['#f2c14e', '#dba938', '#c4962c']) + Rf(2.8, .4, .7, .7, 16, 10, ['#b8862a', '#9c7020']) + [[.6, .8, '#ff7aa2'], [1, 1.4, '#ffd54a'], [.5, 2.4, '#b48cff'], [1.4, 3.2, '#ff9a3c'], [2.3, 3.5, '#ff7aa2'], [3.4, 3.1, '#6ec6ff'], [3.6, 2.2, '#ffd54a'], [2, .6, '#ff7aa2'], [1.8, 2.2, '#ff9a3c']].map(([u, v, c]) => Fl(u, v, c)).join('') + S(.5, 3.5, (x, y, s) => bush(x, y, s, '#ff9ec4'), .8, 0);
+      case 'dag': return S(1.2, .9, mountain, 1.1, 0) + S(3, .7, mountain, .85, 0) + S(.9, 3, (x, y, s) => rock(x, y, s), 1.1, 6) + S(3.3, 3, pine, .8, 15);
+      case 'dino': return S(3, .9, volcano, 1.05, 0) + S(.6, .8, palm, 1.2, 16) + S(1, 3.1, (x, y, s) => `<g transform="translate(${f1(x)} ${f1(y)}) scale(${s})"><ellipse cy="-2" rx="14" ry="5" fill="#a07a4a"/><ellipse cx="-4" cy="-8" rx="5" ry="7" fill="#f5f0e0"/><ellipse cx="5" cy="-8" rx="5" ry="7" fill="#efe6c8"/></g>`, 1, 0) + S(3.5, 3.4, (x, y, s) => bush(x, y, s, '#3f8f3f'), 1, 0);
+      case 'gizem': return E(2, 2, 1.2, 'rgba(255,255,255,.25)') + S(.8, .8, crystal, 1.1, 0) + S(3.2, 1, crystal, .9, 0) + S(2.9, 3.3, crystal, .8, 0) + S(.7, 3, crystal, .7, 0);
+    }
+    return '';
+  }
+  function groundTiles(L, ox, oy, c) { let s = ''; for (let y = 0; y < PS; y++) for (let x = 0; x < PS; x++) s += poly(tile(L, ox + x, oy + y), c[(x + y) % 2]); return s; }
+  function fenceSvg(L, ox, oy, b, side, dashed) {
+    const [c1, c2] = FENCE_C[b] || ['#c08a50', '#7a5226'], z = L.z, h = 15 * z;
+    const edges = side === 'back' ? [[[0, 0], [PS, 0]], [[0, 0], [0, PS]]] : [[[PS, 0], [PS, PS]], [[0, PS], [PS, PS]]];
+    let s = '';
+    edges.forEach(([a, e2]) => {
+      const A = L.P(ox + a[0], oy + a[1]), Bp = L.P(ox + e2[0], oy + e2[1]);
+      if (dashed) { s += `<line x1="${f1(A[0])}" y1="${f1(A[1])}" x2="${f1(Bp[0])}" y2="${f1(Bp[1])}" stroke="#fff" stroke-width="${f1(2.5 * z)}" stroke-dasharray="${f1(7 * z)} ${f1(7 * z)}" opacity=".85"/>`; return; }
+      [h * .4, h * .82].forEach(r => s += `<line x1="${f1(A[0])}" y1="${f1(A[1] - r)}" x2="${f1(Bp[0])}" y2="${f1(Bp[1] - r)}" stroke="${c1}" stroke-width="${f1(3.2 * z)}" stroke-linecap="round"/>`);
+      for (let t = 0; t <= 8; t++) { const x = A[0] + (Bp[0] - A[0]) * t / 8, y = A[1] + (Bp[1] - A[1]) * t / 8; s += `<rect x="${f1(x - 1.8 * z)}" y="${f1(y - h - 2 * z)}" width="${f1(3.6 * z)}" height="${f1(h + 3 * z)}" rx="${f1(1.2 * z)}" fill="${c2}"/>`; }
+    });
+    return s;
+  }
+  const hpColor = hp => hp > 60 ? '#4cc36b' : hp > 30 ? '#ffc93c' : '#ff6b6b';
+  function animalPos(i) { const [gx, gy] = lay.at(i); return lay.P(gx + .7 + Math.random() * 2.6, gy + .7 + Math.random() * 2.6); }
+
   function bahce() {
     stopTimer(); Q = null; closeModal(); clearInterval(roam);
+    const oldWrap = $('bzWrap'); if (oldWrap && oldWrap.scrollWidth) lastScroll = [(oldWrap.scrollLeft + oldWrap.clientWidth / 2) / oldWrap.scrollWidth, oldWrap.scrollTop / oldWrap.scrollHeight];
     const d = D(), first = !d.hello; if (first) { d.hello = 1; save(); }
     const w = waiting();
-    let plots = '';
-    for (let i = 0; i < d.open; i++) {
-      const p = d.plots[i];
-      plots += p ? plotHTML(p, i) : `<div class="bz-plot" data-empty="${i}"><div style="position:relative">${emptyScene()}</div><div class="bz-tag"><span>${T('Boş arsa')}</span><span>${w.length ? '🐾' : ''}</span></div></div>`;
+    const n = d.open + (d.open < MAX_PLOTS ? 1 : 0), L = lay = layout(n), z = L.z;
+    let back = '', front = '', mid = '', top = '';
+    // ada (zemin) ve kenar yüzleri
+    const m0 = L.P(-1, -1), m1 = L.P(L.cols + 1, -1), m2 = L.P(L.cols + 1, L.rws + 1), m3 = L.P(-1, L.rws + 1), dep = 22 * z;
+    back += poly([m3, m2, up(m2, -dep), up(m3, -dep)], '#9b6b3a') + poly([m2, m1, up(m1, -dep), up(m2, -dep)], '#7d5530') + poly([m0, m1, m2, m3], '#8fd16a');
+    back += poly([up(m3, -dep * .35), up(m2, -dep * .35), up(m2, -dep * .5), up(m3, -dep * .5)], '#6fae4c') + poly([up(m2, -dep * .35), up(m1, -dep * .35), up(m1, -dep * .5), up(m2, -dep * .5)], '#5f9a40');
+    for (let y = 0; y < L.rws; y++) for (let x = 0; x < L.cols; x++) if (isPath(x, y)) back += poly(tile(L, x, y), (x + y) % 2 ? '#e8ca97' : '#e0c08a');
+    // arka kenar ağaçları
+    const trees = [];
+    for (let g = -1; g <= L.cols; g += 1.6) trees.push([g, -.7, Math.random() < .5 ? 'p' : 't']);
+    for (let g = .6; g <= L.rws; g += 1.6) trees.push([-.7, g, Math.random() < .5 ? 'p' : 't']);
+    trees.forEach(([x, y, t]) => back += shadow(L, x, y, .35) + (t === 'p' ? spr(L, x, y, pine, 1.1, 15) : spr(L, x, y, (a, b2, s) => tree(a, b2, s, Math.random() < .5 ? '#45a845' : '#3a9a48'), 1.15, 14)));
+    // arsalar
+    for (let s = 0; s < L.k * L.rows; s++) {
+      const [ox, oy] = L.at(s), cen = L.P(ox + 2, oy + 2), nTop = L.P(ox, oy), sCor = L.P(ox + PS * .42, oy + PS);
+      const hit = (attr, hl) => front += poly(tile(L, ox, oy, PS, PS), hl ? 'rgba(255,138,61,.18)' : 'rgba(255,255,255,0)', `${attr} style="pointer-events:all;cursor:pointer" ${hl ? `stroke="#ff8a3d" stroke-width="${f1(4 * z)}"` : ''}`);
+      const badge = (html, cls = '') => top += `<div class="iz-badge ${cls}" style="left:${f1(cen[0])}px;top:${f1(nTop[1] - 4 * z)}px">${html}</div>`;
+      const sign = html => top += `<div class="iz-sign" style="left:${f1(sCor[0])}px;top:${f1(sCor[1] - 2 * z)}px">${html}</div>`;
+      if (s < d.open) {
+        const p = d.plots[s];
+        if (p) {
+          tick(p);
+          const b = biomeOf(p.sp), hp = happy(p), coins = boxCoins(p), em = p.sp.startsWith('hyb:') ? hybHTML(p.sp) : emojiOf(p.sp);
+          back += groundTiles(L, ox, oy, GROUND[b] || GROUND.ciftlik) + fenceSvg(L, ox, oy, b, 'back') + props(L, b, ox, oy);
+          front += fenceSvg(L, ox, oy, b, 'front');
+          p.an.slice(0, 8).forEach(a => { const [x, y] = animalPos(s); mid += `<span class="bz-an iz${NOW() - a.b < GROW_MS ? ' baby' : ''}" data-p="${s}" style="left:${f1(x)}px;top:${f1(y)}px;z-index:${Math.round(y)}"><i>${em}</i></span>`; });
+          if (p.nest) { const [x, y] = L.P(ox + 3.2, oy + 2.6); mid += `<span class="bz-egg iz" style="left:${f1(x)}px;top:${f1(y)}px;z-index:${Math.round(y)}">🥚</span>`; }
+          const bub = hp < 35 ? `${FOOD_EMOJI[b]} aç!` : coins >= 5 ? `💰 ${coins}` : p.newBaby ? '🍼 yavru!' : p.nest ? '🥚' : '';
+          badge(bub ? bub : p.an.length, bub ? 'alert' : '');
+          sign(`${p.sp.startsWith('hyb:') ? '✨' : ''}${esc(nameOf(p.sp))} ${'⭐'.repeat(p.lvl)}<i class="iz-hp"><b style="width:${hp}%;background:${hpColor(hp)}"></b></i>`);
+          hit(`data-p="${s}"`, mode === 'move' && pickA === s);
+        } else {
+          back += groundTiles(L, ox, oy, ['#cdebb0', '#c3e3a4']) + fenceSvg(L, ox, oy, '', 'back', 1);
+          front += fenceSvg(L, ox, oy, '', 'front', 1);
+          badge(w.length ? '➕ 🐾' : '➕', w.length ? 'alert' : '');
+          sign(T('Boş arsa'));
+          hit(`data-empty="${s}"`, mode === 'move' && pickA != null);
+        }
+      } else if (s === d.open && d.open < MAX_PLOTS) {
+        back += groundTiles(L, ox, oy, ['#86c962', '#7dbf59']) + spr(L, ox + 1, oy + 1, (a, b2, sc) => bush(a, b2, sc, '#5aa64a'), 1, 0) + spr(L, ox + 3, oy + 2.6, (a, b2, sc) => rock(a, b2, sc, '#a9b19a'), 1, 6) + shadow(L, ox + 2.4, oy + 1, .3) + spr(L, ox + 2.4, oy + 1, tree, .9, 14);
+        badge('🔒');
+        sign(T`Yeni arsa · 💰 ${PLOT_COST(d.open - START_PLOTS)}`);
+        hit('data-buy="1"');
+      } else {
+        back += spr(L, ox + 1.2, oy + 1.4, tree, 1, 14) + spr(L, ox + 2.8, oy + 2.4, pine, 1, 15) + spr(L, ox + 1.6, oy + 3.2, (a, b2, sc) => bush(a, b2, sc), 1, 0);
+      }
     }
-    if (d.open < MAX_PLOTS) plots += `<div class="bz-plot" data-buy="1"><div style="position:relative">${lockedScene()}<div class="bz-lock"><b>🔒</b>${T('Yeni arsa')}<br>💰 ${PLOT_COST(d.open - START_PLOTS)}</div></div></div>`;
+    // ön kenar çalıları
+    for (let g = 0; g <= L.rws; g += 1.3) front += spr(L, L.cols + .45, g, (a, b2, s) => bush(a, b2, s, '#3f9a3f'), .9, 0);
+    for (let g = 0; g <= L.cols; g += 1.3) front += spr(L, g, L.rws + .45, (a, b2, s) => bush(a, b2, s, '#3f9a3f'), .9, 0);
+    // giriş kapısı (alt köşe)
+    const gate = L.P(L.cols, L.rws);
+    top += `<div class="iz-gate" style="left:${f1(gate[0])}px;top:${f1(gate[1] - 6 * z)}px">🦁 ${esc(S.name || '')} ${T('Safari Bahçesi')}</div>`;
+    // ziyaretçiler (yollarda yürür)
+    const PEOPLE = ['🧒', '👧', '👦', '👩', '👨', '👵', '🧑', '👶'];
+    const nv = Math.min(8, 1 + Math.ceil(totalAnimals() / 3));
+    for (let i = 0; i < nv; i++) {
+      let x, y, g = 0; do { x = Math.floor(Math.random() * L.cols); y = Math.floor(Math.random() * L.rws); } while (!isPath(x, y) && g++ < 200);
+      const [px, py] = L.P(x + .5, y + .5);
+      top += `<span class="iz-v" data-x="${x}" data-y="${y}" style="left:${f1(px)}px;top:${f1(py)}px;z-index:${Math.round(py)}"><i>${PEOPLE[i % PEOPLE.length]}</i></span>`;
+    }
     view.innerHTML = T`<div class="bz-top"><span class="bz-pill c">💰 ${d.coins}</span><span class="bz-pill f">🥕 ${d.food}</span><span class="bz-pill">🐾 ${totalAnimals()}</span>${Object.keys(d.lab).length ? `<span class="bz-pill">🧪 ${Object.keys(d.lab).length}</span>` : ''}</div>
       <div class="bz-say" id="bzSay"></div>
-      <div class="bz-park"><div class="bz-sun"></div><div class="bz-cloud" style="animation-delay:-8s"></div><div class="bz-cloud" style="animation-delay:-26s;top:30px;transform:scale(.7)"></div>
-        <div class="bz-title">🦁 ${esc(S.name || '')} Safari Bahçesi</div><div class="bz-grid" id="bzGrid">${plots}</div></div>
+      <div class="iz-box"><div class="iz-wrap" id="bzWrap"><div class="iz-map" id="bzGrid" style="width:${L.W}px;height:${L.H}px;--az:${Math.round(30 * z)}px;--vz:${Math.round(21 * z)}px">
+        <svg width="${L.W}" height="${L.H}" class="iz-back">${back}</svg>
+        <div class="iz-layer">${mid}</div>
+        <svg width="${L.W}" height="${L.H}" class="iz-front">${front}</svg>
+        <div class="iz-layer">${top}</div>
+      </div></div>
+      <div class="iz-zoom"><button data-z="1" aria-label="Yakınlaştır">＋</button><button data-z="-1" aria-label="Uzaklaştır">－</button></div></div>
       <div class="bz-acts"><button data-act="lab"><b>🧪</b>Laboratuvar</button><button data-act="album"><b>📖</b>Albüm</button><button data-act="move" class="${mode === 'move' ? 'on' : ''}"><b>✋</b>Düzenle</button></div>`;
-    view.querySelectorAll('[data-p]').forEach(el => el.onclick = () => tapPlot(+el.dataset.p));
-    view.querySelectorAll('[data-empty]').forEach(el => el.onclick = () => mode === 'move' && pickA != null ? movePlot(pickA, +el.dataset.empty) : adopt(+el.dataset.empty));
+    view.querySelectorAll('[data-p]').forEach(el => { if (el.tagName.toLowerCase() === 'polygon') el.onclick = () => tapPlot(+el.getAttribute('data-p')); });
+    view.querySelectorAll('[data-empty]').forEach(el => el.onclick = () => { const i = +el.getAttribute('data-empty'); mode === 'move' && pickA != null ? movePlot(pickA, i) : adopt(i); });
     const buy = view.querySelector('[data-buy]'); if (buy) buy.onclick = buyPlot;
     view.querySelectorAll('[data-act]').forEach(b => b.onclick = () => { sndTap && sndTap(); ({ lab: labUI, album, move: toggleMove })[b.dataset.act](); });
-    d.plots.forEach(p => { delete p.newBaby; }); save();
+    view.querySelectorAll('[data-z]').forEach(b => b.onclick = () => { zoomK = Math.max(.55, Math.min(1.5, zoomK * (b.dataset.z > 0 ? 1.2 : 1 / 1.2))); sndTap && sndTap(); bahce(); });
+    d.plots.forEach(p => { if (p) delete p.newBaby; }); save();
+    const wrap = $('bzWrap');
+    if (lastScroll) { wrap.scrollLeft = lastScroll[0] * wrap.scrollWidth - wrap.clientWidth / 2; wrap.scrollTop = lastScroll[1] * wrap.scrollHeight; }
+    else { wrap.scrollLeft = (L.W - wrap.clientWidth) / 2; wrap.scrollTop = Math.max(0, L.P(0, 0)[1] - L.tw * 1.2); }
     say(mode === 'move' ? T('✋ Yerini değiştirmek istediğin evi seç, sonra gideceği arsaya dokun.')
-      : first ? T`Hoş geldin! Burası senin <b>safari bahçen</b>. Derslerde ⭐ kazandıkça yeni hayvanlar gelir. Soru çözerek <b>💰 para</b> ve <b>🥕 yem</b> kazan, hayvanlarını besle, mutlu olunca <b>yavrulasınlar</b>!`
+      : first ? T`Hoş geldin! Burası senin <b>safari bahçen</b>. Derslerde ⭐ kazandıkça yeni hayvanlar gelir. Soru çözerek <b>💰 para</b> ve <b>🥕 yem</b> kazan, hayvanlarını besle, mutlu olunca <b>yavrulasınlar</b>! Haritayı parmağınla kaydırabilirsin.`
       : w.length ? T`🐾 <b>${w.length}</b> yeni hayvan bahçene gelmeyi bekliyor! Boş bir arsaya (➕) dokun.`
       : T`Bir eve dokun: besle, bağış kutusunu topla, evi büyüt. 🧪 Laboratuvarda karma hayvan yap!`);
-    roam = setInterval(wander, 3200); setTimeout(wander, 80);
+    roam = setInterval(wander, 3000); setTimeout(wander, 80);
     document.querySelectorAll('#nav button').forEach(x => x.classList.toggle('on', x.dataset.n === 'zoo'));
-    window.scrollTo(0, 0);
+  }
+  function stepVisitor(v) {
+    let x = +v.dataset.x, y = +v.dataset.y; const px = +(v.dataset.px ?? -1), py = +(v.dataset.py ?? -1);
+    let nb = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => [x + a, y + b]).filter(([a, b]) => isPath(a, b));
+    const fwd = nb.filter(([a, b]) => a !== px || b !== py); if (fwd.length) nb = fwd;
+    if (!nb.length) return;
+    const [nx, ny] = nb[Math.floor(Math.random() * nb.length)];
+    const [ax] = lay.P(x + .5, y + .5), [bx, by] = lay.P(nx + .5, ny + .5);
+    v.dataset.px = x; v.dataset.py = y; v.dataset.x = nx; v.dataset.y = ny;
+    v.style.left = f1(bx) + 'px'; v.style.top = f1(by) + 'px'; v.style.zIndex = Math.round(by);
+    v.firstChild.style.transform = bx < ax ? 'scaleX(-1)' : '';
   }
   function wander() {
     if (!$('bzGrid') && !document.querySelector('.bz-big')) { clearInterval(roam); return; }
-    document.querySelectorAll('.bz-an').forEach(a => { if (Math.random() < .55) { a.style.left = (12 + Math.random() * 66) + '%'; a.style.top = (38 + Math.random() * 34) + '%'; if (Math.random() < .3) { a.classList.remove('hop'); void a.offsetWidth; a.classList.add('hop'); } } });
+    document.querySelectorAll('.bz-big .bz-an').forEach(a => { if (Math.random() < .55) { a.style.left = (12 + Math.random() * 66) + '%'; a.style.top = (38 + Math.random() * 34) + '%'; if (Math.random() < .3) { a.classList.remove('hop'); void a.offsetWidth; a.classList.add('hop'); } } });
+    if (!$('bzGrid') || !lay) return;
+    document.querySelectorAll('#bzGrid .bz-an').forEach(a => {
+      if (Math.random() < .5) { const [x, y] = animalPos(+a.dataset.p); a.firstChild.style.transform = x < parseFloat(a.style.left) ? 'scaleX(-1)' : ''; a.style.left = f1(x) + 'px'; a.style.top = f1(y) + 'px'; a.style.zIndex = Math.round(y); }
+      else if (Math.random() < .3) { const i = a.firstChild; i.classList.remove('hop'); void i.offsetWidth; i.classList.add('hop'); }
+    });
+    document.querySelectorAll('#bzGrid .iz-v').forEach(stepVisitor);
+    // mutlu evlerden kalp uçar
+    const d = D(), happyPlots = d.plots.map((p, i) => p && happy(p) > 60 ? i : -1).filter(i => i >= 0 && i < d.open);
+    if (happyPlots.length && Math.random() < .6) {
+      const i = happyPlots[Math.floor(Math.random() * happyPlots.length)], [x, y] = animalPos(i), h = document.createElement('span');
+      h.className = 'iz-heart'; h.textContent = Math.random() < .8 ? '❤️' : '🎵'; h.style.left = f1(x) + 'px'; h.style.top = f1(y - 30 * lay.z) + 'px';
+      const layer = document.querySelector('#bzGrid .iz-layer:last-child'); if (layer) { layer.appendChild(h); setTimeout(() => h.remove(), 1700); }
+    }
   }
   const refresh = () => { if ($('bzGrid')) bahce(); };
 

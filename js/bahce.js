@@ -4,7 +4,8 @@
      böcek bahçesi, dağ, dino vadisi, gizemli ada). Hepsi SVG ile çizilir; hayvanlar içinde dolaşır.
    - Hayvanlar derslerden gelir: bir konuda ⭐ alınca o türden bir ÇİFT bahçeye gelmeyi bekler; boş arsaya yerleştirilir.
    - Yem (🥕) ve para (💰) soru çözerek kazanılır. Beslenen hayvanlar mutlu olur; mutlu evler bağış kutusunu doldurur.
-   - Çoğalma: mutlu ve yeri olan bir evde iki yetişkin varsa yuva kurulur (🥚), süre dolunca yavru doğar, sonra büyür.
+   - Çoğalma: mutlu ve yeri olan bir evde iki yetişkin varsa yumurtlayanlar yuvaya yumurta (🥚) bırakır, memelilerde anne
+     yavru bekler (💕); süre dolunca yavru doğar/yumurtadan çıkar, sonra büyür.
    - Evi büyüt: daha çok hayvan sığar. Arsa aç: park büyür. Düzenle: iki arsanın yerini değiştir.
    - 🧪 Laboratuvar: iki farklı türü birleştir (3 soruluk deney) → karma hayvan doğar, Gizemli Ada'da yaşar; 📖 Albüm.
    - Veri S.bh2 içinde (yerel kayıt + bulut). Eski S.bh bahçesi bir kez aktarılır. (en son yüklenir) */
@@ -32,9 +33,20 @@
   };
   const BIOME_NAME = { savan: T('Savan'), tropik: T('Tropik orman'), buzul: T('Buzul'), ciftlik: T('Çiftlik'), golet: T('Gölet'), koru: T('Koru'), deniz: T('Deniz havuzu'), col: T('Çöl'), bocek: T('Böcek bahçesi'), dag: T('Dağ'), dino: T('Dino vadisi'), gizem: T('Gizemli Ada') };
   const FOOD_EMOJI = { savan: '🍖', tropik: '🍌', buzul: '🐟', ciftlik: '🥕', golet: '🪰', koru: '🫐', deniz: '🐟', col: '🌵', bocek: '🌸', dag: '🍖', dino: '🥩', gizem: '✨' };
+  // Türün gerçekte yediği (yaşam alanı yemi her türe uymaz: fil et yemez, timsah muz yemez…)
+  const FOOD_OF = { '🦁': '🍖', '🐆': '🍖', '🐘': '🌿', '🦒': '🌿', '🐵': '🍌', '🦜': '🌰', '🐊': '🐟', '🦎': '🦗', '🐼': '🎋', '🐨': '🌿',
+    '🐧': '🐟', '🦭': '🐟', '🐰': '🥕', '🐥': '🌾', '🐶': '🦴', '🐱': '🐟', '🐹': '🌻', '🐓': '🌾', '🐸': '🪰', '🦩': '🦐', '🐢': '🥬',
+    '🦉': '🍖', '🦊': '🍖', '🐻': '🫐', '🐿️': '🌰', '🐺': '🍖', '🦔': '🦗', '🐬': '🐟', '🐳': '🦐', '🐙': '🦀', '🐫': '🌵', '🦘': '🌾',
+    '🐝': '🌸', '🐜': '🍯', '🐞': '🌿', '🐛': '🍃', '🦋': '🌸', '🦅': '🍖', '🦖': '🥩' };
+  const foodOf = id => (id && id.startsWith('hyb:')) ? '✨' : (FOOD_OF[emojiOf(id)] || FOOD_EMOJI[biomeOf(id)] || '🌿');
   const topicOf = id => TOPICS.find(t => t.id === id);
   const nameOf = id => { if (id && id.startsWith('hyb:')) { const h = lab()[id]; return h ? h.name : '?'; } const t = topicOf(id); return t ? (t.animal || '').split(' ')[0] : '?'; };
   const emojiOf = id => { if (id && id.startsWith('hyb:')) { const h = lab()[id]; return h ? h.e : '❓'; } const t = topicOf(id); return t ? t.emoji : '🐾'; };
+  // Üreme biçimi: yumurtlayanlar (kuşlar, sürüngenler, kurbağa, ahtapot, böcekler) yuvada yumurta bırakır;
+  // memeliler (köpek, aslan, yunus, kanguru…) yumurtlamaz — anne yavruyu karnında taşır, yavru canlı doğar.
+  const EGG_LAYERS = new Set(['🦜', '🐧', '🐥', '🐓', '🦩', '🦉', '🦅', '🐊', '🦎', '🐢', '🦖', '🐸', '🐙', '🐝', '🐜', '🐞', '🐛', '🦋']);
+  const laysEggs = id => { if (id && id.startsWith('hyb:')) { const h = lab()[id]; return !!h && EGG_LAYERS.has(h.a); } return EGG_LAYERS.has(emojiOf(id)); };
+  const nestIcon = id => laysEggs(id) ? '🥚' : '💕';   // memelide yumurta yok: "anne yavru bekliyor" kalbi
   const biomeOf = id => id && id.startsWith('hyb:') ? 'gizem' : (BIOME_OF[emojiOf(id)] || 'ciftlik');
 
   // ---------------------------------------------------------------- SVG çizimler
@@ -168,7 +180,8 @@
   .bz-ans button{background:#fff;border:3px solid var(--line);border-radius:16px;padding:12px 4px;font-size:22px;font-weight:800}
   .bz-ans button.ok{border-color:var(--ok);background:var(--okbg)}.bz-ans button.no{border-color:var(--bad);background:var(--badbg)}
   .iz-box{position:relative;margin:0 -4px;isolation:isolate;z-index:0}
-  .iz-wrap{overflow:auto;height:min(62vh,600px);border-radius:24px;background:radial-gradient(120% 80% at 50% 40%,#bfe9ff 0,#d8f3ff 55%,#a9dcf5 100%);box-shadow:0 6px 0 rgba(0,0,0,.1),inset 0 0 0 3px rgba(255,255,255,.6);-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+  .iz-wrap{overflow:auto;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;height:min(62vh,600px);border-radius:24px;background:radial-gradient(120% 80% at 50% 40%,#bfe9ff 0,#d8f3ff 55%,#a9dcf5 100%);box-shadow:0 6px 0 rgba(0,0,0,.1),inset 0 0 0 3px rgba(255,255,255,.6);-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+  .iz-wrap.drag{cursor:grabbing}
   .iz-map{position:relative}
   .iz-map>svg{position:absolute;left:0;top:0;display:block}
   .iz-front{pointer-events:none}
@@ -268,7 +281,7 @@
   function animalsHTML(p, big) {
     const e = emojiOf(p.sp), list = p.an.slice(0, 8);
     let h = list.map((a, i) => animalSpan(p, NOW() - a.b < GROW_MS ? 'baby' : '', `left:${20 + (i * 37) % 60}%;top:${42 + (i * 23) % 28}%`)).join('');
-    if (p.nest) h += `<span class="bz-egg" style="left:72%;top:58%">🥚</span>`;
+    if (p.nest) h += `<span class="bz-egg" style="left:72%;top:58%">${nestIcon(p.sp)}</span>`;
     return h;
   }
   // ---------------------------------------------------------------- tüm vücutlu hayvan çizimleri
@@ -276,7 +289,7 @@
   const FULL_EMOJI = { '🐵': '🐒', '🐰': '🐇', '🐶': '🐕', '🐱': '🐈' };
   // ---------------------------------------------------------------- hayvan görselleri: img/hayvan/<ad>.png (Gemini ile çizilir, sağa bakar); yoksa emoji
   const SLUG = { '🐰': 'tavsan', '🐵': 'maymun', '🐧': 'penguen', '🦉': 'baykus', '🦁': 'aslan', '🐢': 'kaplumbaga', '🦊': 'tilki', '🐘': 'fil', '🐬': 'yunus', '🐻': 'ayi', '🦒': 'zurafa', '🐨': 'koala', '🐱': 'kedi', '🦅': 'kartal', '🦎': 'bukalemun', '🐿️': 'sincap', '🐥': 'civciv', '🐸': 'kurbaga', '🐶': 'kopek', '🐊': 'timsah', '🦜': 'papagan', '🐙': 'ahtapot', '🐼': 'panda', '🐝': 'ari', '🦩': 'flamingo', '🐳': 'balina', '🦘': 'kanguru', '🦖': 'dino', '🦔': 'kirpi', '🐹': 'hamster', '🐺': 'kurt', '🐆': 'leopar', '🐜': 'karinca', '🐫': 'deve', '🦭': 'fok', '🐞': 'ugurbocegi', '🐓': 'horoz', '🐛': 'tirtil', '🦋': 'kelebek' };
-  const IMGS = new Set([]);   // img/hayvan/ klasörüne eklenen görsellerin adları (eklendikçe buraya yazılır)
+  const IMGS = new Set(['ahtapot', 'aslan', 'ayi', 'balina', 'baykus', 'bukalemun', 'civciv', 'deve', 'dino', 'fil', 'flamingo', 'fok', 'hamster', 'kanguru', 'kaplumbaga', 'kartal', 'kedi', 'kirpi', 'koala', 'kopek', 'kurbaga', 'kurt', 'leopar', 'maymun', 'panda', 'papagan', 'penguen', 'sincap', 'tavsan', 'tilki', 'timsah', 'yunus', 'zurafa']);   // img/hayvan/ klasörüne eklenen görsellerin adları (eklendikçe buraya yazılır)
   const IMG_BASE = (((document.currentScript || {}).src || '').replace(/(js\/)?bahce\.js.*$/, '')) + 'img/hayvan/';
   const imgTag = n => `<img class="bz-img" src="${IMG_BASE}${n}.png" alt="" draggable="false" data-f="r">`;
   function bodyOf(e) { const n = SLUG[e]; return n && IMGS.has(n) ? imgTag(n) : (FULL_EMOJI[e] || e); }
@@ -290,7 +303,7 @@
   // Hayvan öğesi: <span.bz-an> (konum, yükseklik) > <i> (yön) > <em.ax> (hareket) > görsel
   function animalSpan(p, cls, style) {
     const h = art(p.sp), rf = h.indexOf('data-f="r"') > -1 && h.indexOf('bz-hyb') < 0;
-    return `<span class="bz-an ${cls}${rf ? ' rf' : ''}" data-food="${FOOD_EMOJI[biomeOf(p.sp)]}" style="${style}"><i><em class="ax">${h}</em></i></span>`;
+    return `<span class="bz-an ${cls}${rf ? ' rf' : ''}" data-food="${foodOf(p.sp)}" style="${style}"><i><em class="ax">${h}</em></i></span>`;
   }
 
   // ---------------------------------------------------------------- yaşam alanındaki yerler (ağaç, kaya, su) — arsa içi ızgara koordinatı + yükseklik(px)
@@ -384,7 +397,81 @@
   const GROUND = { savan: ['#ecc76f', '#e3b85c'], tropik: ['#62b863', '#58ad59'], buzul: ['#f0f8ff', '#e0eefa'], ciftlik: ['#9fd873', '#93cd67'], golet: ['#88cf6e', '#7ec464'], koru: ['#72b761', '#68ac57'], deniz: ['#f1dca0', '#e9d292'], col: ['#f2c878', '#e9bc68'], bocek: ['#afe183', '#a4d878'], dag: ['#bccb96', '#b0bf8a'], dino: ['#97c362', '#8cb857'], gizem: ['#bfa8f4', '#b19aec'] };
   const FENCE_C = { buzul: ['#c9dcea', '#8eaabe'], dag: ['#a9a095', '#716960'], gizem: ['#9a7ade', '#5c40a6'], deniz: ['#eeeef4', '#a9a9ba'] };
   const PS = 4, STEP = 5;
-  let lay = null, zoomK = window.innerWidth < 560 ? .8 : 1, lastScroll = null;
+  let lay = null, zoomK = window.innerWidth < 560 ? .8 : 1, lastScroll = null, zoomFocus = null;
+  const Z_MIN = .5, Z_MAX = 1.8, zClamp = k => Math.max(Z_MIN, Math.min(Z_MAX, k));
+  // Yakınlaştırmayı uygula: (mx,my) harita koordinatındaki nokta, kutuda (cx,cy) konumunda kalsın
+  function zoomTo(k, mx, my, cx, cy) {
+    k = zClamp(k); if (Math.abs(k - zoomK) < .01 || !lay) return false;
+    zoomFocus = [mx / lay.W, my / lay.H, cx, cy]; zoomK = k; bahce(); return true;
+  }
+  // Elle kaydırma ve yakınlaştırma: tek parmak / fare ile sürükle, iki parmakla sıkıştır, tekerlekle yakınlaştır
+  function panZoom(wrap, grid) {
+    const pts = new Map(); let drag = null, pinch = null, moved = false, inert = 0, wheel = null;
+    const rect = () => wrap.getBoundingClientRect();
+    const rel = e => { const r = rect(); return [e.clientX - r.left, e.clientY - r.top]; };
+    const preview = (s, ox, oy, tx = 0, ty = 0) => { grid.style.transformOrigin = `${ox}px ${oy}px`; grid.style.transform = `translate(${tx}px,${ty}px) scale(${s})`; };
+    const pinchInfo = () => { const [a, b] = [...pts.values()]; return { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };
+    wrap.addEventListener('pointerdown', e => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      cancelAnimationFrame(inert);
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pts.size === 1) { moved = false; drag = { id: e.pointerId, x: e.clientX, y: e.clientY, sl: wrap.scrollLeft, st: wrap.scrollTop, vx: 0, vy: 0, t: e.timeStamp, lx: e.clientX, ly: e.clientY }; }
+      else if (pts.size === 2) {
+        const p = pinchInfo(), r = rect();
+        pinch = { d0: p.d, x0: p.x, y0: p.y, ox: wrap.scrollLeft + p.x - r.left, oy: wrap.scrollTop + p.y - r.top, s: 1, tx: 0, ty: 0 };
+        drag = null; moved = true; wrap.classList.add('drag');
+        [...pts.keys()].forEach(id => { try { wrap.setPointerCapture(id); } catch (_) { } });
+      }
+    });
+    wrap.addEventListener('pointermove', e => {
+      if (!pts.has(e.pointerId)) return;
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pinch && pts.size >= 2) {
+        const p = pinchInfo();
+        pinch.s = zClamp(zoomK * p.d / pinch.d0) / zoomK; pinch.tx = p.x - pinch.x0; pinch.ty = p.y - pinch.y0;
+        preview(pinch.s, pinch.ox, pinch.oy, pinch.tx, pinch.ty); return;
+      }
+      if (!drag || drag.id !== e.pointerId) return;
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (!moved && Math.hypot(dx, dy) < (e.pointerType === 'mouse' ? 5 : 9)) return;   // küçük kıpırtı = dokunma
+      if (!moved) { moved = true; wrap.classList.add('drag'); try { wrap.setPointerCapture(e.pointerId); } catch (_) { } }
+      wrap.scrollLeft = drag.sl - dx; wrap.scrollTop = drag.st - dy;
+      const dt = Math.max(1, e.timeStamp - drag.t);
+      drag.vx = .8 * (drag.lx - e.clientX) / dt + .2 * drag.vx; drag.vy = .8 * (drag.ly - e.clientY) / dt + .2 * drag.vy;
+      drag.t = e.timeStamp; drag.lx = e.clientX; drag.ly = e.clientY;
+    });
+    const end = e => {
+      if (!pts.has(e.pointerId)) return;
+      pts.delete(e.pointerId);
+      if (pinch) {   // bir parmak kalkınca yakınlaştırmayı kalıcı yap
+        const p = pinch; pinch = null; drag = null; pts.clear(); wrap.classList.remove('drag');
+        const r = rect(), cx = p.x0 + p.tx - r.left, cy = p.y0 + p.ty - r.top;
+        if (!zoomTo(zoomK * p.s, p.ox, p.oy, cx, cy)) { grid.style.transform = ''; wrap.scrollLeft -= p.tx; wrap.scrollTop -= p.ty; }
+        return;
+      }
+      if (!drag || drag.id !== e.pointerId) return;
+      wrap.classList.remove('drag');
+      const d = drag; drag = null;
+      if (moved && e.type === 'pointerup' && e.timeStamp - d.t < 80) {   // bırakınca hafifçe kaymaya devam etsin
+        let vx = d.vx * 16, vy = d.vy * 16;
+        const step = () => { vx *= .93; vy *= .93; if (Math.abs(vx) < .4 && Math.abs(vy) < .4) return; wrap.scrollLeft += vx; wrap.scrollTop += vy; inert = requestAnimationFrame(step); };
+        inert = requestAnimationFrame(step);
+      }
+    };
+    wrap.addEventListener('pointerup', end); wrap.addEventListener('pointercancel', end);
+    // sürüklemeden sonra gelen tıklama (arsa açma vb.) yok sayılır
+    wrap.addEventListener('click', e => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
+    wrap.addEventListener('wheel', e => {
+      e.preventDefault();
+      const [cx, cy] = rel(e);
+      if (!wheel) wheel = { s: 1, ox: wrap.scrollLeft + cx, oy: wrap.scrollTop + cy, cx, cy };
+      const dy = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaMode === 2 ? e.deltaY * 400 : e.deltaY;
+      wheel.s = zClamp(zoomK * wheel.s * Math.exp(-dy * .0018)) / zoomK;
+      preview(wheel.s, wheel.ox, wheel.oy);
+      clearTimeout(wheel.t);
+      wheel.t = setTimeout(() => { const w = wheel; wheel = null; if (!zoomTo(zoomK * w.s, w.ox, w.oy, w.cx, w.cy)) grid.style.transform = ''; }, 220);
+    }, { passive: false });
+  }
   function layout(n) {
     const k = n <= 4 ? 2 : n <= 9 ? 3 : 4, rows = Math.ceil(n / k);
     const cols = k * STEP + 1, rws = rows * STEP + 1;
@@ -493,8 +580,8 @@
           front += fenceSvg(L, ox, oy, b, 'front');
           p.an.slice(0, 8).forEach(a => { const [x, y] = animalPos(s); mid += animalSpan(p, 'iz' + (NOW() - a.b < GROW_MS ? ' baby' : ''), `left:${f1(x)}px;top:${f1(y)}px;z-index:${Math.round(y)}`).replace('<span ', `<span data-p="${s}" `); });
           ((SPOTS[b] || {}).water || []).slice(0, 1).forEach(wt => { if (b === 'golet' || b === 'deniz' || b === 'buzul') for (let k = 0; k < (b === 'deniz' ? 3 : 2); k++) { const [x, y] = waterPt(s, wt); mid += `<span class="iz-fish" data-p="${s}" style="left:${f1(x)}px;top:${f1(y)}px;z-index:${Math.round(y)}"><i>${['🐟', '🐠', '🐡'][k % 3]}</i></span>`; } });
-          if (p.nest) { const [x, y] = L.P(ox + 3.2, oy + 2.6); mid += `<span class="bz-egg iz" style="left:${f1(x)}px;top:${f1(y)}px;z-index:${Math.round(y)}">🥚</span>`; }
-          const bub = hp < 35 ? `${FOOD_EMOJI[b]} aç!` : coins >= 5 ? `💰 ${coins}` : p.newBaby ? '🍼 yavru!' : p.nest ? '🥚' : '';
+          if (p.nest) { const [x, y] = L.P(ox + 3.2, oy + 2.6); mid += `<span class="bz-egg iz" style="left:${f1(x)}px;top:${f1(y)}px;z-index:${Math.round(y)}">${nestIcon(p.sp)}</span>`; }
+          const bub = hp < 35 ? `${foodOf(p.sp)} aç!` : coins >= 5 ? `💰 ${coins}` : p.newBaby ? (laysEggs(p.sp) ? '🐣 yavru!' : '🍼 yavru!') : p.nest ? nestIcon(p.sp) : '';
           badge(bub ? bub : p.an.length, bub ? 'alert' : '');
           sign(`${p.sp.startsWith('hyb:') ? '✨' : ''}${esc(nameOf(p.sp))} ${'⭐'.repeat(p.lvl)}<i class="iz-hp"><b style="width:${hp}%;background:${hpColor(hp)}"></b></i>`);
           hit(`data-p="${s}"`, mode === 'move' && pickA === s);
@@ -542,10 +629,12 @@
     view.querySelectorAll('[data-empty]').forEach(el => el.onclick = () => { const i = +el.getAttribute('data-empty'); mode === 'move' && pickA != null ? movePlot(pickA, i) : adopt(i); });
     const buy = view.querySelector('[data-buy]'); if (buy) buy.onclick = buyPlot;
     view.querySelectorAll('[data-act]').forEach(b => b.onclick = () => { sndTap && sndTap(); ({ lab: labUI, album, move: toggleMove })[b.dataset.act](); });
-    view.querySelectorAll('[data-z]').forEach(b => b.onclick = () => { zoomK = Math.max(.55, Math.min(1.5, zoomK * (b.dataset.z > 0 ? 1.2 : 1 / 1.2))); sndTap && sndTap(); bahce(); });
-    d.plots.forEach(p => { if (p) delete p.newBaby; }); save();
     const wrap = $('bzWrap');
-    if (lastScroll) { wrap.scrollLeft = lastScroll[0] * wrap.scrollWidth - wrap.clientWidth / 2; wrap.scrollTop = lastScroll[1] * wrap.scrollHeight; }
+    view.querySelectorAll('[data-z]').forEach(b => b.onclick = () => { const cx = wrap.clientWidth / 2, cy = wrap.clientHeight / 2; if (zoomTo(zoomK * (b.dataset.z > 0 ? 1.2 : 1 / 1.2), wrap.scrollLeft + cx, wrap.scrollTop + cy, cx, cy)) sndTap && sndTap(); });
+    d.plots.forEach(p => { if (p) delete p.newBaby; }); save();
+    panZoom(wrap, $('bzGrid'));
+    if (zoomFocus) { const [fx, fy, cx, cy] = zoomFocus; zoomFocus = null; wrap.scrollLeft = fx * L.W - cx; wrap.scrollTop = fy * L.H - cy; }
+    else if (lastScroll) { wrap.scrollLeft = lastScroll[0] * wrap.scrollWidth - wrap.clientWidth / 2; wrap.scrollTop = lastScroll[1] * wrap.scrollHeight; }
     else { wrap.scrollLeft = (L.W - wrap.clientWidth) / 2; wrap.scrollTop = Math.max(0, L.P(0, 0)[1] - L.tw * 1.2); }
     say(mode === 'move' ? T('✋ Yerini değiştirmek istediğin evi seç, sonra gideceği arsaya dokun.')
       : first ? T`Hoş geldin! Burası senin <b>safari bahçen</b>. Derslerde ⭐ kazandıkça yeni hayvanlar gelir. Soru çözerek <b>💰 para</b> ve <b>🥕 yem</b> kazan, hayvanlarını besle, mutlu olunca <b>yavrulasınlar</b>! Haritayı parmağınla kaydırabilirsin.`
@@ -617,23 +706,24 @@
     tick(p); save();
     const hp = happy(p), bio = biomeOf(p.sp), coins = boxCoins(p), need = Math.max(1, p.an.length), lvl = p.lvl;
     const babies = p.an.filter(a => NOW() - a.b < GROW_MS).length, nestLeft = p.nest ? Math.max(0, Math.ceil((NEST_MS - (NOW() - p.nest)) / 60e3)) : 0;
-    const why = p.nest ? T`🥚 Yuvada bir yumurta var! ~${nestLeft} dakika sonra yavru doğacak.`
+    const egg = laysEggs(p.sp);
+    const why = p.nest ? (egg ? T`🥚 Yuvada bir yumurta var! ~${nestLeft} dakika sonra yumurtadan yavru çıkacak.` : T`💕 Anne yavrusunu karnında taşıyor! ~${nestLeft} dakika sonra yavru doğacak.`)
       : p.an.length >= cap(p) ? T`🏠 Ev dolu. Yavru için evi büyüt.`
-      : adults(p).length < 2 ? T`🍼 Yavrular büyüyünce çoğalabilirler.`
-      : hp < 60 ? T`💛 Çoğalmaları için mutlu olmalılar: besle!` : T`💞 Çok mutlular, yakında yuva kuracaklar.`;
+      : adults(p).length < 2 ? T`🐾 Yavrular büyüyünce çoğalabilirler.`
+      : hp < 60 ? T`💛 Çoğalmaları için mutlu olmalılar: besle!` : (egg ? T`💞 Çok mutlular, yakında yuva kurup yumurtlayacaklar.` : T`💞 Çok mutlular, yakında yavruları olacak.`);
     openModal(T`<div class="bz-big">${scene(bio)}${animalsHTML(p, 1)}</div>
       <h2 style="margin:4px 0;text-align:center">${p.sp.startsWith('hyb:') ? '✨ ' : ''}${esc(nameOf(p.sp))} ailesi</h2>
       <p class="muted" style="text-align:center;margin:2px 0">${BIOME_NAME[bio]} · ${'🏠'.repeat(lvl)} Seviye ${lvl} · ${p.an.length}/${cap(p)} hayvan${babies ? T` · ${babies} yavru` : ''}</p>
       <div class="bz-bar" style="height:10px"><i style="width:${hp}%;background:${hp > 60 ? '#4cc36b' : hp > 30 ? '#ffc93c' : '#ff6b6b'}"></i></div>
       <p style="text-align:center;margin:6px 0 2px;font-size:15px">😊 Mutluluk %${hp} · ${why}</p>
-      <div class="row" style="margin-top:8px"><button class="btn green" id="bzFeed" ${hp >= 95 ? 'disabled' : ''}>${FOOD_EMOJI[bio]} Besle ·${need}🥕</button>
+      <div class="row" style="margin-top:8px"><button class="btn green" id="bzFeed" ${hp >= 95 ? 'disabled' : ''}>${foodOf(p.sp)} Besle ·${need}🥕</button>
       <button class="btn" id="bzBox" ${coins < 1 ? 'disabled' : ''}>💰 Topla ·${coins}</button></div>
       ${lvl < 3 ? T`<button class="btn blue" id="bzUp">⬆️ Evi büyüt → ${CAP[lvl + 1]} hayvan (💰 ${UP_COST[lvl]})</button>` : ''}
       <button class="btn ghost" onclick="closeModal()">Kapat</button>`);
     setTimeout(wander, 60); clearInterval(roam); roam = setInterval(wander, 3200);
     $('bzFeed').onclick = () => {
       if (d.food < need) { closeModal(); bildir(T`Yeterli yemin yok (🥕 ${d.food}/${need}). Soru çöz, her turda yem kazanırsın!`, { emoji: '🥕', baslik: T('Yem bitti') }).then(bahce); return; }
-      d.food -= need; p.fed = NOW(); tick(p); save(); sndOk && sndOk(); confetti && confetti([FOOD_EMOJI[bio], '💚', emojiOf(p.sp).length < 4 ? emojiOf(p.sp) : '✨']); tapPlot(i);
+      d.food -= need; p.fed = NOW(); tick(p); save(); sndOk && sndOk(); confetti && confetti([foodOf(p.sp), '💚', emojiOf(p.sp).length < 4 ? emojiOf(p.sp) : '✨']); tapPlot(i);
     };
     $('bzBox').onclick = () => { const c = boxCoins(p); d.coins += c; p.box = NOW(); save(); sndOk && sndOk(); floatText('+' + c + ' 💰'); tapPlot(i); };
     if ($('bzUp')) $('bzUp').onclick = () => {

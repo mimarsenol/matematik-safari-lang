@@ -167,18 +167,17 @@
   .bz-ans{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
   .bz-ans button{background:#fff;border:3px solid var(--line);border-radius:16px;padding:12px 4px;font-size:22px;font-weight:800}
   .bz-ans button.ok{border-color:var(--ok);background:var(--okbg)}.bz-ans button.no{border-color:var(--bad);background:var(--badbg)}
-  .iz-box{position:relative;margin:0 -4px}
+  .iz-box{position:relative;margin:0 -4px;isolation:isolate;z-index:0}
   .iz-wrap{overflow:auto;height:min(62vh,600px);border-radius:24px;background:radial-gradient(120% 80% at 50% 40%,#bfe9ff 0,#d8f3ff 55%,#a9dcf5 100%);box-shadow:0 6px 0 rgba(0,0,0,.1),inset 0 0 0 3px rgba(255,255,255,.6);-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
   .iz-map{position:relative}
   .iz-map>svg{position:absolute;left:0;top:0;display:block}
   .iz-front{pointer-events:none}
   .iz-layer{position:absolute;inset:0;pointer-events:none}
-  .bz-an.iz{position:absolute;font-size:var(--az);transform:translate(-50%,-86%);transition:left 2.8s ease-in-out,top 2.8s ease-in-out;filter:drop-shadow(0 3px 0 rgba(0,0,0,.2))}
+  .bz-an.iz{position:absolute;font-size:var(--az);transform:translate(-50%,-86%);translate:0 calc(-1 * var(--ch,0px));transition:left 2.8s ease-in-out,top 2.8s ease-in-out,translate 1.6s ease-in-out;filter:drop-shadow(0 3px 0 rgba(0,0,0,.2))}
   .bz-an.iz.baby{font-size:calc(var(--az)*.62)}
   .bz-art{width:1.4em;height:1.05em;display:inline-block;vertical-align:bottom;overflow:visible}
   .bz-hyb .bz-art{width:1.25em}
-  .bz-an.iz i,.iz-v i{display:inline-block;font-style:normal;transition:transform .3s}
-  .bz-an.iz i.hop{animation:bzh .6s}
+  .iz-v i,.iz-fish i{display:inline-block;font-style:normal;transition:transform .3s}
   .bz-egg.iz{position:absolute;font-size:calc(var(--az)*.6);transform:translate(-50%,-90%)}
   .iz-v{position:absolute;font-size:var(--vz);transform:translate(-50%,-90%);transition:left 3s linear,top 3s linear;filter:drop-shadow(0 2px 0 rgba(0,0,0,.2))}
   .iz-badge{position:absolute;transform:translate(-50%,-100%);background:#fff;color:#2d4a1f;border-radius:999px;min-width:30px;text-align:center;padding:2px 9px;font-weight:900;font-size:15px;box-shadow:0 3px 0 rgba(0,0,0,.18);z-index:9000;white-space:nowrap}
@@ -192,6 +191,61 @@
   .iz-zoom button{width:40px;height:40px;border-radius:50%;background:#fff;font-size:22px;font-weight:900;box-shadow:0 3px 0 rgba(0,0,0,.18);color:#2d4a1f}
   .iz-heart{position:absolute;transform:translate(-50%,0);font-size:16px;animation:izh 1.6s ease-out forwards;z-index:9500}
   @keyframes izh{from{opacity:1;margin-top:0}to{opacity:0;margin-top:-34px}}
+  .bz-an i{display:inline-block;font-style:normal}
+  .bz-img{width:1.6em;height:1.6em;object-fit:contain;display:inline-block;vertical-align:bottom;-webkit-user-drag:none}
+  .bz-hyb .bz-img{width:1.1em;height:1.1em}
+  .bz-an:not(.sv)>i{transition:transform .42s ease-in-out}
+  .bz-an .ax{display:inline-block;font-style:normal;transform-origin:50% 100%}
+  .bz-art .fr{display:none}.bz-an.face .bz-art .fr{display:inline}.bz-an.face .bz-art .sd{display:none}
+  .bz-art g{transform-box:fill-box}
+  .bz-art .lga rect,.bz-art .lgb rect{transform-box:fill-box;transform-origin:50% 8%}
+  .bz-art .tl{transform-origin:100% 100%;animation:bzTail 1.4s ease-in-out infinite}
+  .bz-art .ey{transform-origin:50% 50%;animation:bzBlink 4.6s infinite}
+  .bz-art .bd{transform-origin:50% 100%;animation:bzBreath 2.6s ease-in-out infinite}
+  .bz-art .hd{transform-origin:30% 80%}
+  .walk .bz-art .lga rect:nth-child(1),.walk .bz-art .lgb rect:nth-child(2),.climbing .bz-art .lga rect:nth-child(1),.climbing .bz-art .lgb rect:nth-child(2){animation:bzLeg .42s ease-in-out infinite alternate}
+  .walk .bz-art .lga rect:nth-child(2),.walk .bz-art .lgb rect:nth-child(1),.climbing .bz-art .lga rect:nth-child(2),.climbing .bz-art .lgb rect:nth-child(1){animation:bzLeg .42s ease-in-out infinite alternate-reverse}
+  .walk.sv .ax{animation:bzBob .21s ease-in-out infinite alternate}
+  .walk:not(.sv) .ax{animation:bzWaddle .5s ease-in-out infinite alternate}
+  .eat.sv .sd .hd{animation:bzNibble .45s ease-in-out infinite alternate}
+  .eat:not(.sv) .ax{animation:bzPeck .45s ease-in-out infinite alternate}
+  .face .ax{animation:bzBob .9s ease-in-out 2 alternate}
+  .look .ax{animation:bzLook 1.1s ease-in-out 2 alternate}
+  .play .ax{animation:bzJump .7s ease-out 2}
+  .sleep .ax{transform:translateY(8%) scaleY(.86)}
+  .sleep .bz-art .ey{animation:none;transform:scaleY(.12)}
+  .sleep .bz-art .tl{animation:none}
+  .sleep .bz-art .lga,.sleep .bz-art .lgb{transform-origin:50% 0;transform:scaleY(.35)}
+  .climbing .ax{animation:bzClimb .3s ease-in-out infinite alternate}
+  .swing .ax{transform-origin:50% 0;animation:bzSwing 1.3s ease-in-out 2 alternate}
+  .flap .ax,.fly .ax{animation:bzFlap .16s ease-in-out infinite alternate}
+  .bz-an.swim .ax{clip-path:inset(0 0 40% 0);transform:translateY(34%)}
+  .bz-an.swim.swimming .ax{animation:bzSwimA .7s ease-in-out infinite alternate}
+  .bz-an.swim.dive .ax{clip-path:none;animation:bzDive 1.4s ease-in-out}
+  .bz-an.swim::before{content:"";position:absolute;left:-8%;right:-8%;bottom:6%;height:26%;border:2px solid rgba(255,255,255,.8);border-radius:50%;animation:bzRip 1.8s ease-out infinite}
+  .iz-fish{position:absolute;font-size:calc(var(--az)*.42);transform:translate(-50%,-50%);transition:left 3s ease-in-out,top 3s ease-in-out;opacity:.85;pointer-events:none}
+  .iz-fish i{animation:bzFish .8s ease-in-out infinite alternate}
+  .bz-an .fx{position:absolute;font-style:normal;font-weight:400;pointer-events:none}
+  .bz-an .fx.food{font-size:.42em;left:50%;bottom:-4%;transform:translateX(-50%)}
+  .bz-an .fx.zz{font-size:.5em;right:-18%;top:-28%;animation:bzZz 2.2s ease-in-out infinite}
+  @keyframes bzTail{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(14deg)}}
+  @keyframes bzBlink{0%,94%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+  @keyframes bzBreath{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.035)}}
+  @keyframes bzLeg{from{transform:rotate(-24deg)}to{transform:rotate(24deg)}}
+  @keyframes bzBob{from{transform:translateY(0)}to{transform:translateY(-6%)}}
+  @keyframes bzWaddle{from{transform:rotate(-7deg) translateY(0)}to{transform:rotate(7deg) translateY(-7%)}}
+  @keyframes bzNibble{from{transform:rotate(8deg)}to{transform:rotate(24deg) translateY(10%)}}
+  @keyframes bzPeck{from{transform:rotate(0)}to{transform:rotate(-16deg) translateY(4%)}}
+  @keyframes bzLook{from{transform:scale(1)}to{transform:scale(1.08,.95)}}
+  @keyframes bzJump{0%{transform:translateY(0) scale(1.08,.9)}35%{transform:translateY(-38%) scale(.95,1.06)}70%{transform:translateY(0) scale(1.1,.88)}100%{transform:none}}
+  @keyframes bzZz{0%,100%{transform:translateY(0);opacity:.6}50%{transform:translateY(-30%);opacity:1}}
+  @keyframes bzClimb{from{transform:rotate(-9deg) translateX(-5%)}to{transform:rotate(9deg) translateX(5%)}}
+  @keyframes bzSwing{from{transform:rotate(-16deg)}to{transform:rotate(16deg)}}
+  @keyframes bzFlap{from{transform:scaleY(1) translateY(0)}to{transform:scaleY(.8) translateY(-8%)}}
+  @keyframes bzSwimA{from{transform:translateY(34%) rotate(-5deg)}to{transform:translateY(30%) rotate(5deg)}}
+  @keyframes bzDive{0%{transform:translateY(34%)}40%{transform:translateY(-75%) rotate(-28deg)}70%{transform:translateY(-35%) rotate(28deg)}100%{transform:translateY(34%)}}
+  @keyframes bzRip{0%{transform:scale(.6);opacity:.9}100%{transform:scale(1.35);opacity:0}}
+  @keyframes bzFish{from{transform:translateY(0) rotate(-6deg)}to{transform:translateY(-3px) rotate(6deg)}}
   @keyframes bzh{0%,100%{transform:translateY(0)}40%{transform:translateY(-10px)}}
   @keyframes bzw{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
   @keyframes bzp{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
@@ -213,50 +267,118 @@
   const say = t => { const e = $('bzSay'); if (e) e.innerHTML = t; };
   function animalsHTML(p, big) {
     const e = emojiOf(p.sp), list = p.an.slice(0, 8);
-    let h = list.map((a, i) => { const baby = NOW() - a.b < GROW_MS; return `<span class="bz-an${baby ? ' baby' : ''}" data-i="${i}" style="left:${20 + (i * 37) % 60}%;top:${42 + (i * 23) % 28}%">${art(p.sp)}</span>`; }).join('');
+    let h = list.map((a, i) => animalSpan(p, NOW() - a.b < GROW_MS ? 'baby' : '', `left:${20 + (i * 37) % 60}%;top:${42 + (i * 23) % 28}%`)).join('');
     if (p.nest) h += `<span class="bz-egg" style="left:72%;top:58%">🥚</span>`;
     return h;
   }
   // ---------------------------------------------------------------- tüm vücutlu hayvan çizimleri
   // Kafa emojisi olanlar: tam vücutlu emoji varsa o, yoksa kendi SVG çizimimiz (sağa bakar)
   const FULL_EMOJI = { '🐵': '🐒', '🐰': '🐇', '🐶': '🐕', '🐱': '🐈' };
-  function quad(o) {
-    const c = o.c, hc = o.hc || c, b = o.b || c, lg = o.leg || c, lg2 = o.leg2 || o.leg || c, sn = o.sn || b, er = o.ear === 'p', eb = o.earC || hc, legH = o.legH || 14;
-    let t = '';
-    if (o.tail === 'tuft') t = `<path d="M13 26Q4 23 6 13" stroke="${c}" stroke-width="3.2" fill="none" stroke-linecap="round"/><circle cx="6" cy="12" r="3.6" fill="${o.c2 || '#a0581f'}"/>`;
-    else if (o.tail === 'bush') t = `<path d="M14 25Q-1 30 1 14Q8 15 15 21Z" fill="${c}"/><path d="M1 14Q2 19 6 19Q4 16 1 14Z" fill="${o.tip || c}"/>`;
-    else t = `<circle cx="12.5" cy="25" r="3.4" fill="${o.tc || c}"/>`;
-    const y0 = 44 - legH;
-    const legs = (xs, f) => xs.map(x => `<rect x="${x}" y="${y0}" width="6.5" height="${legH}" rx="3.2" fill="${f}"/>`).join('');
-    const ears = er ? `<path d="M39 15L40 2L47 11Z" fill="${eb}"/><path d="M41 12L41.5 6L45 11Z" fill="${o.earIn || '#ffd1c1'}"/><path d="M47 11L53 1L55 13Z" fill="${eb}"/>`
-      : `<circle cx="40" cy="11" r="${o.earR || 4.4}" fill="${eb}"/><circle cx="40" cy="11" r="${(o.earR || 4.4) * .5}" fill="${o.earIn || b}"/><circle cx="53" cy="10" r="${o.earR || 4.4}" fill="${eb}"/><circle cx="53" cy="10" r="${(o.earR || 4.4) * .5}" fill="${o.earIn || b}"/>`;
-    return `<svg viewBox="-2 -2 68 48" class="bz-art" data-f="r">${t}${legs([16, 36], lg2)}
-      <ellipse cx="30" cy="29" rx="${o.bw || 18}" ry="${o.bh || 11}" fill="${c}"/><ellipse cx="31" cy="34" rx="12" ry="4.6" fill="${b}"/>${o.band ? `<path d="M36 19Q42 29 38 39L44 38Q48 28 42 19Z" fill="${o.band}"/>` : ''}
-      ${legs([22, 42], lg)}${o.mane ? `<circle cx="46" cy="19" r="14" fill="${o.mane}"/>${[0, 60, 120, 180, 240, 300].map(a => `<circle cx="${46 + Math.cos(a * Math.PI / 180) * 12}" cy="${19 + Math.sin(a * Math.PI / 180) * 12}" r="4.5" fill="${o.mane}"/>`).join('')}` : ''}
-      ${ears}<circle cx="47" cy="20" r="${o.hr || 10}" fill="${hc}"/>${o.patch ? `<ellipse cx="50.5" cy="18.5" rx="3.4" ry="4" fill="#222" transform="rotate(-20 50.5 18.5)"/>` : ''}
-      <circle cx="50.5" cy="18" r="1.9" fill="${o.patch ? '#fff' : '#222'}"/><circle cx="51.1" cy="17.3" r=".6" fill="#fff"/>
-      <ellipse cx="55" cy="23.5" rx="${o.snW || 5.2}" ry="${o.snH || 3.8}" fill="${sn}"/><ellipse cx="${o.bigNose ? 57.5 : 59}" cy="22" rx="${o.bigNose ? 3.4 : 1.8}" ry="${o.bigNose ? 2.6 : 1.5}" fill="#2a2a2a"/>
-      <path d="M55 26Q57 27.5 59 26" stroke="#5a3a2a" stroke-width=".9" fill="none" stroke-linecap="round"/>${o.cheek ? `<circle cx="47" cy="25" r="2.2" fill="#ff9aa2" opacity=".6"/>` : ''}</svg>`;
-  }
-  const frogArt = () => `<svg viewBox="0 0 64 48" class="bz-art" data-f="r"><ellipse cx="20" cy="40" rx="13" ry="6" fill="#3f9a3f"/><ellipse cx="32" cy="30" rx="20" ry="14" fill="#5cc35c"/><ellipse cx="34" cy="35" rx="13" ry="7" fill="#e3f7b4"/>
-    <path d="M40 38Q46 44 52 44H56" stroke="#4aa84a" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="38" cy="15" r="7" fill="#5cc35c"/><circle cx="51" cy="16" r="7" fill="#5cc35c"/><circle cx="39" cy="14.5" r="3.6" fill="#fff"/><circle cx="52" cy="15.5" r="3.6" fill="#fff"/><circle cx="40" cy="14.5" r="1.9" fill="#222"/><circle cx="53" cy="15.5" r="1.9" fill="#222"/>
-    <path d="M38 26Q46 31 55 25" stroke="#2f7a2f" stroke-width="1.6" fill="none" stroke-linecap="round"/><circle cx="36" cy="25" r="2.2" fill="#ff9aa2" opacity=".6"/></svg>`;
-  const ART = {
-    '🦁': () => quad({ c: '#f2b544', b: '#fbd98a', sn: '#fde6b0', mane: '#c9701f', tail: 'tuft', c2: '#a0581f', earIn: '#fbd98a' }),
-    '🐻': () => quad({ c: '#8b5a2b', b: '#a8713d', sn: '#d4a373', earIn: '#c48d5a', bw: 19, bh: 12, legH: 13 }),
-    '🐼': () => quad({ c: '#ffffff', b: '#f2f2f2', leg: '#222', leg2: '#333', earC: '#222', earIn: '#444', sn: '#fff', patch: 1, band: '#222', tc: '#f2f2f2', bw: 19, bh: 12, legH: 13 }),
-    '🐨': () => quad({ c: '#9aa3ad', b: '#d7dde2', sn: '#9aa3ad', earR: 6.4, earIn: '#eef1f4', bigNose: 1, legH: 12, tc: '#9aa3ad' }),
-    '🦊': () => quad({ c: '#f07a2a', b: '#fff6ec', sn: '#fff6ec', ear: 'p', leg: '#6b3714', leg2: '#5a2f12', tail: 'bush', tip: '#fff', snW: 6 }),
-    '🐺': () => quad({ c: '#8f98a3', b: '#dde2e7', sn: '#dde2e7', ear: 'p', leg: '#7b848f', leg2: '#6c7580', tail: 'bush', tip: '#dde2e7', earIn: '#c9ced4', snW: 6 }),
-    '🐹': () => quad({ c: '#e8a95c', b: '#fff3e0', sn: '#fff3e0', earIn: '#ffb6a6', legH: 8, bw: 19, bh: 13, hr: 11, cheek: 1, tc: '#e8a95c' }),
-    '🐸': frogArt
-  };
+  // ---------------------------------------------------------------- hayvan görselleri: img/hayvan/<ad>.png (Gemini ile çizilir, sağa bakar); yoksa emoji
+  const SLUG = { '🐰': 'tavsan', '🐵': 'maymun', '🐧': 'penguen', '🦉': 'baykus', '🦁': 'aslan', '🐢': 'kaplumbaga', '🦊': 'tilki', '🐘': 'fil', '🐬': 'yunus', '🐻': 'ayi', '🦒': 'zurafa', '🐨': 'koala', '🐱': 'kedi', '🦅': 'kartal', '🦎': 'bukalemun', '🐿️': 'sincap', '🐥': 'civciv', '🐸': 'kurbaga', '🐶': 'kopek', '🐊': 'timsah', '🦜': 'papagan', '🐙': 'ahtapot', '🐼': 'panda', '🐝': 'ari', '🦩': 'flamingo', '🐳': 'balina', '🦘': 'kanguru', '🦖': 'dino', '🦔': 'kirpi', '🐹': 'hamster', '🐺': 'kurt', '🐆': 'leopar', '🐜': 'karinca', '🐫': 'deve', '🦭': 'fok', '🐞': 'ugurbocegi', '🐓': 'horoz', '🐛': 'tirtil', '🦋': 'kelebek' };
+  const IMGS = new Set([]);   // img/hayvan/ klasörüne eklenen görsellerin adları (eklendikçe buraya yazılır)
+  const IMG_BASE = (((document.currentScript || {}).src || '').replace(/(js\/)?bahce\.js.*$/, '')) + 'img/hayvan/';
+  const imgTag = n => `<img class="bz-img" src="${IMG_BASE}${n}.png" alt="" draggable="false" data-f="r">`;
+  function bodyOf(e) { const n = SLUG[e]; return n && IMGS.has(n) ? imgTag(n) : (FULL_EMOJI[e] || e); }
   function art(id) {
-    if (id && id.startsWith('hyb:')) return hybHTML(id);
-    const e = emojiOf(id);
-    return ART[e] ? ART[e]() : (FULL_EMOJI[e] || e);
+    if (id && id.startsWith('hyb:')) {   // karma: "a'nın kafası + b'nin gövdesi" görseli varsa o
+      const h = lab()[id], n = h && h.ai && h.bi ? 'karma-' + SLUG[emojiOf(h.ai)] + '-' + SLUG[emojiOf(h.bi)] : '';
+      return n && IMGS.has(n) ? imgTag(n) : hybHTML(id);
+    }
+    return bodyOf(emojiOf(id));
   }
-  function bodyOf(e) { return ART[e] ? ART[e]() : (FULL_EMOJI[e] || e); }
+  // Hayvan öğesi: <span.bz-an> (konum, yükseklik) > <i> (yön) > <em.ax> (hareket) > görsel
+  function animalSpan(p, cls, style) {
+    const h = art(p.sp), rf = h.indexOf('data-f="r"') > -1 && h.indexOf('bz-hyb') < 0;
+    return `<span class="bz-an ${cls}${rf ? ' rf' : ''}" data-food="${FOOD_EMOJI[biomeOf(p.sp)]}" style="${style}"><i><em class="ax">${h}</em></i></span>`;
+  }
+
+  // ---------------------------------------------------------------- yaşam alanındaki yerler (ağaç, kaya, su) — arsa içi ızgara koordinatı + yükseklik(px)
+  const SPOTS = {
+    tropik: { trees: [[.6, .7, 44], [3.4, .6, 46], [1.9, .5, 28]], water: [[2.7, 3, .45]] },
+    koru: { trees: [[.5, .5, 30], [3.5, .6, 34], [1.6, .3, 25]] },
+    savan: { trees: [[3, .9, 26]], rocks: [[.9, .9, 12]], water: [[1.1, 3, .45]] },
+    ciftlik: { trees: [[.7, .7, 24]] },
+    col: { trees: [[3.5, .4, 28]], rocks: [[2.8, 3.2, 10]] },
+    dag: { rocks: [[1.25, .9, 52], [3, .7, 40], [.9, 3, 11]] },
+    dino: { trees: [[.6, .8, 38]] },
+    golet: { water: [[2, 2, 1.15]], rocks: [[3.4, .5, 10]] },
+    deniz: { water: [[2, 2, 1.25]], rocks: [[3.3, 3.3, 9]] },
+    buzul: { water: [[1.6, 2.4, .9]], rocks: [[.55, .65, 13], [1.1, .5, 10]] },
+    bocek: { trees: [[3.15, .75, 16]], rocks: [[.6, .8, 5], [1, 1.4, 5], [1.4, 3.2, 5], [3.4, 3.1, 5]] },
+    gizem: { rocks: [[.8, .8, 24], [3.2, 1, 19]], water: [[2, 2, .8]] }
+  };
+  const CLIMB = new Set(['🐵', '🐨', '🐼', '🐿️', '🦎', '🐱', '🐆', '🐻', '🦁', '🦊']);
+  const FLY = new Set(['🦉', '🦅', '🦜', '🐝', '🦋', '🐞']);
+  const SWIM = new Set(['🐬', '🐳', '🐙']);
+  const WET = new Set(['🐸', '🐢', '🐊', '🦩', '🐧', '🦭']);
+  const spotPt = (i, sp) => { const [gx, gy] = lay.at(i); return lay.P(gx + sp[0], gy + sp[1]); };
+  const waterPt = (i, w) => { const [gx, gy] = lay.at(i), an = Math.random() * 6.283, rr = Math.sqrt(Math.random()) * w[2] * .72; return lay.P(gx + w[0] + Math.cos(an) * rr, gy + w[1] + Math.sin(an) * rr); };
+  const spOf = a => { const p = D().plots[+a.dataset.p]; return p ? { p, e: emojiOf(p.sp), s: SPOTS[biomeOf(p.sp)] || {} } : null; };
+  function initAnimal(a) {   // yüzücüler suda başlar
+    const o = spOf(a); if (!o || !SWIM.has(o.e) || !o.s.water) return;
+    const [x, y] = waterPt(+a.dataset.p, o.s.water[0]); a.style.left = f1(x) + 'px'; a.style.top = f1(y) + 'px'; a.style.zIndex = Math.round(y); a.classList.add('swim');
+  }
+
+  // ---------------------------------------------------------------- davranışlar: yürü, dön, ye, bak, oyna, uyu, tırman, uç, yüz
+  const ACTS = ['walk', 'eat', 'sleep', 'face', 'play', 'look', 'swing', 'flap', 'fly', 'climbing', 'dive', 'swimming'];
+  function setFlip(a, f) { a.dataset.flip = f ? '1' : ''; a.firstChild.style.transform = f ? 'scaleX(-1)' : ''; }
+  function turn(a, f, then) {   // çizimli hayvan önce öne döner (3B dönüş hissi), emoji yavaşça döner
+    if (a.classList.contains('sv')) { a.classList.add('face'); setTimeout(() => { setFlip(a, f); setTimeout(() => { a.classList.remove('face'); then && then(); }, 170); }, 260); }
+    else { setFlip(a, f); setTimeout(() => then && then(), 430); }
+  }
+  const hold = (a, ms, cls, after) => { a._t = setTimeout(() => { a._t = null; if (cls) a.classList.remove(cls); a.querySelectorAll('.fx.food').forEach(e => e.remove()); after && after(); }, ms); };
+  function moveTo(a, x, y, unit, cls, after) {
+    const ox = parseFloat(a.style.left) || 0, f = a.classList.contains('rf') ? x < ox : x > ox;
+    const go = () => { a.classList.add(cls); a.style.left = f1(x) + unit; a.style.top = f1(y) + unit; if (unit === 'px') a.style.zIndex = Math.round(y) + (a.dataset.up ? 80 : 0); hold(a, 2750, cls, after); };
+    a._t = 1;
+    if (Math.abs(x - ox) > 3 && f !== (a.dataset.flip === '1')) turn(a, f, go); else go();
+  }
+  function lift(a, h, cls, after) { a._t = 1; a.classList.add(cls); a.style.setProperty('--ch', f1(h) + 'px'); a.dataset.up = h > 0 ? '1' : ''; hold(a, 1700, cls, after); }
+  function smart(a) {   // yaşam alanına özgü hareketler (yalnızca parkta)
+    const o = spOf(a); if (!o) return false;
+    const i = +a.dataset.p, z = lay.z, fly = FLY.has(o.e), perches = [...(o.s.trees || []), ...(o.s.rocks || [])];
+    if (a.dataset.up) {                                            // ağaçta / kayada
+      if (Math.random() < .45) { const c = fly ? 'flap' : 'swing'; a.classList.add(c); hold(a, 2600, c); return true; }
+      if (!fly && Math.random() < .5 && perches.length > 1) {      // daldan dala / kayadan kayaya
+        const s = perches[Math.floor(Math.random() * perches.length)], [x, y] = spotPt(i, s); a.style.setProperty('--ch', f1(s[2] * z) + 'px'); moveTo(a, x, y, 'px', 'climbing'); return true;
+      }
+      lift(a, 0, fly ? 'flap' : 'climbing'); return true;           // aşağı in
+    }
+    if (SWIM.has(o.e) && o.s.water) {                              // yalnızca suda yaşar
+      a.classList.add('swim');
+      if (Math.random() < .3) { a._t = 1; a.classList.add('dive'); hold(a, 1500, 'dive'); return true; }
+      const [x, y] = waterPt(i, o.s.water[0]); moveTo(a, x, y, 'px', 'swimming'); return true;
+    }
+    if (WET.has(o.e) && o.s.water && Math.random() < .45) {        // suya girer / yüzer
+      const [x, y] = waterPt(i, o.s.water[0]);
+      moveTo(a, x, y, 'px', a.classList.contains('swim') ? 'swimming' : 'walk', () => a.classList.add('swim')); return true;
+    }
+    if (perches.length && (CLIMB.has(o.e) || fly) && Math.random() < .38) {   // ağaca tırman / konmaya uç
+      const s = perches[Math.floor(Math.random() * perches.length)], [x, y] = spotPt(i, s), h = s[2] * z;
+      a.classList.remove('swim');
+      if (fly) { a.style.setProperty('--ch', f1(h) + 'px'); a.dataset.up = '1'; moveTo(a, x, y, 'px', 'fly'); }
+      else moveTo(a, x, y, 'px', 'walk', () => { a.style.zIndex = Math.round(y) + 80; lift(a, h, 'climbing'); });
+      return true;
+    }
+    return false;
+  }
+  function behave(a, target, unit) {
+    if (a._t) return;
+    a.classList.remove(...ACTS); a.querySelectorAll('.fx').forEach(e => e.remove());
+    if (unit === 'px' && a.dataset.p && smart(a)) return;
+    const sv = a.classList.contains('sv'), r = Math.random();
+    if (r < .46) {                                                  // yürü (gerekirse önce dön)
+      const [x, y] = target(); a.classList.remove('swim');
+      if (FLY.has((spOf(a) || {}).e) && Math.random() < .5) { moveTo(a, x, y, unit, 'fly'); return; }
+      moveTo(a, x, y, unit, 'walk'); return;
+    }
+    if (r < .62) { a.classList.add('eat'); a.insertAdjacentHTML('beforeend', `<b class="fx food">${a.dataset.food || '🌿'}</b>`); hold(a, 2800, 'eat'); return; }
+    if (r < .74) { const c = sv ? 'face' : 'look'; a.classList.add(c); hold(a, 2300, c); return; }   // sana bakar
+    if (r < .84) { a.classList.add('play'); hold(a, 1400, 'play'); return; }                         // zıplar
+    if (r < .93) { a.classList.add('sleep'); a.insertAdjacentHTML('beforeend', '<b class="fx zz">💤</b>'); return; }   // bir sonraki harekete kadar uyur
+    a._t = 1; turn(a, a.dataset.flip !== '1', () => { a._t = null; });                             // olduğu yerde döner
+  }
   function hybHTML(id) { const h = lab()[id]; if (!h) return '❓'; return `<span class="bz-hyb"><i>${bodyOf(h.a)}</i><i>${h.b}</i><i>✨</i></span>`; }
   // ---------------------------------------------------------------- izometrik (perspektif) park
   const GROUND = { savan: ['#ecc76f', '#e3b85c'], tropik: ['#62b863', '#58ad59'], buzul: ['#f0f8ff', '#e0eefa'], ciftlik: ['#9fd873', '#93cd67'], golet: ['#88cf6e', '#7ec464'], koru: ['#72b761', '#68ac57'], deniz: ['#f1dca0', '#e9d292'], col: ['#f2c878', '#e9bc68'], bocek: ['#afe183', '#a4d878'], dag: ['#bccb96', '#b0bf8a'], dino: ['#97c362', '#8cb857'], gizem: ['#bfa8f4', '#b19aec'] };
@@ -369,7 +491,8 @@
           const b = biomeOf(p.sp), hp = happy(p), coins = boxCoins(p), em = art(p.sp);
           back += groundTiles(L, ox, oy, GROUND[b] || GROUND.ciftlik) + fenceSvg(L, ox, oy, b, 'back') + props(L, b, ox, oy);
           front += fenceSvg(L, ox, oy, b, 'front');
-          p.an.slice(0, 8).forEach(a => { const [x, y] = animalPos(s); mid += `<span class="bz-an iz${NOW() - a.b < GROW_MS ? ' baby' : ''}" data-p="${s}" style="left:${f1(x)}px;top:${f1(y)}px;z-index:${Math.round(y)}"><i>${em}</i></span>`; });
+          p.an.slice(0, 8).forEach(a => { const [x, y] = animalPos(s); mid += animalSpan(p, 'iz' + (NOW() - a.b < GROW_MS ? ' baby' : ''), `left:${f1(x)}px;top:${f1(y)}px;z-index:${Math.round(y)}`).replace('<span ', `<span data-p="${s}" `); });
+          ((SPOTS[b] || {}).water || []).slice(0, 1).forEach(wt => { if (b === 'golet' || b === 'deniz' || b === 'buzul') for (let k = 0; k < (b === 'deniz' ? 3 : 2); k++) { const [x, y] = waterPt(s, wt); mid += `<span class="iz-fish" data-p="${s}" style="left:${f1(x)}px;top:${f1(y)}px;z-index:${Math.round(y)}"><i>${['🐟', '🐠', '🐡'][k % 3]}</i></span>`; } });
           if (p.nest) { const [x, y] = L.P(ox + 3.2, oy + 2.6); mid += `<span class="bz-egg iz" style="left:${f1(x)}px;top:${f1(y)}px;z-index:${Math.round(y)}">🥚</span>`; }
           const bub = hp < 35 ? `${FOOD_EMOJI[b]} aç!` : coins >= 5 ? `💰 ${coins}` : p.newBaby ? '🍼 yavru!' : p.nest ? '🥚' : '';
           badge(bub ? bub : p.an.length, bub ? 'alert' : '');
@@ -428,6 +551,7 @@
       : first ? T`Hoş geldin! Burası senin <b>safari bahçen</b>. Derslerde ⭐ kazandıkça yeni hayvanlar gelir. Soru çözerek <b>💰 para</b> ve <b>🥕 yem</b> kazan, hayvanlarını besle, mutlu olunca <b>yavrulasınlar</b>! Haritayı parmağınla kaydırabilirsin.`
       : w.length ? T`🐾 <b>${w.length}</b> yeni hayvan bahçene gelmeyi bekliyor! Boş bir arsaya (➕) dokun.`
       : T`Bir eve dokun: besle, bağış kutusunu topla, evi büyüt. 🧪 Laboratuvarda karma hayvan yap!`);
+    document.querySelectorAll('#bzGrid .bz-an').forEach(initAnimal);
     roam = setInterval(wander, 3000); setTimeout(wander, 80);
     document.querySelectorAll('#nav button').forEach(x => x.classList.toggle('on', x.dataset.n === 'zoo'));
   }
@@ -444,12 +568,10 @@
   }
   function wander() {
     if (!$('bzGrid') && !document.querySelector('.bz-big')) { clearInterval(roam); return; }
-    document.querySelectorAll('.bz-big .bz-an').forEach(a => { if (Math.random() < .55) { a.style.left = (12 + Math.random() * 66) + '%'; a.style.top = (38 + Math.random() * 34) + '%'; if (Math.random() < .3) { a.classList.remove('hop'); void a.offsetWidth; a.classList.add('hop'); } } });
+    document.querySelectorAll('.bz-big .bz-an').forEach(a => { if (Math.random() < .7) behave(a, () => [12 + Math.random() * 66, 38 + Math.random() * 34], '%'); });
     if (!$('bzGrid') || !lay) return;
-    document.querySelectorAll('#bzGrid .bz-an').forEach(a => {
-      if (Math.random() < .5) { const [x, y] = animalPos(+a.dataset.p); const R = !!a.querySelector('[data-f="r"]'), goL = x < parseFloat(a.style.left); a.firstChild.style.transform = (R ? goL : !goL) ? 'scaleX(-1)' : ''; a.style.left = f1(x) + 'px'; a.style.top = f1(y) + 'px'; a.style.zIndex = Math.round(y); }
-      else if (Math.random() < .3) { const i = a.firstChild; i.classList.remove('hop'); void i.offsetWidth; i.classList.add('hop'); }
-    });
+    document.querySelectorAll('#bzGrid .bz-an').forEach(a => { if (Math.random() < .65) behave(a, () => animalPos(+a.dataset.p), 'px'); });
+    document.querySelectorAll('#bzGrid .iz-fish').forEach(f => { if (Math.random() < .6) { const p = D().plots[+f.dataset.p], wt = p && ((SPOTS[biomeOf(p.sp)] || {}).water || [])[0]; if (!wt) return; const [x, y] = waterPt(+f.dataset.p, wt); f.firstChild.style.transform = x > parseFloat(f.style.left) ? 'scaleX(-1)' : ''; f.style.left = f1(x) + 'px'; f.style.top = f1(y) + 'px'; } });
     document.querySelectorAll('#bzGrid .iz-v').forEach(stepVisitor);
     // mutlu evlerden kalp uçar
     const d = D(), happyPlots = d.plots.map((p, i) => p && happy(p) > 60 ? i : -1).filter(i => i >= 0 && i < d.open);
@@ -573,7 +695,7 @@
       const d = D();
       if (okN < 2) { bildir(T`Deney bu sefer tutmadı (${okN}/3 ilk denemede doğru). Tekrar dene, en az 2 doğru gerekiyor!`, { emoji: '💥', baslik: T('Pof!') }).then(bahce); return; }
       const key = 'hyb:' + [a, b].sort().join('+'), name = hybName(a, b);
-      d.lab[key] = { a: emojiOf(a), b: emojiOf(b), name, at: Date.now() };
+      d.lab[key] = { a: emojiOf(a), b: emojiOf(b), ai: a, bi: b, name, at: Date.now() };
       // Gizemli Ada'ya yerleştir: boş arsa varsa oraya, yoksa yeni arsa (ücretsiz) açılır
       let i = -1; for (let k = 0; k < d.open; k++) if (!d.plots[k]) { i = k; break; }
       if (i < 0 && d.open < MAX_PLOTS) { i = d.open; d.open++; }

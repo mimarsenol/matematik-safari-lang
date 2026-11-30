@@ -42,7 +42,7 @@
     busy = false; paint();
   }
   function adopt(state) {
-    S = Object.assign({}, DEF, state, { welcomed: true });
+    S = Object.assign({}, DEF, state, { welcomed: true }); fixName();
     save(); last = JSON.stringify(S); lastSync = Date.now();
     if (!Q) home();
   }
@@ -64,7 +64,7 @@
 
   function signOut(expired) {
     A = null; localStorage.removeItem(AK);
-    S = Object.assign({}, DEF, { welcomed: true }); save(); last = '';
+    S = Object.assign({}, DEF, { welcomed: true }); fixName(); save(); last = '';
     status = ''; paint(); home();
     if (expired) openModal(T`<div class="head"><div class="big">🔑</div><h2>Tekrar giriş yap</h2><p>Oturumun süresi doldu. İlerlemen bulutta güvende.</p></div><button class="btn" id="reLog">Giriş yap</button>`), $('reLog').onclick = () => accModal('login');
   }
@@ -104,7 +104,7 @@
         const r = await api('/api/auth', { method: 'POST', body: JSON.stringify({ action: reg ? 'register' : 'login', user, pass }) });
         A = { user: r.user, token: r.token }; localStorage.setItem(AK, JSON.stringify(A));
         closeModal();
-        if (reg) { if (!S.name || S.name === 'Efe' && !hasProgress(S)) S.name = r.user; await push(true); home(); }
+        if (reg) { fixName(); await push(true); home(); }
         else await pull();
         sndWin(); confetti(['☁️', '⭐', '🎉']); floatText(reg ? T('Hesabın hazır!') : T('Hoş geldin ') + r.user + '!');
       } catch (e) { $('aE').textContent = e.message; btn.disabled = false; }
@@ -129,7 +129,7 @@
       try {
         await api('/api/account', { method: 'DELETE', body: JSON.stringify({ pass: $('dP').value }) });
         A = null; localStorage.removeItem(AK);
-        S = Object.assign({}, DEF, { welcomed: true }); save(); last = ''; status = ''; paint(); home();
+        S = Object.assign({}, DEF, { welcomed: true }); fixName(); save(); last = ''; status = ''; paint(); home();
         openModal(T`<div class="head"><div class="big">👋</div><h2>Hesap silindi</h2><p>Hesabın ve buluttaki tüm verilerin silindi.</p></div><button class="btn" onclick="closeModal()">Tamam</button>`);
       } catch (e) { $('dE').textContent = e.status === 401 ? T('Şifre hatalı.') : e.message; btn.disabled = false; }
     };

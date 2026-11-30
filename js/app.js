@@ -481,10 +481,23 @@ const TOPICS = [
 //                      DURUM / KAYIT
 // =========================================================
 const KEY = 'matSafari_v1';
-const DEF = { name: 'Efe', xp: 0, stars: {}, best: {}, stats: {}, mistakes: [], streak: { last: '', count: 0 }, day: { date: '', rounds: 0 }, sound: true, unlockAll: false, welcomed: false };
+const DEF = { name: '', xp: 0, stars: {}, best: {}, stats: {}, mistakes: [], streak: { last: '', count: 0 }, day: { date: '', rounds: 0 }, sound: true, unlockAll: false, welcomed: false };
 let S;
 try { S = Object.assign({}, DEF, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = { ...DEF }; }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+// Oyuncu adı: kullanıcı kendisi yazmadıysa giriş yapılan hesabın adı, yoksa otomatik takma ad (eskiden herkese varsayılan 'Efe' deniyordu)
+function autoName() {
+  try { const a = JSON.parse(localStorage.getItem('matSafari_auth') || 'null'); if (a && a.user) return a.user.charAt(0).toLocaleUpperCase('tr') + a.user.slice(1); } catch (e) {}
+  if (LANG !== 'tr') return T('Kaşif');
+  const A1 = ['Cesur', 'Neşeli', 'Akıllı', 'Hızlı', 'Meraklı', 'Minik', 'Parlak', 'Şanslı', 'Sevimli', 'Usta'], A2 = ['Aslan', 'Panda', 'Tilki', 'Penguen', 'Baykuş', 'Yunus', 'Kaplan', 'Zürafa', 'Koala', 'Sincap'];
+  return A1[Math.floor(Math.random() * A1.length)] + ' ' + A2[Math.floor(Math.random() * A2.length)];
+}
+function fixName() {
+  if (S.nameSet) return;
+  const n = (S.name || '').trim(), auto = autoName(), loggedIn = (() => { try { return !!(JSON.parse(localStorage.getItem('matSafari_auth') || 'null') || {}).user; } catch (e) { return false; } })();
+  if (!n || n === 'Efe' || n === 'Kaşif' || (S.nameAuto && loggedIn && n !== auto)) { S.name = auto; S.nameAuto = true; save(); }
+}
+fixName();
 const GOAL = 3;
 
 function level() { return Math.floor(S.xp / 250) + 1; }
@@ -572,7 +585,7 @@ function welcome() {
   <p class="muted">Her bölgede bir hayvan sana bir konuyu öğretecek. Soruları çöz, yıldız topla, hayvanları kurtar!</p></div>
   <p><b>Adın ne?</b></p><input class="txt" id="nm" value="${esc(S.name)}" maxlength="18">
   <button class="btn" id="go">Maceraya başla! 🚀</button>`);
-  $('go').onclick = () => { S.name = ($('nm').value.trim() || T('Kaşif')); S.welcomed = true; save(); home(); };
+  $('go').onclick = () => { const v = $('nm').value.trim(); if (v && v !== S.name) { S.name = v; S.nameSet = true; S.nameAuto = false; } S.welcomed = true; save(); home(); };
 }
 
 function topicSheet(i) {
@@ -802,7 +815,7 @@ function settings() {
   <button class="btn ghost" id="sr" style="color:var(--bad)">İlerlemeyi sıfırla</button>`);
   $('ss').onclick = e => e.target.classList.toggle('on');
   $('su').onclick = e => e.target.classList.toggle('on');
-  $('sv').onclick = () => { S.name = $('sn').value.trim() || S.name; S.sound = $('ss').classList.contains('on'); S.unlockAll = $('su').classList.contains('on'); save(); home(); };
+  $('sv').onclick = () => { const nv = $('sn').value.trim(); if (nv && nv !== S.name) { S.name = nv; S.nameSet = true; S.nameAuto = false; } S.sound = $('ss').classList.contains('on'); S.unlockAll = $('su').classList.contains('on'); save(); home(); };
   $('sr').onclick = async () => { if (await onayla(T('Tüm yıldızlar ve puanlar silinsin mi? Bu geri alınamaz.'), { emoji: '🗑️', baslik: T('İlerlemeyi sıfırla'), evet: T('Evet, sıfırla'), tehlike: true })) { const n = S.name; S = { ...DEF, name: n, welcomed: true }; save(); home(); } else settings(); };
 }
 

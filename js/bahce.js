@@ -276,6 +276,18 @@
   .bz-alb.lock{filter:grayscale(1) brightness(.6);opacity:.35}
   .bz-alb.h .bz-img{width:64px;height:64px}
   .bz-alb small{font-size:12px;font-weight:800}
+  .bz-top .bz-fs{margin-left:auto;font-size:20px;min-width:44px;justify-content:center;cursor:pointer}
+  body.bz-full{overflow:hidden}
+  body.bz-full #nav{display:none}
+  body.bz-full .iz-box{position:fixed;inset:0;z-index:30;margin:0;background:#a9dcf5}
+  body.bz-full .iz-wrap{height:100%;height:100dvh;border-radius:0;box-shadow:none}
+  body.bz-full .bz-top{position:fixed;top:calc(8px + env(safe-area-inset-top));left:8px;right:8px;z-index:31;margin:0;pointer-events:none}
+  body.bz-full .bz-top>*{pointer-events:auto}
+  body.bz-full .bz-say{display:none}
+  body.bz-full .bz-acts{position:fixed;left:8px;right:62px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:31;margin:0}
+  body.bz-full .bz-acts button{padding:5px 4px;font-size:12px;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+  body.bz-full .bz-acts button b{font-size:22px}
+  body.bz-full .iz-zoom{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));right:10px;z-index:31}
   @keyframes bzh{0%,100%{transform:translateY(0)}40%{transform:translateY(-10px)}}
   @keyframes bzw{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
   @keyframes bzp{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
@@ -567,6 +579,19 @@
   const hpColor = hp => hp > 60 ? '#4cc36b' : hp > 30 ? '#ffc93c' : '#ff6b6b';
   function animalPos(i) { const [gx, gy] = lay.at(i); return lay.P(gx + .7 + Math.random() * 2.6, gy + .7 + Math.random() * 2.6); }
 
+  // ---------------------------------------------------------------- tam ekran: harita tüm ekranı kaplar; destekleyen cihazlarda tarayıcı çubukları da gizlenir
+  const isFull = () => document.body.classList.contains('bz-full');
+  function setFull(on, quiet) {
+    document.body.classList.toggle('bz-full', on);
+    try {
+      const de = document.documentElement;
+      if (on && !document.fullscreenElement && de.requestFullscreen) de.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
+      if (!on && document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+    } catch (e) {}
+    lastScroll = null;
+    if (!quiet && $('bzGrid')) setTimeout(bahce, 120);   // yeni boyuta göre yeniden yerleştir
+  }
+  document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && isFull()) setFull(false); });
   function bahce() {
     stopTimer(); Q = null; closeModal(); clearInterval(roam);
     const oldWrap = $('bzWrap'); if (oldWrap && oldWrap.scrollWidth) lastScroll = [(oldWrap.scrollLeft + oldWrap.clientWidth / 2) / oldWrap.scrollWidth, oldWrap.scrollTop / oldWrap.scrollHeight];
@@ -634,7 +659,7 @@
       const [px, py] = L.P(x + .5, y + .5);
       top += `<span class="iz-v" data-x="${x}" data-y="${y}" style="left:${f1(px)}px;top:${f1(py)}px;z-index:${Math.round(py)}"><i>${PEOPLE[i % PEOPLE.length]}</i></span>`;
     }
-    view.innerHTML = T`<div class="bz-top"><span class="bz-pill c">💰 ${d.coins}</span><span class="bz-pill f">🥕 ${d.food}</span><span class="bz-pill">🐾 ${totalAnimals()}</span>${Object.keys(d.lab).length ? `<span class="bz-pill">🧪 ${Object.keys(d.lab).length}</span>` : ''}</div>
+    view.innerHTML = T`<div class="bz-top"><span class="bz-pill c">💰 ${d.coins}</span><span class="bz-pill f">🥕 ${d.food}</span><span class="bz-pill">🐾 ${totalAnimals()}</span>${Object.keys(d.lab).length ? `<span class="bz-pill">🧪 ${Object.keys(d.lab).length}</span>` : ''}<button class="bz-pill bz-fs" id="bzFs" aria-label="${isFull() ? T('Tam ekrandan çık') : T('Tam ekran')}">${isFull() ? '✕' : '⛶'}</button></div>
       <div class="bz-say" id="bzSay"></div>
       <div class="iz-box"><div class="iz-wrap" id="bzWrap"><div class="iz-map" id="bzGrid" style="width:${L.W}px;height:${L.H}px;--az:${Math.round(30 * z)}px;--vz:${Math.round(21 * z)}px">
         <svg width="${L.W}" height="${L.H}" class="iz-back">${back}</svg>
@@ -648,6 +673,7 @@
     view.querySelectorAll('[data-empty]').forEach(el => el.onclick = () => { const i = +el.getAttribute('data-empty'); mode === 'move' && pickA != null ? movePlot(pickA, i) : adopt(i); });
     const buy = view.querySelector('[data-buy]'); if (buy) buy.onclick = buyPlot;
     view.querySelectorAll('[data-act]').forEach(b => b.onclick = () => { sndTap && sndTap(); ({ lab: labUI, album, move: toggleMove })[b.dataset.act](); });
+    $('bzFs').onclick = () => { sndTap && sndTap(); setFull(!isFull()); };
     const wrap = $('bzWrap');
     view.querySelectorAll('[data-z]').forEach(b => b.onclick = () => { const cx = wrap.clientWidth / 2, cy = wrap.clientHeight / 2; if (zoomTo(zoomK * (b.dataset.z > 0 ? 1.2 : 1 / 1.2), wrap.scrollLeft + cx, wrap.scrollTop + cy, cx, cy)) sndTap && sndTap(); });
     d.plots.forEach(p => { if (p) delete p.newBaby; }); save();
@@ -834,6 +860,7 @@
   if (navBtn) { navBtn.innerHTML = `<b>🦁</b>${T('Bahçem')}`; navBtn.onclick = () => { sndTap && sndTap(); mode = null; bahce(); document.querySelectorAll('#nav button').forEach(x => x.classList.toggle('on', x === navBtn)); }; }
   const _home = home;
   home = function () {
+    if (isFull()) setFull(false, true);
     _home.apply(this, arguments); clearInterval(roam);
     const d = D(), w = waiting().length, hello = view.querySelector('.hello');
     if (hello && !$('bzBan') && (w || d.plots.some(Boolean))) {

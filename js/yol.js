@@ -1,5 +1,5 @@
 'use strict';
-/* Gezinme: açık ekran adres çubuğuna yazılır (#bahce, #kupa, #gelisim, #carpim, #oyunlar, #konu-<id>; Ayarlar bir penceredir, altındaki ekran korunur);
+/* Gezinme: açık ekran adres çubuğuna yazılır (#zebra, #konu-calis, #bahce, #kupa, #gelisim, #carpim, #oyunlar, #konu-<id>; Ayarlar bir penceredir, altındaki ekran korunur);
    sayfa yenilenince aynı ekran yeniden açılır. Ekran, görünümdeki belirgin öğelerden anlaşılır (hangi düğmeyle açıldığı fark etmez).
    history.replaceState kullanılır: geçmişe yeni adım eklenmez, çalışma kilidinin geri tuşu korumasıyla çakışmaz. (en son yüklenir) */
 (function () {
@@ -17,7 +17,9 @@
   const has = s => !!view.querySelector(s);
   function detect() {
     let h = null;
-    if (has('#bzGrid')) h = 'bahce';
+    if (has('.zb')) h = 'zebra';
+    else if (has('#kcGrid')) h = 'konu-calis';
+    else if (has('#bzGrid')) h = 'bahce';
     else if (has('#lbList')) h = 'kupa';
     else if (has('#gH')) h = 'gelisim';
     else if (has('.ctlv') || has('.ctq')) h = 'carpim';
@@ -32,6 +34,8 @@
   function go(hash) {
     const h = String(hash || '').replace(/^#/, '');
     try {
+      if (h === 'zebra' && window.zebraGorev) return window.zebraGorev();
+      if (h === 'konu-calis' && window.konuCalis) return window.konuCalis();
       if (h === 'bahce' && window.bahce) return window.bahce();
       if (h === 'kupa' && $('btnLb')) return $('btnLb').click();
       if (h === 'gelisim' && window.gelisim) return window.gelisim();

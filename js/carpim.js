@@ -11,6 +11,10 @@
    - 10×10 ilerleme ızgarası: öğrenildi / öğreniliyor / zorlanıyor / hiç görülmedi.
    - 100 olgunun hepsi öğrenilince rozet + kutlama. Ebeveyn panelinde zorlanılan olgular listelenir.
    - Veri S içinde durduğu için yerel kayıt ve bulut hesabıyla (hesap.js) kendiliğinden senkronlanır.
+   - (2026-12) Yardımlı/yardımsız ayrımı ve 1-3-7 gün tekrar ogrenme.js'te: cevap gösterildikten/ipucundan sonra gelen doğru
+     "yardımlı"dır, öğrenme sayacını ve ustalığı artırmaz. Öğren/Alıştır süresizdir; hız yalnızca isteğe bağlı ⚡ Hız Turu'nda ölçülür.
+   - Konu Çalış: kilitli bir tablo (ör. ×6 yıldızı olmadan ×7) önkoşul önerisiyle birlikte doğrudan alıştırılabilir.
+     Yıldızlar her tabloda en iyi sonuç olarak tutulur; aynı turu tekrarlamak yıldızı ikinci kez vermez.
    - Tur sonu app.js'teki finish() zincirinden geçer: puan, seri, günlük hedef, gelişim grafiği,
      haftalık liderlik ve çalışma kilidi turu diğer konulardaki gibi sayılır.
    ========================================================= */
@@ -54,14 +58,21 @@
   const masterOpen = () => S.unlockAll || [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].every(k => lvStars(k) >= 1);
 
   // Bir cevabı olgunun geçmişine işle
-  function record(a, b, ok, ms) {
+  function record(a, b, ok, ms, aided) {
     const d = D(), key = K(a, b), day = today(), dn = dayNum();
     const f = d.f[key] || (d.f[key] = { n: 0, c: 0, w: 0, h: 0, b: 0, d: [], due: 0, t: 0 });
     const wasLearned = learnedF(f);
     if (typeof f.k !== 'number') f.k = Math.min(6, f.c || 0);
     f.n++;
     const fast = ok && ms <= FAST;
-    if (ok) { f.c++; f.k = Math.min(6, f.k + 1); f.t = Math.round(f.t ? f.t * .6 + ms * .4 : ms); }
+    if (ok) { f.c++; if (!aided) f.k = Math.min(6, f.k + 1); f.t = Math.round(f.t ? f.t * .6 + ms * .4 : ms); }
+    if (window.Ogrenme) {   // yeni kural: hız aralığı etkilemez; yardımsız doğru 1-3-7 gün, yardımlı ertesi gün, yanlış bugün
+      if (ok) { f.h = Math.max(0, f.h - 1); f.l = aided ? 'y' : fast ? 'f' : 's'; }
+      else { f.w++; f.h = Math.min(6, f.h + 2); f.l = 'w'; f.k = Math.max(0, f.k - 2); }
+      Ogrenme.isle(f, { dogru: ok, yardimli: !!aided, gun: day, dn });
+      f.ld = day;
+      return { fast, nowLearned: !wasLearned && learnedF(f) };
+    }
     if (fast) {
       f.h = Math.max(0, f.h - 1);
       if (!f.d.includes(day)) { f.d.push(day); f.d = f.d.slice(-6); f.b = Math.min(5, f.b + 1); }
@@ -202,7 +213,8 @@
         <div class="goal"><i style="width:${c.ok}%;background:linear-gradient(90deg,#9be7b4,var(--ok))"></i></div>
         <div class="ctlv">${lv}</div>
         <button class="btn ${mo ? '' : 'ghost'}" id="ctM" ${mo ? '' : 'disabled'}>👑 Ustalık Turu (karışık) ${ms ? '⭐'.repeat(ms) : ''}${mo ? '' : T(' · tüm tablolarda 1⭐ gerekli')}</button>
-        ${due >= 3 ? T`<button class="btn blue" id="ctR">🔁 Bugünün tekrarı (${due} olgu)</button>` : ''}
+        ${due >= 1 ? T`<button class="btn blue" id="ctR">🔁 Bugünkü Tekrar (${Math.min(8, due)} olgu)</button>` : ''}
+        ${skillCard()}
       </div>
       <div class="card" style="padding:12px 10px"><h3 style="margin:0 4px">🗺️ İlerleme ızgaram</h3><p class="muted" style="margin:0 4px;font-size:14px">Bir kareye dokun: o olgunun durumu ve püf noktası</p>
         ${gridHTML(false)}${LEGEND()}</div>
@@ -210,7 +222,7 @@
       <button class="btn ghost" id="ctH">🗺️ Haritaya dön</button>`;
     view.querySelectorAll('.ctlv button').forEach(b => b.onclick = () => {
       sndTap(); const k = +b.dataset.k;
-      if (!tableOpen(k)) { openModal(T`<div class="head"><div class="big">🔒</div><h2>×${k} tablosu</h2><p>Bu tabloyu açmak için önce <b>×${k - 1}</b> tablosundan en az 1 ⭐ kazan.</p></div><button class="btn" onclick="closeModal()">Tamam</button>`); return; }
+      if (!tableOpen(k)) { lockedSheet(k); return; }
       levelSheet(k);
     });
     view.querySelectorAll('.ctgrid button').forEach(b => b.onclick = () => { sndTap(); factInfo(+b.dataset.a, +b.dataset.b); });
@@ -220,7 +232,34 @@
     window.scrollTo(0, 0);
   }
   window.carpimTablosu = hub;
+  // Beceri durumları (Yardımsız yapabiliyor / Tekrar öneriliyor / Ustalaştı …), mevcut ızgarayı tamamlar
+  function skillCard() {
+    if (!window.Ogrenme) return '';
+    const dn = dayNum(), n = { usta: 0, yardimsiz: 0, tekrar: 0, ogreniyor: 0 };
+    ALL.forEach(([a, b]) => { const s = Ogrenme.durum(fact(a, b), dn); if (s in n) n[s]++; });
+    if (!n.usta && !n.yardimsiz && !n.tekrar && !n.ogreniyor) return '';
+    const E = Ogrenme.ETIKET;
+    return `<div class="ctskill" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0 2px;font-size:14px;font-weight:700">
+      ${['yardimsiz', 'tekrar', 'usta', 'ogreniyor'].map(k => `<div style="background:#f6f2ea;border-radius:12px;padding:6px 8px">${E[k]}<br><b style="font-size:18px">${n[k]}</b> ${T('olgu')}</div>`).join('')}</div>`;
+  }
+  // Diğer modüller için (sade.js: Bugünkü Tekrar / Konu Çalış, zebra.js: ilk görevin olgularını kaydetme)
+  window.carpimTekrarSayisi = () => dueList().length;
+  window.carpimTekrar = () => start({ kind: 'review' });
+  window.carpimBasla = k => tableOpen(k) ? levelSheet(k) : lockedSheet(k);
+  window.carpimKaydet = (a, b, ok, aided) => { record(a, b, ok, aided ? FAST * 2 : FAST * 2, aided); save(); };
 
+  // Kilitli tablo: macerada önerilen sıra korunur ama çocuk isterse doğrudan alıştırır (Konu Çalış)
+  function lockedSheet(k) {
+    const pre = k - 1;
+    openModal(T`<div class="head"><div class="big">${ANI}</div><h2>×${k} tablosu</h2>
+      <p>Macerada ×${k} tablosu, <b>×${pre}</b> tablosundan sonra geliyor; çünkü ×${pre} işin içinde sık geçiyor.</p>
+      <p class="muted" style="font-size:15px">Önce ×${pre} tablosunu hatırlamak ister misin? İstersen doğrudan ×${k} ile de çalışabilirsin. Öğrendiğin her olgu kaydedilir.</p></div>
+      <button class="btn blue" id="lkPre">↩️ Önce ×${pre} tablosu</button>
+      <button class="btn green" id="lkGo">✏️ Yine de ×${k} alıştır</button>
+      <button class="btn ghost" onclick="closeModal()">Kapat</button>`);
+    $('lkPre').onclick = () => { closeModal(); tableOpen(pre) ? levelSheet(pre) : lockedSheet(pre); };
+    $('lkGo').onclick = () => { closeModal(); start({ kind: 'table', k, direct: true }); };
+  }
   function levelSheet(k) {
     const tf = tableFacts(k), tc = counts(tf), st = lvStars(k);
     const row = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => `${k} × ${n} = ${k * n}`);
@@ -228,9 +267,11 @@
       <div style="font-size:26px">${'⭐'.repeat(st)}${'☆'.repeat(3 - st)}</div>
       <p class="muted">${tc.ok}/${tf.length} olgu öğrenildi${tc.hard ? T` · ${tc.hard} zorlanılan` : ''}</p></div>
       <details style="margin:4px 0 8px"><summary style="cursor:pointer;font-weight:700">📖 Tabloya göz at</summary><div class="fb hint" style="columns:2;font-size:17px;margin-top:6px">${row.join('<br>')}</div><div class="fb hint" style="margin-top:6px"><b class="t">💡 Püf noktası</b>${tip(k, k === 1 ? 7 : k === 10 ? 4 : 6)}</div></details>
-      <button class="btn green" id="ctGo">✏️ Başla (${ROUND} soru)</button>
+      <button class="btn green" id="ctGo">✏️ Alıştır (${ROUND} soru · süresiz)</button>
+      <button class="btn ghost" id="ctSp">⚡ Hız Turu (isteğe bağlı)</button>
       <button class="btn ghost" onclick="closeModal()">Kapat</button>`);
-    $('ctGo').onclick = () => { closeModal(); start({ kind: 'table', k }); };
+    $('ctGo').onclick = () => { closeModal(); start({ kind: 'table', k, direct: !tableOpen(k) }); };
+    $('ctSp').onclick = () => { closeModal(); start({ kind: 'table', k, speed: true, direct: !tableOpen(k) }); };
   }
 
   // ---------------------------------------------------------------- soru turu
@@ -239,9 +280,14 @@
     stopTimer(); closeModal();
     let pool, total;
     if (o.kind === 'table') { pool = tableFacts(o.k); total = ROUND; }
-    else if (o.kind === 'review') { pool = dueList(); total = Math.min(REVIEW_ROUND, Math.max(pool.length, 5)); if (!pool.length) return hub(); }
+    else if (o.kind === 'review') {
+      const dn = dayNum();
+      pool = window.Ogrenme ? Ogrenme.bugunku(ALL.map(([a, b]) => ({ a, b, f: fact(a, b) })), dn, 8).map(x => [x.a, x.b]) : dueList();
+      total = Math.min(REVIEW_ROUND, Math.max(pool.length, 5)); if (!pool.length) return hub();
+    }
     else { pool = ALL; total = MASTER_ROUND; }
     C = { ...o, pool, total, n: 0, correct: 0, fast: 0, xp: 0, recent: [], again: [], wrongs: [], learnedNow: [], cur: null };
+    if (o.kind === 'table') S.son = { k: 'ct', t: o.k };   // ana sayfadaki "Kaldığım yerden devam et" için
     Q = { ct: true }; // diğer modüller "tur sürüyor" bilsin (bulut yüklemesi haritaya atmasın)
     C.q = Q;
     next();
@@ -250,26 +296,26 @@
     if (!C || Q !== C.q) return;
     if (C.n >= C.total) return end();
     // Aynı turda yanlış/yavaş olanların sırası geldiyse önce onlar
-    let ab = null;
+    let ab = null, aided = false;
     const i = C.again.findIndex(x => x.at <= C.n);
-    if (i >= 0) ab = C.again.splice(i, 1)[0].f;
+    if (i >= 0) { const g = C.again.splice(i, 1)[0]; ab = g.f; aided = !!g.aided; }
     if (!ab) ab = pickFact(C.pool, C.recent);
     let [a, b] = ab;
     C.recent = [K(a, b), ...C.recent].slice(0, Math.min(3, C.pool.length - 1));
-    C.cur = { a, b, input: '', done: false, t0: 0, hidden: false };
+    C.cur = { a, b, input: '', done: false, t0: 0, hidden: false, aided };
     render();
   }
   function labelOf(c) {
-    if (c.kind === 'table') return T`×${c.k} tablosu`;
+    if (c.kind === 'table') return c.speed ? T`⚡ ×${c.k} Hız Turu` : T`×${c.k} tablosu`;
     if (c.kind === 'review') return T('Bugünün tekrarı');
     return T('Ustalık Turu');
   }
   function render() {
     const q = C.cur;
     view.innerHTML = `<div class="qtop"><button class="chip" id="qx" style="font-size:20px">✖</button><div class="bar"><i style="width:${C.n / C.total * 100}%"></i></div><div class="chip">${C.n + 1}/${C.total}</div></div>
-      <div class="mascot"><div class="ani" id="ani">${ANI}</div><div class="say" id="say"><b>${labelOf(C)}</b> · ${C.n === 0 ? T('Hızlı ve doğru! Yeşil çubuk bitmeden cevapla ⚡') : pick([T('Sen yaparsın!'), T('Hadi bakalım!'), T('Düşün ve yaz 🧠'), T('Çizgi çizgi, adım adım!')])}</div></div>
+      <div class="mascot"><div class="ani" id="ani">${ANI}</div><div class="say" id="say"><b>${labelOf(C)}</b> · ${C.n === 0 ? (C.speed ? T('Hızlı ve doğru! Yeşil çubuk bitmeden cevapla ⚡') : T('Acele yok, düşünerek cevapla 🧠')) : pick([T('Sen yaparsın!'), T('Hadi bakalım!'), T('Düşün ve yaz 🧠'), T('Çizgi çizgi, adım adım!')])}</div></div>
       <div class="qcard" id="qc" style="position:relative;padding-top:40px"><button class="chip" id="idk" style="position:absolute;top:8px;right:8px;font-size:14px;padding:4px 10px;z-index:2">🤔 ${T('Bilmiyorum')}</button><div class="ctq">${q.a} × ${q.b} = ?</div>
-        <div class="ctspd" id="spd"><i></i></div>
+        ${C.speed ? '<div class="ctspd" id="spd"><i></i></div>' : ''}
         <div class="ansbox empty" id="ab">?</div>
         <div class="pad ct3" id="pad">${['7', '8', '9', '4', '5', '6', '1', '2', '3', '⌫', '0', 'OK'].map(k => `<button data-k="${k}" class="${k === 'OK' ? 'go' : k === '⌫' ? 'del' : ''}">${k === 'OK' ? '✔' : k}</button>`).join('')}</div>
         <div id="fbx"></div></div>`;
@@ -303,7 +349,7 @@
     q.done = true;
     let ms = q.t0 ? performance.now() - q.t0 : FAST * 2;
     if (q.hidden) ms = Math.max(ms, FAST + 1);    // başka uygulamaya geçildiyse hızlı sayma
-    const r = record(q.a, q.b, ok, ms);
+    const r = record(q.a, q.b, ok, ms, q.aided);
     const spd = $('spd'); if (spd) { const i = spd.firstElementChild, w = getComputedStyle(i).transform; spd.classList.remove('run'); i.style.transform = w === 'none' ? '' : w; }
     $('pad').style.display = 'none'; $('idk').style.display = 'none';
     if (r.nowLearned) C.learnedNow.push(K(q.a, q.b));
@@ -311,17 +357,19 @@
       C.correct++;
       const gain = r.fast ? 10 : 6; C.xp += gain; if (r.fast) C.fast++;
       $('ab').className = 'ansbox ok'; sndOk(); hop(); floatText('+' + gain + ' ⭐');
-      if (!r.fast) C.again.push({ at: C.n + 5, f: [q.a, q.b] });
-      $('say').textContent = r.nowLearned ? T`🎉 ${q.a} × ${q.b} artık öğrenildi!` : r.fast ? pick(PRAISE) : T('Doğru! Biraz daha hızlı olabilirsin 🐢→⚡');
-      $('fbx').innerHTML = r.fast ? `<div class="fb ok" style="text-align:center"><b>⚡ ${fmtS(ms)} ${T('sn')}</b></div>`
+      if (C.speed && !r.fast) C.again.push({ at: C.n + 5, f: [q.a, q.b] });
+      $('say').textContent = r.nowLearned ? T`🎉 ${q.a} × ${q.b} artık öğrenildi!` : q.aided ? T('Doğru! Yardımla yaptın; yarın yardımsız deneyelim 🌱')
+        : !C.speed || r.fast ? pick(PRAISE) : T('Doğru! Biraz daha hızlı olabilirsin 🐢→⚡');
+      $('fbx').innerHTML = !C.speed ? `<div class="fb ok" style="text-align:center"><b>✅ ${T('Doğru')}${q.aided ? ' · 🤝 ' + T('yardımlı') : ''}</b></div>`
+        : r.fast ? `<div class="fb ok" style="text-align:center"><b>⚡ ${fmtS(ms)} ${T('sn')}</b></div>`
         : T`<div class="fb hint"><b class="t">✅ Doğru · 🐢 ${fmtS(ms)} sn</b>Hızlanmak için: ${tip(q.a, q.b)}</div>`;
-      setTimeout(() => { if (C && C.cur === q && Q === C.q) { C.n++; next(); } }, r.fast ? 650 : 1800);
+      setTimeout(() => { if (C && C.cur === q && Q === C.q) { C.n++; next(); } }, !C.speed || r.fast ? 750 : 1800);
       save();
       return;
     }
     C.wrongs.push(K(q.a, q.b));
-    C.again.push({ at: C.n + 3, f: [q.a, q.b] });
-    if (!idk) { $('ab').className = 'ansbox bad'; sndBad(); $('qc').classList.remove('shake'); void $('qc').offsetWidth; $('qc').classList.add('shake'); }
+    C.again.push({ at: C.n + 3, f: [q.a, q.b], aided: true });   // cevap gösterildi: tekrar geldiğinde yardımlı sayılır
+    if (!idk) { $('ab').className = 'ansbox bad'; $('ab').textContent = '✖ ' + q.input; sndBad(); $('qc').classList.remove('shake'); void $('qc').offsetWidth; $('qc').classList.add('shake'); }
     else { $('ab').className = 'ansbox'; $('ab').textContent = q.a * q.b; }
     $('say').textContent = T('Sorun değil, birlikte bakalım 👇 Bu soru birazdan tekrar gelecek.');
     $('fbx').innerHTML = T`<div class="fb bad"><b class="t">${q.a} × ${q.b} = ${q.a * q.b}</b>${tip(q.a, q.b)}
@@ -358,7 +406,7 @@
   };
   function result(c) {
     const d = D(), acc = c.correct / c.total, fr = c.fast / c.total;
-    const stars = acc >= .9 && fr >= .6 ? 3 : acc >= .8 ? 2 : acc >= .6 ? 1 : 0;
+    const stars = c.speed ? (acc >= .9 && fr >= .6 ? 3 : acc >= .8 ? 2 : acc >= .6 ? 1 : 0) : (acc >= .9 ? 3 : acc >= .75 ? 2 : acc >= .5 ? 1 : 0);
     const key = c.kind === 'table' ? c.k : c.kind === 'master' ? MASTER : null;
     let unlocked = null, tableDone = null, badgeNow = false;
     if (key) {
@@ -369,7 +417,7 @@
     if (!d.badge && allLearned()) { d.badge = new Date().toLocaleDateString(LOCALE); badgeNow = true; }
     save();
     const cnt = counts();
-    const msg = stars === 3 ? T('Şimşek gibisin! Hem doğru hem hızlı ⚡') : stars === 2 ? T('Çok iyi! Biraz daha hızlanınca 3 yıldız senin!') : stars === 1 ? T('Güzel! Tekrar ettikçe hızlanacaksın.') : T('Yıldız yok ama öğreniyorsun! Yanlış yaptığın olgular daha sık gelecek.');
+    const msg = !c.speed ? (stars === 3 ? T('Harika! Neredeyse hepsi doğru 🌟') : stars === 2 ? T('Çok iyi! Biraz daha tekrar, 3 yıldız senin!') : stars === 1 ? T('Güzel başlangıç! Tekrar ettikçe kolaylaşacak 💪') : T('Sorun değil, yanlışlarından öğreniyorsun. Bir tur daha? 🦓')) : stars === 3 ? T('Şimşek gibisin! Hem doğru hem hızlı ⚡') : stars === 2 ? T('Çok iyi! Biraz daha hızlanınca 3 yıldız senin!') : stars === 1 ? T('Güzel! Tekrar ettikçe hızlanacaksın.') : T('Yıldız yok ama öğreniyorsun! Yanlış yaptığın olgular daha sık gelecek.');
     const wr = [...new Set(c.wrongs)].map(x => x.replace('x', ' × ') + ' = ' + x.split('x').reduce((p, v) => p * v, 1));
     let h = T`<div class="card res"><div style="font-size:64px">${ANI}</div><h2>${labelOf(c)}</h2>
       <div class="stars">${[0, 1, 2].map(k => `<span>${k < stars ? '⭐' : '☆'}</span>`).join('')}</div><p>${msg}</p>
@@ -384,7 +432,7 @@
     if (unlocked) h += T`<button class="btn green" id="rN">Sıradaki: ×${unlocked} tablosu ▶</button>`;
     view.innerHTML = h; window.scrollTo(0, 0);
     $('rH').onclick = hub;
-    $('rA').onclick = () => start(c.kind === 'table' ? { kind: 'table', k: c.k } : { kind: c.kind });
+    $('rA').onclick = () => start(c.kind === 'table' ? { kind: 'table', k: c.k, speed: c.speed, direct: c.direct } : { kind: c.kind });
     if ($('rN')) $('rN').onclick = () => start({ kind: 'table', k: unlocked });
     if (stars >= 2 || tableDone) { sndWin(); confetti(['✖️', '⭐', ANI, '⚡']); } else if (stars) sndOk();
     if (badgeNow) setTimeout(celebrate, 900);

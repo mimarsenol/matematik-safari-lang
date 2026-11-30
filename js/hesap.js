@@ -44,7 +44,7 @@
   function adopt(state) {
     S = Object.assign({}, DEF, state, { welcomed: true }); fixName();
     save(); last = JSON.stringify(S); lastSync = Date.now();
-    if (!Q) home();
+    if (!Q) (window.yolYenile || home)();
   }
   async function pull() {
     status = 'busy'; paint();

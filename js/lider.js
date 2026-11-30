@@ -42,13 +42,15 @@
     } catch (e) { const l = $('lbList'); if (l) l.innerHTML = T('<div class="it">Liste şu an yüklenemedi. İnternetini kontrol edip tekrar dene.</div>'); return; }
     const list = $('lbList'), meBox = $('lbMe'); if (!list) return;
     if (scope === 'week') prizeCard(j, A);
+    if (A) await checkInbox(true);
     list.innerHTML = j.top.length ? j.top.map((t, i) => {
       const me = A && t.u === A.user;
       return `<div class="it" style="display:flex;align-items:center;gap:10px;${me ? 'border:3px solid var(--pri);background:#fff4e8' : ''}">
         <b style="font-size:${i < 3 ? 28 : 18}px;width:42px;text-align:center">${medal(i)}</b>
         <div style="flex:1;font-weight:800;font-size:18px;overflow:hidden;text-overflow:ellipsis">${esc(t.u)}${me ? ' <span class="muted">(sen)</span>' : ''}</div>
-        <span class="chip">⭐ ${t.xp}</span></div>`;
+        <span class="chip">⭐ ${t.xp}</span>${A && !me && tepkiOn ? `<button class="lbEmo" data-to="${esc(t.u)}" aria-label="${esc(t.u)} ${T('kişisine emoji gönder')}">😊</button>` : ''}</div>`;
     }).join('') : `<div class="it" style="text-align:center">${scope === 'week' ? T('Bu hafta henüz kimse puan toplamadı. İlk sen ol! 🚀') : T('Henüz kimse yok. İlk sen ol! 🚀')}</div>`;
+    list.querySelectorAll('.lbEmo').forEach(b => b.onclick = () => { sndTap(); emojiPick(b.dataset.to, b); });
     if (!A) {
       meBox.innerHTML = T`<div class="card" style="display:flex;gap:10px;align-items:center"><div style="font-size:34px">👤</div>
         <div style="flex:1;font-size:15px"><b>Listede yer almak ister misin?</b><br><span class="muted">Ücretsiz hesap aç, puanların listeye girsin.</span></div>
@@ -61,6 +63,68 @@
         : !inTop ? T`<div class="card" style="font-size:16px;border:3px solid var(--pri)">Senin sıran: <b>#${m.rank}</b> · ⭐ ${m.xp}. ${m.rank <= 50 ? T('İlk 20\'ye çok az kaldı! 💪') : T('Her gün biraz çalış, yükselirsin! 💪')}</div>` : '';
     }
   }
+
+  // ---------- rakibe emoji gönderme (yalnızca sabit olumlu emojiler; serbest yazı yok) ----------
+  const EMOJIS = ['👏', '🔥', '⭐', '😄', '💪', '🏆', '😮', '❤️'];
+  const ecss = document.createElement('style');
+  ecss.textContent = `.lbEmo{flex:none;width:44px;height:44px;border-radius:50%;background:#fff4cc;font-size:22px;box-shadow:0 3px 0 #f0d98a;cursor:pointer}
+    .lbEmo:active{transform:translateY(2px);box-shadow:0 1px 0 #f0d98a}
+    .emoPick{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:10px 0}
+    .emoPick button{font-size:38px;padding:10px 0;border-radius:18px;background:#fff;border:3px solid var(--line);cursor:pointer}
+    .emoPick button:active{transform:scale(.92)}
+    .emoFly{position:fixed;z-index:60;font-size:40px;pointer-events:none;transition:transform .9s cubic-bezier(.2,.8,.3,1),opacity .9s}
+    #emoToasts{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);z-index:55;display:flex;flex-direction:column;gap:6px;width:min(92vw,380px);pointer-events:none}
+    .emoToast{pointer-events:auto;display:flex;align-items:center;gap:10px;background:#fff;border-radius:18px;padding:8px 12px;box-shadow:0 6px 18px rgba(0,0,0,.18);border:3px solid #ffd76a;font-weight:800;cursor:pointer;animation:emoIn .4s ease-out}
+    .emoToast b{font-size:32px;line-height:1}.emoToast small{display:block;font-weight:600;color:var(--muted)}
+    @keyframes emoIn{from{transform:translateY(-20px);opacity:0}to{transform:none;opacity:1}}`;
+  document.head.appendChild(ecss);
+  function emojiPick(to, fromEl) {
+    openModal(T`<div class="head"><div class="big">💌</div><h2>${esc(to)} için emoji seç</h2><p class="muted">Arkadaşını tebrik et ya da yarışa davet et!</p></div>
+      <div class="emoPick">${EMOJIS.map(e => `<button data-e="${e}">${e}</button>`).join('')}</div>
+      <button class="btn ghost" onclick="closeModal()">Vazgeç</button>`);
+    document.querySelectorAll('.emoPick button').forEach(b => b.onclick = async () => {
+      const A = auth(); if (!A) return;
+      const e = b.dataset.e, r0 = b.getBoundingClientRect();
+      document.querySelectorAll('.emoPick button').forEach(x => x.disabled = true);
+      try {
+        const r = await fetch('/api/tepki', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + A.token }, body: JSON.stringify({ to, emoji: e }) });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(j.error || T('Şu an gönderilemedi.'));
+        closeModal(); sndOk && sndOk();
+        const f = document.createElement('div'); f.className = 'emoFly'; f.textContent = e;
+        f.style.left = r0.left + 'px'; f.style.top = r0.top + 'px'; document.body.appendChild(f);
+        const t = fromEl && document.body.contains(fromEl) ? fromEl.getBoundingClientRect() : { left: innerWidth / 2, top: 80 };
+        requestAnimationFrame(() => { f.style.transform = `translate(${t.left - r0.left}px,${t.top - r0.top}px) scale(.5)`; f.style.opacity = '.2'; });
+        setTimeout(() => f.remove(), 950);
+        floatText(T`${e} gönderildi!`);
+      } catch (err) { closeModal(); bildir(err.message, { emoji: '💌', baslik: T('Emoji') }); }
+    });
+  }
+  // Gelen emojiler: ekranın üstünde kısa bildirim; dokununca karşılık verilir. Soru çözerken rahatsız etmez, sonra gösterir.
+  let pend = [], inboxAt = 0, tepkiOn = false;
+  async function checkInbox(force) {
+    const A = auth(); if (!A || (!force && Date.now() - inboxAt < 20e3)) return;
+    inboxAt = Date.now();
+    try {
+      const r = await fetch('/api/tepki', { headers: { authorization: 'Bearer ' + A.token } });
+      if (!r.ok) return;
+      const j = await r.json(); tepkiOn = !!j.aktif; pend = pend.concat((j.gelen || []).reverse()); showToasts();
+    } catch (e) {}
+  }
+  function showToasts() {
+    if (!pend.length || (typeof Q !== 'undefined' && Q)) return;
+    let box = $('emoToasts'); if (!box) { box = document.createElement('div'); box.id = 'emoToasts'; document.body.appendChild(box); }
+    const by = {}; pend.forEach(x => { (by[x.u] = by[x.u] || []).push(x.e); }); pend = [];
+    Object.keys(by).slice(0, 4).forEach((u, i) => {
+      const es = by[u], d = document.createElement('div'); d.className = 'emoToast';
+      d.innerHTML = `<b>${es.slice(-3).join('')}</b><div style="flex:1">${T`${esc(u)} sana emoji gönderdi!`}<small>${T('Dokun, karşılık ver')}</small></div>`;
+      d.onclick = () => { d.remove(); emojiPick(u); };
+      box.appendChild(d); sndWin && i === 0 && sndWin();
+      setTimeout(() => { d.style.transition = 'opacity .5s'; d.style.opacity = '0'; setTimeout(() => d.remove(), 500); }, 7000 + i * 800);
+    });
+  }
+  setTimeout(checkInbox, 3000);
+  setInterval(() => { if (document.visibilityState === 'visible') { checkInbox(); showToasts(); } }, 60e3);
 
   // ---------- haftalık ödüllü yarışma ----------
   // Beceriye dayalı sıralama: haftanın 1.'si (yönetici onayından sonra) 3dfabrikam'dan ödül alır. Şans/çekiliş yok.

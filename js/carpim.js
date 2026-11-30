@@ -268,11 +268,10 @@
     const q = C.cur;
     view.innerHTML = `<div class="qtop"><button class="chip" id="qx" style="font-size:20px">✖</button><div class="bar"><i style="width:${C.n / C.total * 100}%"></i></div><div class="chip">${C.n + 1}/${C.total}</div></div>
       <div class="mascot"><div class="ani" id="ani">${ANI}</div><div class="say" id="say"><b>${labelOf(C)}</b> · ${C.n === 0 ? T('Hızlı ve doğru! Yeşil çubuk bitmeden cevapla ⚡') : pick([T('Sen yaparsın!'), T('Hadi bakalım!'), T('Düşün ve yaz 🧠'), T('Çizgi çizgi, adım adım!')])}</div></div>
-      <div class="qcard" id="qc"><div class="ctq">${q.a} × ${q.b} = ?</div>
+      <div class="qcard" id="qc" style="position:relative;padding-top:40px"><button class="chip" id="idk" style="position:absolute;top:8px;right:8px;font-size:14px;padding:4px 10px;z-index:2">🤔 ${T('Bilmiyorum')}</button><div class="ctq">${q.a} × ${q.b} = ?</div>
         <div class="ctspd" id="spd"><i></i></div>
         <div class="ansbox empty" id="ab">?</div>
         <div class="pad ct3" id="pad">${['7', '8', '9', '4', '5', '6', '1', '2', '3', '⌫', '0', 'OK'].map(k => `<button data-k="${k}" class="${k === 'OK' ? 'go' : k === '⌫' ? 'del' : ''}">${k === 'OK' ? '✔' : k}</button>`).join('')}</div>
-        <div class="tools"><button class="btn ghost" id="idk" style="font-size:17px;padding:10px">🤔 Bilmiyorum</button></div>
         <div id="fbx"></div></div>`;
     $('qx').onclick = quit;
     view.querySelectorAll('#pad button').forEach(b => b.onclick = () => press(b.dataset.k));
@@ -306,7 +305,7 @@
     if (q.hidden) ms = Math.max(ms, FAST + 1);    // başka uygulamaya geçildiyse hızlı sayma
     const r = record(q.a, q.b, ok, ms);
     const spd = $('spd'); if (spd) { const i = spd.firstElementChild, w = getComputedStyle(i).transform; spd.classList.remove('run'); i.style.transform = w === 'none' ? '' : w; }
-    $('pad').style.display = 'none'; $('idk').parentNode.style.display = 'none';
+    $('pad').style.display = 'none'; $('idk').style.display = 'none';
     if (r.nowLearned) C.learnedNow.push(K(q.a, q.b));
     if (ok) {
       C.correct++;

@@ -486,6 +486,13 @@ let S;
 try { S = Object.assign({}, DEF, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = { ...DEF }; }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 // Oyuncu adı: kullanıcı kendisi yazmadıysa giriş yapılan hesabın adı, yoksa otomatik takma ad (eskiden herkese varsayılan 'Efe' deniyordu)
+// Sınıfına git: büyük düğmeler
+(() => { const st = document.createElement('style'); st.textContent = `.gradeNav{margin:6px 0 10px}.gradeNav h3{margin:0 0 6px;text-align:center;font-size:18px}
+.gradeNav .gn{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}@media (min-width:640px){.gradeNav .gn{grid-template-columns:repeat(4,1fr)}}
+.gradeNav button{display:flex;align-items:center;gap:8px;text-align:left;border-radius:18px;padding:10px 12px;min-height:58px;box-shadow:0 4px 0 rgba(0,0,0,.13);border:2px solid rgba(255,255,255,.7);cursor:pointer;color:inherit;font:inherit}
+.gradeNav button:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.13)}.gradeNav button b{font-size:30px;line-height:1}
+.gradeNav button span{display:flex;flex-direction:column;min-width:0}.gradeNav button strong{font-size:17px;font-weight:900}
+.gradeNav button small{font-size:12.5px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}`; document.head.appendChild(st); })();
 function autoName() {
   try { const a = JSON.parse(localStorage.getItem('matSafari_auth') || 'null'); if (a && a.user) return a.user.charAt(0).toLocaleUpperCase('tr') + a.user.slice(1); } catch (e) {}
   if (LANG !== 'tr') return T('Kaşif');
@@ -560,7 +567,7 @@ function home() {
   let h = T`<div class="hello"><div class="big">${TOPICS[Math.max(0, nextIdx)]?.emoji || '🏆'}</div><div style="flex:1">
     <h1>Merhaba ${esc(S.name)}! 👋</h1><p>Bugünkü hedef: ${Math.min(dr, GOAL)}/${GOAL} tur · Toplam ${totalStars}/${TOPICS.length * 3} ⭐</p>
     <div class="goal"><i style="width:${Math.min(100, dr / GOAL * 100)}%"></i></div></div></div>`;
-  h += T`<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:4px 0 2px"><span class="chip" style="box-shadow:none;background:none">📚 Sınıfına git:</span>${REGIONS.map((r, ri) => `<button class="chip" data-r="${ri}" style="font-size:15px;padding:4px 10px;background:${r.bg}">${r.emoji} ${r.grade || ''}</button>`).join('')}</div>`;
+  h += T`<div class="gradeNav"><h3>📚 Sınıfına git</h3><div class="gn">${REGIONS.map((r, ri) => `<button data-r="${ri}" style="background:${r.bg}"><b>${r.emoji}</b><span><strong>${r.grade ? T`${r.grade}. Sınıf` : ''}</strong><small>${esc(r.name)}</small></span></button>`).join('')}</div></div>`;
   REGIONS.forEach((r, ri) => {
     h += `<section class="region" id="reg${ri}" style="background:${r.bg}"><h2>${r.emoji} ${r.grade ? T`${r.grade}. Sınıf · ` : ''}${r.name}</h2><p class="sub">${r.sub}</p><div class="path">`;
     TOPICS.forEach((t, i) => { if (t.region !== ri) return;

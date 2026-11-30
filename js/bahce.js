@@ -259,6 +259,23 @@
   @keyframes bzDive{0%{transform:translateY(34%)}40%{transform:translateY(-75%) rotate(-28deg)}70%{transform:translateY(-35%) rotate(28deg)}100%{transform:translateY(34%)}}
   @keyframes bzRip{0%{transform:scale(.6);opacity:.9}100%{transform:scale(1.35);opacity:0}}
   @keyframes bzFish{from{transform:translateY(0) rotate(-6deg)}to{transform:translateY(-3px) rotate(6deg)}}
+  .bz-rec{display:flex;flex-direction:column;gap:8px;max-height:52vh;overflow:auto;margin:8px 0}
+  .bz-rc{display:flex;align-items:center;gap:10px;background:#fff;border:3px solid var(--line);border-radius:16px;padding:6px 10px}
+  .bz-rc.made{border-color:var(--ok);background:var(--okbg)}
+  .bz-rc-img{font-size:40px;width:66px;height:66px;flex:none;display:flex;align-items:center;justify-content:center}
+  .bz-rc-img .bz-img{width:66px;height:66px}
+  .bz-rc.lock .bz-rc-img .bz-img{filter:brightness(0);opacity:.22}
+  .bz-rc-t{flex:1;display:flex;flex-direction:column;font-size:13px;line-height:1.35;min-width:0}
+  .bz-rc-t b{font-size:16px}
+  .bz-rc-t .bz-img{width:22px;height:22px;vertical-align:middle}
+  .bz-rc .btn{width:auto;flex:none;padding:8px 10px;margin:0;font-size:15px}
+  .bz-rc em{font-style:normal;font-size:24px;flex:none}
+  .bz-born .bz-img{width:150px;height:150px}
+  .bz-alb{display:inline-flex;flex-direction:column;align-items:center;background:transparent!important;padding:0!important}
+  .bz-alb .bz-img{width:1.3em;height:1.3em}
+  .bz-alb.lock{filter:grayscale(1) brightness(.6);opacity:.35}
+  .bz-alb.h .bz-img{width:64px;height:64px}
+  .bz-alb small{font-size:12px;font-weight:800}
   @keyframes bzh{0%,100%{transform:translateY(0)}40%{transform:translateY(-10px)}}
   @keyframes bzw{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
   @keyframes bzp{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
@@ -289,14 +306,16 @@
   const FULL_EMOJI = { '🐵': '🐒', '🐰': '🐇', '🐶': '🐕', '🐱': '🐈' };
   // ---------------------------------------------------------------- hayvan görselleri: img/hayvan/<ad>.png (Gemini ile çizilir, sağa bakar); yoksa emoji
   const SLUG = { '🐰': 'tavsan', '🐵': 'maymun', '🐧': 'penguen', '🦉': 'baykus', '🦁': 'aslan', '🐢': 'kaplumbaga', '🦊': 'tilki', '🐘': 'fil', '🐬': 'yunus', '🐻': 'ayi', '🦒': 'zurafa', '🐨': 'koala', '🐱': 'kedi', '🦅': 'kartal', '🦎': 'bukalemun', '🐿️': 'sincap', '🐥': 'civciv', '🐸': 'kurbaga', '🐶': 'kopek', '🐊': 'timsah', '🦜': 'papagan', '🐙': 'ahtapot', '🐼': 'panda', '🐝': 'ari', '🦩': 'flamingo', '🐳': 'balina', '🦘': 'kanguru', '🦖': 'dino', '🦔': 'kirpi', '🐹': 'hamster', '🐺': 'kurt', '🐆': 'leopar', '🐜': 'karinca', '🐫': 'deve', '🦭': 'fok', '🐞': 'ugurbocegi', '🐓': 'horoz', '🐛': 'tirtil', '🦋': 'kelebek' };
-  const IMGS = new Set(['ahtapot', 'aslan', 'ayi', 'balina', 'baykus', 'bukalemun', 'civciv', 'deve', 'dino', 'fil', 'flamingo', 'fok', 'hamster', 'kanguru', 'kaplumbaga', 'kartal', 'kedi', 'kirpi', 'koala', 'kopek', 'kurbaga', 'kurt', 'leopar', 'maymun', 'panda', 'papagan', 'penguen', 'sincap', 'tavsan', 'tilki', 'timsah', 'yunus', 'zurafa']);   // img/hayvan/ klasörüne eklenen görsellerin adları (eklendikçe buraya yazılır)
+  const IMGS = new Set(['ahtapot', 'ari', 'aslan', 'ayi', 'balina', 'baykus', 'bukalemun', 'civciv', 'deve', 'dino', 'fil', 'flamingo', 'fok', 'hamster', 'horoz', 'kanguru', 'kaplumbaga', 'karinca', 'karma-aslan-fil', 'karma-baykus-aslan', 'karma-civciv-kopek', 'karma-kedi-kurbaga', 'karma-kopek-penguen', 'karma-maymun-tavsan', 'karma-panda-kaplumbaga', 'karma-penguen-zurafa', 'karma-tavsan-balina', 'karma-tilki-kelebek', 'kartal', 'kedi', 'kelebek', 'kirpi', 'koala', 'kopek', 'kurbaga', 'kurt', 'leopar', 'maymun', 'panda', 'papagan', 'penguen', 'sincap', 'tavsan', 'tilki', 'timsah', 'tirtil', 'ugurbocegi', 'yunus', 'zurafa']);   // img/hayvan/ klasörüne eklenen görsellerin adları (eklendikçe buraya yazılır)
   const IMG_BASE = (((document.currentScript || {}).src || '').replace(/(js\/)?bahce\.js.*$/, '')) + 'img/hayvan/';
   const imgTag = n => `<img class="bz-img" src="${IMG_BASE}${n}.png" alt="" draggable="false" data-f="r">`;
   function bodyOf(e) { const n = SLUG[e]; return n && IMGS.has(n) ? imgTag(n) : (FULL_EMOJI[e] || e); }
   function art(id) {
     if (id && id.startsWith('hyb:')) {   // karma: "a'nın kafası + b'nin gövdesi" görseli varsa o
-      const h = lab()[id], n = h && h.ai && h.bi ? 'karma-' + SLUG[emojiOf(h.ai)] + '-' + SLUG[emojiOf(h.bi)] : '';
-      return n && IMGS.has(n) ? imgTag(n) : hybHTML(id);
+      const h = lab()[id]; if (!h) return hybHTML(id);
+      const x = SLUG[h.ai ? emojiOf(h.ai) : h.a], y = SLUG[h.bi ? emojiOf(h.bi) : h.b];
+      const n = IMGS.has('karma-' + x + '-' + y) ? 'karma-' + x + '-' + y : IMGS.has('karma-' + y + '-' + x) ? 'karma-' + y + '-' + x : '';
+      return n ? imgTag(n) : hybHTML(id);
     }
     return bodyOf(emojiOf(id));
   }
@@ -739,23 +758,25 @@
   const VW = /[aeıioöuü]/;
   const half = (s, first) => { s = s.toLocaleLowerCase('tr'); if (first) { const i = s.search(VW); return i < 0 ? s.slice(0, 3) : s.slice(0, Math.min(s.length, i + 2)); } let j = -1; for (let k = s.length - 1; k >= 0; k--) if (VW.test(s[k])) { j = k; break; } if (j < 0) return s.slice(-3); while (j > 0 && VW.test(s[j - 1])) j--; return s.slice(Math.max(0, j - 1)); };
   const hybName = (a, b) => { const n = half(nameOf(a), true) + half(nameOf(b), false); return n.charAt(0).toLocaleUpperCase('tr') + n.slice(1); };
+  // Tarif kitabı: çizimi hazır karışımlar (kafa, gövde). İki hayvan da bahçedeyse deney yapılabilir.
+  const RECIPES = [['maymun', 'tavsan'], ['aslan', 'fil'], ['penguen', 'zurafa'], ['kedi', 'kurbaga'], ['panda', 'kaplumbaga'], ['tilki', 'kelebek'], ['civciv', 'kopek'], ['baykus', 'aslan'], ['tavsan', 'balina'], ['kopek', 'penguen']];
+  const idOfSlug = n => { const e = Object.keys(SLUG).find(k => SLUG[k] === n), t = e && TOPICS.find(x => x.emoji === e); return t ? t.id : null; };
   function labUI() {
-    const d = D(), owned = d.plots.filter(p => p && !p.sp.startsWith('hyb:')).map(p => p.sp);
-    if (owned.length < 2) { bildir(T('Laboratuvar için bahçende en az 2 farklı tür olmalı. Yeni konularda ⭐ kazan!'), { emoji: '🧪', baslik: T('Laboratuvar') }); return; }
-    let sel = [];
-    const draw = () => {
-      openModal(T`<div class="head"><div class="big">🧪</div><h2>Karma Hayvan Laboratuvarı</h2><p class="muted">İki farklı tür seç. 3 soruluk deneyi başarırsan yeni, hayali bir hayvan doğar!</p></div>
-        <div class="bz-pick">${owned.map(id => `<button data-l="${id}" class="${sel.includes(id) ? 'on' : ''}"><b>${emojiOf(id)}</b>${esc(nameOf(id))}</button>`).join('')}</div>
-        ${sel.length === 2 ? (() => { const key = 'hyb:' + [...sel].sort().join('+'); const known = d.lab[key]; return T`<div class="bz-say" style="text-align:center;font-size:17px">${emojiOf(sel[0])} + ${emojiOf(sel[1])} = <b>${known ? esc(known.name) + ' (zaten var)' : '❓ ' + esc(hybName(sel[0], sel[1]))}</b></div>
-          ${known ? '' : T`<button class="btn green" id="bzGo">⚗️ Deneyi başlat (💰 15)</button>`}`; })() : ''}
-        <button class="btn ghost" onclick="closeModal()">Kapat</button>`);
-      document.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { const id = b.dataset.l; sel = sel.includes(id) ? sel.filter(x => x !== id) : sel.concat(id).slice(-2); draw(); });
-      if ($('bzGo')) $('bzGo').onclick = () => {
-        if (d.coins < 15) { closeModal(); bildir(T('Deney için 💰 15 gerekiyor.'), { emoji: '🧪', baslik: T('Para yetmiyor') }); return; }
-        d.coins -= 15; save(); experiment(sel[0], sel[1]);
-      };
-    };
-    draw();
+    const d = D(), owned = new Set(d.plots.filter(p => p && !p.sp.startsWith('hyb:')).map(p => p.sp));
+    const rows = RECIPES.map(([h, g]) => { const a = idOfSlug(h), b = idOfSlug(g); if (!a || !b) return null; const key = 'hyb:' + [a, b].sort().join('+'); return { a, b, key, made: !!d.lab[key], can: owned.has(a) && owned.has(b), img: 'karma-' + h + '-' + g }; }).filter(Boolean);
+    rows.sort((x, y) => (y.can && !y.made) - (x.can && !x.made) || x.made - y.made);
+    openModal(`<div class="head"><div class="big">🧪</div><h2>${T('Karma Hayvan Laboratuvarı')}</h2><p class="muted">${T('İki hayvan da bahçendeyse onları birleştirebilirsin. 3 soruluk deneyi başar, yeni bir hayvan doğsun!')}</p></div>
+      <div class="bz-rec">${rows.map((r, i) => `<div class="bz-rc${r.made ? ' made' : ''}${r.can || r.made ? '' : ' lock'}">
+        <div class="bz-rc-img">${IMGS.has(r.img) ? imgTag(r.img) : '❓'}</div>
+        <div class="bz-rc-t"><b>${r.made ? esc(d.lab[r.key].name) : r.can ? esc(hybName(r.a, r.b)) : '???'}</b>
+          <span>${bodyOf(emojiOf(r.a))} ${esc(nameOf(r.a))} ${T('kafası')}</span><span>${bodyOf(emojiOf(r.b))} ${esc(nameOf(r.b))} ${T('gövdesi')}</span></div>
+        ${r.made ? '<em>✔</em>' : r.can ? `<button class="btn green" data-go="${i}">⚗️ 💰15</button>` : '<em>🔒</em>'}</div>`).join('')}</div>
+      <button class="btn ghost" onclick="closeModal()">${T('Kapat')}</button>`);
+    document.querySelectorAll('[data-go]').forEach(btn => btn.onclick = () => {
+      const r = rows[+btn.dataset.go];
+      if (d.coins < 15) { closeModal(); bildir(T('Deney için 💰 15 gerekiyor. Soru çözerek para kazan!'), { emoji: '🧪', baslik: T('Para yetmiyor') }); return; }
+      d.coins -= 15; save(); experiment(r.a, r.b);
+    });
   }
   function quizFrom(id) {
     const t = topicOf(id); let q = null;
@@ -791,7 +812,7 @@
       if (i < 0 && d.open < MAX_PLOTS) { i = d.open; d.open++; }
       if (i >= 0) d.plots[i] = newPlot(key);
       save(); sndWin && sndWin(); confetti && confetti(['✨', '🧪', emojiOf(a), emojiOf(b), '🎉']);
-      openModal(T`<div class="head"><div class="big" style="font-size:80px">${hybHTML(key)}</div><h2>Yeni tür: ${esc(name)}!</h2>
+      openModal(T`<div class="head"><div class="big bz-born">${art(key)}</div><h2>Yeni tür: ${esc(name)}!</h2>
         <p>${emojiOf(a)} ${esc(nameOf(a))} + ${emojiOf(b)} ${esc(nameOf(b))} karışımı. ${i >= 0 ? T('Bir çifti Gizemli Ada\'ya yerleşti 🔮') : T('Albümüne eklendi (parkta boş yer yok).')}</p></div>
         <button class="btn" id="bzSee">🦁 Bahçeye git</button>`);
       $('bzSee').onclick = () => { closeModal(); bahce(); };
@@ -800,10 +821,10 @@
   }
   function album() {
     const d = D(), keys = Object.keys(d.lab), owned = new Set(d.plots.filter(Boolean).map(p => p.sp));
-    const species = TOPICS.map(t => `<span title="${esc(t.animal)}" style="${owned.has(t.id) ? '' : 'filter:grayscale(1);opacity:.35'}">${t.emoji}</span>`).join('');
+    const species = TOPICS.map(t => `<span class="bz-alb${owned.has(t.id) ? '' : ' lock'}" title="${esc(t.animal)}">${bodyOf(t.emoji)}</span>`).join('');
     openModal(T`<div class="head"><div class="big">📖</div><h2>Hayvan Albümü</h2><p class="muted">${owned.size - keys.filter(k => owned.has(k)).length}/${TOPICS.length} tür · ${keys.length} karma hayvan</p></div>
-      <b>🐾 Türler</b><div class="bz-list" style="font-size:26px">${species}</div>
-      <b>✨ Karma hayvanlar</b><div class="bz-list">${keys.length ? keys.map(k => `<span style="font-size:15px">${hybHTML(k)} ${esc(d.lab[k].name)}</span>`).join('') : `<span>${T('Henüz yok — 🧪 laboratuvarda dene!')}</span>`}</div>
+      <b>🐾 Türler</b><div class="bz-list" style="font-size:30px">${species}</div>
+      <b>✨ Karma hayvanlar</b><div class="bz-list">${keys.length ? keys.map(k => `<span class="bz-alb h">${art(k)}<small>${esc(d.lab[k].name)}</small></span>`).join('') : `<span>${T('Henüz yok — 🧪 laboratuvarda dene!')}</span>`}</div>
       <button class="btn ghost" onclick="closeModal()">Kapat</button>`);
   }
 

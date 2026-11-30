@@ -175,6 +175,8 @@
   .iz-layer{position:absolute;inset:0;pointer-events:none}
   .bz-an.iz{position:absolute;font-size:var(--az);transform:translate(-50%,-86%);transition:left 2.8s ease-in-out,top 2.8s ease-in-out;filter:drop-shadow(0 3px 0 rgba(0,0,0,.2))}
   .bz-an.iz.baby{font-size:calc(var(--az)*.62)}
+  .bz-art{width:1.4em;height:1.05em;display:inline-block;vertical-align:bottom;overflow:visible}
+  .bz-hyb .bz-art{width:1.25em}
   .bz-an.iz i,.iz-v i{display:inline-block;font-style:normal;transition:transform .3s}
   .bz-an.iz i.hop{animation:bzh .6s}
   .bz-egg.iz{position:absolute;font-size:calc(var(--az)*.6);transform:translate(-50%,-90%)}
@@ -211,11 +213,51 @@
   const say = t => { const e = $('bzSay'); if (e) e.innerHTML = t; };
   function animalsHTML(p, big) {
     const e = emojiOf(p.sp), list = p.an.slice(0, 8);
-    let h = list.map((a, i) => { const baby = NOW() - a.b < GROW_MS; return `<span class="bz-an${baby ? ' baby' : ''}" data-i="${i}" style="left:${20 + (i * 37) % 60}%;top:${42 + (i * 23) % 28}%">${p.sp.startsWith('hyb:') ? hybHTML(p.sp) : e}</span>`; }).join('');
+    let h = list.map((a, i) => { const baby = NOW() - a.b < GROW_MS; return `<span class="bz-an${baby ? ' baby' : ''}" data-i="${i}" style="left:${20 + (i * 37) % 60}%;top:${42 + (i * 23) % 28}%">${art(p.sp)}</span>`; }).join('');
     if (p.nest) h += `<span class="bz-egg" style="left:72%;top:58%">🥚</span>`;
     return h;
   }
-  function hybHTML(id) { const h = lab()[id]; if (!h) return '❓'; return `<span class="bz-hyb"><i>${h.a}</i><i>${h.b}</i><i>✨</i></span>`; }
+  // ---------------------------------------------------------------- tüm vücutlu hayvan çizimleri
+  // Kafa emojisi olanlar: tam vücutlu emoji varsa o, yoksa kendi SVG çizimimiz (sağa bakar)
+  const FULL_EMOJI = { '🐵': '🐒', '🐰': '🐇', '🐶': '🐕', '🐱': '🐈' };
+  function quad(o) {
+    const c = o.c, hc = o.hc || c, b = o.b || c, lg = o.leg || c, lg2 = o.leg2 || o.leg || c, sn = o.sn || b, er = o.ear === 'p', eb = o.earC || hc, legH = o.legH || 14;
+    let t = '';
+    if (o.tail === 'tuft') t = `<path d="M13 26Q4 23 6 13" stroke="${c}" stroke-width="3.2" fill="none" stroke-linecap="round"/><circle cx="6" cy="12" r="3.6" fill="${o.c2 || '#a0581f'}"/>`;
+    else if (o.tail === 'bush') t = `<path d="M14 25Q-1 30 1 14Q8 15 15 21Z" fill="${c}"/><path d="M1 14Q2 19 6 19Q4 16 1 14Z" fill="${o.tip || c}"/>`;
+    else t = `<circle cx="12.5" cy="25" r="3.4" fill="${o.tc || c}"/>`;
+    const y0 = 44 - legH;
+    const legs = (xs, f) => xs.map(x => `<rect x="${x}" y="${y0}" width="6.5" height="${legH}" rx="3.2" fill="${f}"/>`).join('');
+    const ears = er ? `<path d="M39 15L40 2L47 11Z" fill="${eb}"/><path d="M41 12L41.5 6L45 11Z" fill="${o.earIn || '#ffd1c1'}"/><path d="M47 11L53 1L55 13Z" fill="${eb}"/>`
+      : `<circle cx="40" cy="11" r="${o.earR || 4.4}" fill="${eb}"/><circle cx="40" cy="11" r="${(o.earR || 4.4) * .5}" fill="${o.earIn || b}"/><circle cx="53" cy="10" r="${o.earR || 4.4}" fill="${eb}"/><circle cx="53" cy="10" r="${(o.earR || 4.4) * .5}" fill="${o.earIn || b}"/>`;
+    return `<svg viewBox="-2 -2 68 48" class="bz-art" data-f="r">${t}${legs([16, 36], lg2)}
+      <ellipse cx="30" cy="29" rx="${o.bw || 18}" ry="${o.bh || 11}" fill="${c}"/><ellipse cx="31" cy="34" rx="12" ry="4.6" fill="${b}"/>${o.band ? `<path d="M36 19Q42 29 38 39L44 38Q48 28 42 19Z" fill="${o.band}"/>` : ''}
+      ${legs([22, 42], lg)}${o.mane ? `<circle cx="46" cy="19" r="14" fill="${o.mane}"/>${[0, 60, 120, 180, 240, 300].map(a => `<circle cx="${46 + Math.cos(a * Math.PI / 180) * 12}" cy="${19 + Math.sin(a * Math.PI / 180) * 12}" r="4.5" fill="${o.mane}"/>`).join('')}` : ''}
+      ${ears}<circle cx="47" cy="20" r="${o.hr || 10}" fill="${hc}"/>${o.patch ? `<ellipse cx="50.5" cy="18.5" rx="3.4" ry="4" fill="#222" transform="rotate(-20 50.5 18.5)"/>` : ''}
+      <circle cx="50.5" cy="18" r="1.9" fill="${o.patch ? '#fff' : '#222'}"/><circle cx="51.1" cy="17.3" r=".6" fill="#fff"/>
+      <ellipse cx="55" cy="23.5" rx="${o.snW || 5.2}" ry="${o.snH || 3.8}" fill="${sn}"/><ellipse cx="${o.bigNose ? 57.5 : 59}" cy="22" rx="${o.bigNose ? 3.4 : 1.8}" ry="${o.bigNose ? 2.6 : 1.5}" fill="#2a2a2a"/>
+      <path d="M55 26Q57 27.5 59 26" stroke="#5a3a2a" stroke-width=".9" fill="none" stroke-linecap="round"/>${o.cheek ? `<circle cx="47" cy="25" r="2.2" fill="#ff9aa2" opacity=".6"/>` : ''}</svg>`;
+  }
+  const frogArt = () => `<svg viewBox="0 0 64 48" class="bz-art" data-f="r"><ellipse cx="20" cy="40" rx="13" ry="6" fill="#3f9a3f"/><ellipse cx="32" cy="30" rx="20" ry="14" fill="#5cc35c"/><ellipse cx="34" cy="35" rx="13" ry="7" fill="#e3f7b4"/>
+    <path d="M40 38Q46 44 52 44H56" stroke="#4aa84a" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="38" cy="15" r="7" fill="#5cc35c"/><circle cx="51" cy="16" r="7" fill="#5cc35c"/><circle cx="39" cy="14.5" r="3.6" fill="#fff"/><circle cx="52" cy="15.5" r="3.6" fill="#fff"/><circle cx="40" cy="14.5" r="1.9" fill="#222"/><circle cx="53" cy="15.5" r="1.9" fill="#222"/>
+    <path d="M38 26Q46 31 55 25" stroke="#2f7a2f" stroke-width="1.6" fill="none" stroke-linecap="round"/><circle cx="36" cy="25" r="2.2" fill="#ff9aa2" opacity=".6"/></svg>`;
+  const ART = {
+    '🦁': () => quad({ c: '#f2b544', b: '#fbd98a', sn: '#fde6b0', mane: '#c9701f', tail: 'tuft', c2: '#a0581f', earIn: '#fbd98a' }),
+    '🐻': () => quad({ c: '#8b5a2b', b: '#a8713d', sn: '#d4a373', earIn: '#c48d5a', bw: 19, bh: 12, legH: 13 }),
+    '🐼': () => quad({ c: '#ffffff', b: '#f2f2f2', leg: '#222', leg2: '#333', earC: '#222', earIn: '#444', sn: '#fff', patch: 1, band: '#222', tc: '#f2f2f2', bw: 19, bh: 12, legH: 13 }),
+    '🐨': () => quad({ c: '#9aa3ad', b: '#d7dde2', sn: '#9aa3ad', earR: 6.4, earIn: '#eef1f4', bigNose: 1, legH: 12, tc: '#9aa3ad' }),
+    '🦊': () => quad({ c: '#f07a2a', b: '#fff6ec', sn: '#fff6ec', ear: 'p', leg: '#6b3714', leg2: '#5a2f12', tail: 'bush', tip: '#fff', snW: 6 }),
+    '🐺': () => quad({ c: '#8f98a3', b: '#dde2e7', sn: '#dde2e7', ear: 'p', leg: '#7b848f', leg2: '#6c7580', tail: 'bush', tip: '#dde2e7', earIn: '#c9ced4', snW: 6 }),
+    '🐹': () => quad({ c: '#e8a95c', b: '#fff3e0', sn: '#fff3e0', earIn: '#ffb6a6', legH: 8, bw: 19, bh: 13, hr: 11, cheek: 1, tc: '#e8a95c' }),
+    '🐸': frogArt
+  };
+  function art(id) {
+    if (id && id.startsWith('hyb:')) return hybHTML(id);
+    const e = emojiOf(id);
+    return ART[e] ? ART[e]() : (FULL_EMOJI[e] || e);
+  }
+  function bodyOf(e) { return ART[e] ? ART[e]() : (FULL_EMOJI[e] || e); }
+  function hybHTML(id) { const h = lab()[id]; if (!h) return '❓'; return `<span class="bz-hyb"><i>${bodyOf(h.a)}</i><i>${h.b}</i><i>✨</i></span>`; }
   // ---------------------------------------------------------------- izometrik (perspektif) park
   const GROUND = { savan: ['#ecc76f', '#e3b85c'], tropik: ['#62b863', '#58ad59'], buzul: ['#f0f8ff', '#e0eefa'], ciftlik: ['#9fd873', '#93cd67'], golet: ['#88cf6e', '#7ec464'], koru: ['#72b761', '#68ac57'], deniz: ['#f1dca0', '#e9d292'], col: ['#f2c878', '#e9bc68'], bocek: ['#afe183', '#a4d878'], dag: ['#bccb96', '#b0bf8a'], dino: ['#97c362', '#8cb857'], gizem: ['#bfa8f4', '#b19aec'] };
   const FENCE_C = { buzul: ['#c9dcea', '#8eaabe'], dag: ['#a9a095', '#716960'], gizem: ['#9a7ade', '#5c40a6'], deniz: ['#eeeef4', '#a9a9ba'] };
@@ -324,7 +366,7 @@
         const p = d.plots[s];
         if (p) {
           tick(p);
-          const b = biomeOf(p.sp), hp = happy(p), coins = boxCoins(p), em = p.sp.startsWith('hyb:') ? hybHTML(p.sp) : emojiOf(p.sp);
+          const b = biomeOf(p.sp), hp = happy(p), coins = boxCoins(p), em = art(p.sp);
           back += groundTiles(L, ox, oy, GROUND[b] || GROUND.ciftlik) + fenceSvg(L, ox, oy, b, 'back') + props(L, b, ox, oy);
           front += fenceSvg(L, ox, oy, b, 'front');
           p.an.slice(0, 8).forEach(a => { const [x, y] = animalPos(s); mid += `<span class="bz-an iz${NOW() - a.b < GROW_MS ? ' baby' : ''}" data-p="${s}" style="left:${f1(x)}px;top:${f1(y)}px;z-index:${Math.round(y)}"><i>${em}</i></span>`; });
@@ -405,7 +447,7 @@
     document.querySelectorAll('.bz-big .bz-an').forEach(a => { if (Math.random() < .55) { a.style.left = (12 + Math.random() * 66) + '%'; a.style.top = (38 + Math.random() * 34) + '%'; if (Math.random() < .3) { a.classList.remove('hop'); void a.offsetWidth; a.classList.add('hop'); } } });
     if (!$('bzGrid') || !lay) return;
     document.querySelectorAll('#bzGrid .bz-an').forEach(a => {
-      if (Math.random() < .5) { const [x, y] = animalPos(+a.dataset.p); a.firstChild.style.transform = x < parseFloat(a.style.left) ? 'scaleX(-1)' : ''; a.style.left = f1(x) + 'px'; a.style.top = f1(y) + 'px'; a.style.zIndex = Math.round(y); }
+      if (Math.random() < .5) { const [x, y] = animalPos(+a.dataset.p); const R = !!a.querySelector('[data-f="r"]'), goL = x < parseFloat(a.style.left); a.firstChild.style.transform = (R ? goL : !goL) ? 'scaleX(-1)' : ''; a.style.left = f1(x) + 'px'; a.style.top = f1(y) + 'px'; a.style.zIndex = Math.round(y); }
       else if (Math.random() < .3) { const i = a.firstChild; i.classList.remove('hop'); void i.offsetWidth; i.classList.add('hop'); }
     });
     document.querySelectorAll('#bzGrid .iz-v').forEach(stepVisitor);

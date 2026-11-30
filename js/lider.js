@@ -124,7 +124,9 @@
     });
   }
   setTimeout(checkInbox, 3000);
-  setInterval(() => { if (document.visibilityState === 'visible') { checkInbox(); showToasts(); } }, 60e3);
+  // Gelen emojiler 3 dakikada bir, yalnızca uygulama açık ve öndeyken sorulur (her soru bir sunucu çağrısı)
+  setInterval(() => { if (document.visibilityState === 'visible') checkInbox(); }, 180e3);
+  setInterval(showToasts, 15e3);   // soru çözerken bekletilenler, soru bitince gösterilsin
 
   // ---------- haftalık ödüllü yarışma ----------
   // Beceriye dayalı sıralama: haftanın 1.'si (yönetici onayından sonra) 3dfabrikam'dan ödül alır. Şans/çekiliş yok.

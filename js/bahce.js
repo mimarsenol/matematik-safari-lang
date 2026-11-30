@@ -139,26 +139,12 @@
   .bz-top{display:flex;gap:6px;align-items:center;margin:2px 0 8px;flex-wrap:wrap}
   .bz-pill{background:#fff;border-radius:999px;padding:5px 12px;font-weight:800;font-size:17px;box-shadow:0 3px 0 var(--line);display:flex;align-items:center;gap:4px}
   .bz-pill.c{background:#fff4cc;box-shadow:0 3px 0 #f0d98a}.bz-pill.f{background:#ffe7d6;box-shadow:0 3px 0 #f6c3a0}
-  .bz-park{position:relative;border-radius:26px;padding:12px 10px 16px;background:linear-gradient(180deg,#bfe8ff 0,#d9f4ff 70px,#9fdc78 71px,#8fd16a 100%);box-shadow:0 6px 0 rgba(0,0,0,.1);overflow:hidden}
-  .bz-park::before{content:"";position:absolute;left:0;right:0;top:40px;height:40px;background:radial-gradient(60px 26px at 15% 100%,#7cc760 98%,transparent),radial-gradient(80px 34px at 55% 100%,#86cf66 98%,transparent),radial-gradient(70px 28px at 90% 100%,#7cc760 98%,transparent)}
-  .bz-sun{position:absolute;right:18px;top:8px;width:34px;height:34px;border-radius:50%;background:#ffd84a;box-shadow:0 0 0 8px rgba(255,216,74,.25)}
-  .bz-cloud{position:absolute;top:14px;height:16px;width:54px;background:#fff;border-radius:20px;opacity:.9;animation:bzc 40s linear infinite}
-  .bz-cloud::before{content:"";position:absolute;left:12px;top:-9px;width:26px;height:22px;border-radius:50%;background:#fff}
-  .bz-title{position:relative;text-align:center;font-weight:900;font-size:19px;color:#2f6b1f;margin:22px 0 6px;text-shadow:0 2px 0 #fff}
-  .bz-grid{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .bz-plot{position:relative;background:rgba(255,255,255,.35);border-radius:20px;padding:4px 4px 6px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.06);cursor:pointer;transition:transform .15s}
-  .bz-plot:active{transform:scale(.97)}
-  .bz-plot.pick{outline:4px solid var(--pri);outline-offset:-2px}
   .bz-svg{display:block;width:100%;height:auto}
   .bz-an{position:absolute;font-size:clamp(20px,7vw,30px);line-height:1;filter:drop-shadow(0 3px 0 rgba(0,0,0,.18));transition:left 3s ease-in-out,top 3s ease-in-out;pointer-events:none}
   .bz-an.baby{font-size:clamp(13px,4.5vw,18px)}
   .bz-an.hop{animation:bzh .6s}
   .bz-egg{position:absolute;font-size:18px;animation:bzw 1.6s ease-in-out infinite;pointer-events:none}
-  .bz-tag{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:0 6px;font-size:12.5px;font-weight:800;color:#2d4a1f}
   .bz-bar{height:6px;border-radius:6px;background:#e6efe0;margin:3px 6px 0;overflow:hidden}.bz-bar>i{display:block;height:100%;border-radius:6px}
-  .bz-bub{position:absolute;top:2px;right:4px;background:#fff;border-radius:999px;padding:2px 7px;font-size:13px;font-weight:800;box-shadow:0 2px 0 rgba(0,0,0,.15);animation:bzp 1.3s ease-in-out infinite}
-  .bz-lock{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;color:#4a6b38;font-size:13px;text-align:center}
-  .bz-lock b{font-size:24px}
   .bz-acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
   .bz-acts button{background:#fff;border-radius:18px;padding:8px 4px;font-weight:800;font-size:13px;box-shadow:0 4px 0 var(--line);display:flex;flex-direction:column;align-items:center;gap:2px}
   .bz-acts button b{font-size:26px;font-weight:400}
@@ -299,7 +285,6 @@
   @keyframes bzh{0%,100%{transform:translateY(0)}40%{transform:translateY(-10px)}}
   @keyframes bzw{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
   @keyframes bzp{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
-  @keyframes bzc{from{left:-70px}to{left:110%}}
   `;
   document.head.appendChild(css);
 
@@ -324,16 +309,20 @@
   // ---------------------------------------------------------------- tüm vücutlu hayvan çizimleri
   // Kafa emojisi olanlar: tam vücutlu emoji varsa o, yoksa kendi SVG çizimimiz (sağa bakar)
   const FULL_EMOJI = { '🐵': '🐒', '🐰': '🐇', '🐶': '🐕', '🐱': '🐈' };
-  // ---------------------------------------------------------------- hayvan görselleri: img/hayvan/<ad>.png (Gemini ile çizilir, sağa bakar); yoksa emoji
+  // ---------------------------------------------------------------- hayvan görselleri: img/hayvan/<ad>.webp (Gemini ile çizilir, sağa bakar); yoksa emoji
   const SLUG = { '🐰': 'tavsan', '🐵': 'maymun', '🐧': 'penguen', '🦉': 'baykus', '🦁': 'aslan', '🐢': 'kaplumbaga', '🦊': 'tilki', '🐘': 'fil', '🐬': 'yunus', '🐻': 'ayi', '🦒': 'zurafa', '🐨': 'koala', '🐱': 'kedi', '🦅': 'kartal', '🦎': 'bukalemun', '🐿️': 'sincap', '🐥': 'civciv', '🐸': 'kurbaga', '🐶': 'kopek', '🐊': 'timsah', '🦜': 'papagan', '🐙': 'ahtapot', '🐼': 'panda', '🐝': 'ari', '🦩': 'flamingo', '🐳': 'balina', '🦘': 'kanguru', '🦖': 'dino', '🦔': 'kirpi', '🐹': 'hamster', '🐺': 'kurt', '🐆': 'leopar', '🐜': 'karinca', '🐫': 'deve', '🦭': 'fok', '🐞': 'ugurbocegi', '🐓': 'horoz', '🐛': 'tirtil', '🦋': 'kelebek' };
   const IMGS = new Set(['ahtapot', 'ari', 'aslan', 'ayi', 'balina', 'baykus', 'bukalemun', 'civciv', 'deve', 'dino', 'fil', 'flamingo', 'fok', 'hamster', 'horoz', 'kanguru', 'kaplumbaga', 'karinca', 'karma-aslan-fil', 'karma-baykus-aslan', 'karma-civciv-kopek', 'karma-kedi-kurbaga', 'karma-kopek-penguen', 'karma-maymun-tavsan', 'karma-panda-kaplumbaga', 'karma-penguen-zurafa', 'karma-tavsan-balina', 'karma-tilki-kelebek', 'kartal', 'kedi', 'kelebek', 'kirpi', 'koala', 'kopek', 'kurbaga', 'kurt', 'leopar', 'maymun', 'panda', 'papagan', 'penguen', 'sincap', 'tavsan', 'tilki', 'timsah', 'tirtil', 'ugurbocegi', 'yunus', 'zurafa']);   // img/hayvan/ klasörüne eklenen görsellerin adları (eklendikçe buraya yazılır)
-  const IMG_BASE = (((document.currentScript || {}).src || '').replace(/(js\/)?bahce\.js.*$/, '')) + 'img/hayvan/';
-  // Bahçe objeleri (Gemini çizimi): img/obje/<ad>.png — alt ortası verilen noktaya oturur
+  // Görseller kod sürümünden bağımsız, sabit bir commit'ten gelir: kod her yayınlandığında yeniden indirilmez, tarayıcı önbelleğinde kalır.
+  // Yeni görsel eklenince ASSET_V, görsellerin gönderildiği lang-repo commit'i ile güncellenir (bkz. tools/gorsel-hazirla.py).
+  const ASSET_V = '768b2bce4f821d1e47ec8c8df42c1124bb60c4d7';
+  const ASSET_BASE = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? '/' : 'https://cdn.jsdelivr.net/gh/mimarsenol/matematik-safari-lang@' + ASSET_V + '/';
+  const IMG_BASE = ASSET_BASE + 'img/hayvan/';
+  // Bahçe objeleri (Gemini çizimi): img/obje/<ad>.webp — alt ortası verilen noktaya oturur
   const OBJ_BASE = IMG_BASE.replace(/hayvan\/$/, 'obje/');
   const OR = { agac: 1.041, ahir: 1.067, akasya: .781, cali: .875, cam: 1.326, cicek: .852, cit: .471, dag: .988, iglo: 1.016, kaktus: 1.058, kaya: .906, kovan: 1.208, kristal: 1.062, kulube: 1, palmiye: 1.016, saz: 1.053, yanardag: 1.128 };
-  const oimg = (n, x, y, w, sway) => { const h = w * (OR[n] || 1), im = `<image href="${OBJ_BASE}${n}.png" x="${f1(x - w / 2)}" y="${f1(y - h)}" width="${f1(w)}" height="${f1(h)}"/>`; return sway ? `<g class="sw" style="animation-delay:-${(Math.random() * 4).toFixed(1)}s">${im}</g>` : im; };
+  const oimg = (n, x, y, w, sway) => { const h = w * (OR[n] || 1), im = `<image href="${OBJ_BASE}${n}.webp" x="${f1(x - w / 2)}" y="${f1(y - h)}" width="${f1(w)}" height="${f1(h)}"/>`; return sway ? `<g class="sw" style="animation-delay:-${(Math.random() * 4).toFixed(1)}s">${im}</g>` : im; };
   const PEOPLE_IMG = ['kisi-oglan', 'kisi-kiz', 'kisi-anne', 'kisi-baba', 'kisi-dede', 'kisi-balon'];
-  const imgTag = n => `<img class="bz-img" src="${IMG_BASE}${n}.png" alt="" draggable="false" data-f="r">`;
+  const imgTag = n => `<img class="bz-img" src="${IMG_BASE}${n}.webp" alt="" draggable="false" decoding="async" data-f="r">`;
   function bodyOf(e) { const n = SLUG[e]; return n && IMGS.has(n) ? imgTag(n) : (FULL_EMOJI[e] || e); }
   function art(id) {
     if (id && id.startsWith('hyb:')) {   // karma: "a'nın kafası + b'nin gövdesi" görseli varsa o
@@ -589,7 +578,7 @@
       const Lp = A[0] < Bp[0] ? A : Bp, Rp = A[0] < Bp[0] ? Bp : A, W = Rp[0] - Lp[0], k = (Rp[1] - Lp[1]) / W, n = 3, pw = W / n, ph = pw * OR.cit;
       const tint = FENCE_TINT[b] ? ` style="filter:${FENCE_TINT[b]}"` : '';
       s += `<g transform="matrix(1 ${k} 0 1 ${f1(Lp[0])} ${f1(Lp[1])})"${tint}>`;
-      for (let t = 0; t < n; t++) s += `<image href="${OBJ_BASE}cit.png" x="${f1(t * pw - .5)}" y="${f1(-ph * .92)}" width="${f1(pw + 1)}" height="${f1(ph)}" preserveAspectRatio="none"/>`;
+      for (let t = 0; t < n; t++) s += `<image href="${OBJ_BASE}cit.webp" x="${f1(t * pw - .5)}" y="${f1(-ph * .92)}" width="${f1(pw + 1)}" height="${f1(ph)}" preserveAspectRatio="none"/>`;
       s += '</g>';
     });
     return s;
@@ -679,7 +668,7 @@
     for (let i = 0; i < nv; i++) {
       let x, y, g = 0; do { x = Math.floor(Math.random() * L.cols); y = Math.floor(Math.random() * L.rws); } while (!isPath(x, y) && g++ < 200);
       const [px, py] = L.P(x + .5, y + .5);
-      top += `<span class="iz-v" data-x="${x}" data-y="${y}" style="left:${f1(px)}px;top:${f1(py)}px;z-index:${Math.round(py)}"><i><em><img class="bz-img" src="${OBJ_BASE}${PEOPLE_IMG[i % PEOPLE_IMG.length]}.png" alt="" draggable="false"></em></i></span>`;
+      top += `<span class="iz-v" data-x="${x}" data-y="${y}" style="left:${f1(px)}px;top:${f1(py)}px;z-index:${Math.round(py)}"><i><em><img class="bz-img" src="${OBJ_BASE}${PEOPLE_IMG[i % PEOPLE_IMG.length]}.webp" alt="" draggable="false" decoding="async"></em></i></span>`;
     }
     view.innerHTML = T`<div class="bz-top"><span class="bz-pill c">💰 ${d.coins}</span><span class="bz-pill f">🥕 ${d.food}</span><span class="bz-pill">🐾 ${totalAnimals()}</span>${Object.keys(d.lab).length ? `<span class="bz-pill">🧪 ${Object.keys(d.lab).length}</span>` : ''}<button class="bz-pill bz-fs" id="bzFs" aria-label="${isFull() ? T('Tam ekrandan çık') : T('Tam ekran')}">${isFull() ? '✕' : '⛶'}</button></div>
       <div class="bz-say" id="bzSay"></div>
@@ -725,7 +714,7 @@
   function wander() {
     if (!$('bzGrid') && !document.querySelector('.bz-big')) { clearInterval(roam); return; }
     document.querySelectorAll('.bz-big .bz-an').forEach(a => { if (Math.random() < .7) behave(a, () => [12 + Math.random() * 66, 38 + Math.random() * 34], '%'); });
-    if (!$('bzGrid') || !lay) return;
+    if (document.hidden || !$('bzGrid') || !lay) return;   // sekme arka plandayken boşuna çalışmasın
     document.querySelectorAll('#bzGrid .bz-an').forEach(a => { if (Math.random() < .65) behave(a, () => animalPos(+a.dataset.p), 'px'); });
     document.querySelectorAll('#bzGrid .iz-fish').forEach(f => { if (Math.random() < .6) { const p = D().plots[+f.dataset.p], wt = p && ((SPOTS[biomeOf(p.sp)] || {}).water || [])[0]; if (!wt) return; const [x, y] = waterPt(+f.dataset.p, wt); f.firstChild.style.transform = x > parseFloat(f.style.left) ? 'scaleX(-1)' : ''; f.style.left = f1(x) + 'px'; f.style.top = f1(y) + 'px'; } });
     document.querySelectorAll('#bzGrid .iz-v').forEach(stepVisitor);

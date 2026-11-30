@@ -62,7 +62,8 @@
     } catch (e) {}
   }
   // Yenilemede önceki sayfanın "çıkış" sinyali geç ulaşabilir; birkaç saniye sonra tekrar "buradayım" de.
-  beat(); setTimeout(beat, 4000); setInterval(beat, 60000);
+  // Sinyal ~100 sn'de bir (sunucu 120 sn içindekileri sayar); her sinyal bir sunucu çağrısı olduğu için sık gönderilmez
+  beat(); setTimeout(beat, 4000); setInterval(beat, 100000);
   setTimeout(loadStats, 1500); setInterval(loadStats, 5 * 60000);
   document.addEventListener('visibilitychange', () => { document.visibilityState === 'visible' ? beat() : leave(); });
   window.addEventListener('pagehide', leave);

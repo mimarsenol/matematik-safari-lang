@@ -55,9 +55,9 @@
     for (let i = 0; i < 16; i++) { const a = Math.PI * 2 * i / 16, x = 100 + Math.cos(a) * 92, y = 88 + Math.sin(a) * 44; if (y < 70) continue; s += `<rect x="${x - 2.5}" y="${y - 9}" width="5" height="12" rx="2" fill="${c1}"/>`; }
     return s;
   };
-  const tree = (x, y, s, c = '#3f9e3f', t = '#8a5a2b') => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-3" y="-2" width="6" height="16" rx="2" fill="${t}"/><circle cx="0" cy="-10" r="13" fill="${c}"/><circle cx="-8" cy="-4" r="9" fill="${c}"/><circle cx="8" cy="-4" r="9" fill="${c}"/><circle cx="-3" cy="-14" r="6" fill="#ffffff" opacity=".18"/></g>`;
-  const pine = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-2.5" y="6" width="5" height="9" fill="#7a4a22"/><path d="M0-22L13 0H-13Z" fill="#2f7d4a"/><path d="M0-14L15 8H-15Z" fill="#348a52"/><path d="M0-30L10-12H-10Z" fill="#2a7043"/></g>`;
-  const palm = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 16C2 6 1-6-2-16" stroke="#9a6b3a" stroke-width="5" fill="none" stroke-linecap="round"/><g fill="#2e9e55"><path d="M-2-16C-14-22-24-16-28-8C-18-14-10-13-2-16Z"/><path d="M-2-16C10-24 22-20 26-12C16-16 8-15-2-16Z"/><path d="M-2-16C-6-28 2-34 10-34C2-28 0-22-2-16Z"/><path d="M-2-16C-16-14-20-4-18 4C-14-6-8-12-2-16Z"/></g></g>`;
+  const tree = (x, y, s, c = '#3f9e3f', t = '#8a5a2b') => `<g transform="translate(${x} ${y}) scale(${s})"><g class="sw" style="animation-delay:-${(Math.random() * 4).toFixed(1)}s"><rect x="-3" y="-2" width="6" height="16" rx="2" fill="${t}"/><circle cx="0" cy="-10" r="13" fill="${c}"/><circle cx="-8" cy="-4" r="9" fill="${c}"/><circle cx="8" cy="-4" r="9" fill="${c}"/><circle cx="-3" cy="-14" r="6" fill="#ffffff" opacity=".18"/></g></g>`;
+  const pine = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><g class="sw" style="animation-delay:-${(Math.random() * 4).toFixed(1)}s"><rect x="-2.5" y="6" width="5" height="9" fill="#7a4a22"/><path d="M0-22L13 0H-13Z" fill="#2f7d4a"/><path d="M0-14L15 8H-15Z" fill="#348a52"/><path d="M0-30L10-12H-10Z" fill="#2a7043"/></g></g>`;
+  const palm = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><g class="sw" style="animation-delay:-${(Math.random() * 4).toFixed(1)}s"><path d="M0 16C2 6 1-6-2-16" stroke="#9a6b3a" stroke-width="5" fill="none" stroke-linecap="round"/><g fill="#2e9e55"><path d="M-2-16C-14-22-24-16-28-8C-18-14-10-13-2-16Z"/><path d="M-2-16C10-24 22-20 26-12C16-16 8-15-2-16Z"/><path d="M-2-16C-6-28 2-34 10-34C2-28 0-22-2-16Z"/><path d="M-2-16C-16-14-20-4-18 4C-14-6-8-12-2-16Z"/></g></g></g>`;
   const rock = (x, y, s, c = '#9aa3ad') => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-16 6C-18-4-8-12 2-12C12-12 18-4 16 6Z" fill="${c}"/><path d="M-10-4C-6-9 2-10 6-8" stroke="#fff" stroke-width="2" opacity=".35" fill="none" stroke-linecap="round"/></g>`;
   const flower = (x, y, c) => `<g transform="translate(${x} ${y})"><rect x="-.6" y="0" width="1.2" height="6" fill="#3f8f3f"/>${[0, 72, 144, 216, 288].map(a => `<circle cx="${Math.cos(a * Math.PI / 180) * 2.6}" cy="${Math.sin(a * Math.PI / 180) * 2.6}" r="2" fill="${c}"/>`).join('')}<circle r="1.4" fill="#ffd54a"/></g>`;
   const SCENE = {
@@ -208,7 +208,7 @@
   .bz-img{width:1.6em;height:1.6em;object-fit:contain;display:inline-block;vertical-align:bottom;-webkit-user-drag:none}
   .bz-hyb .bz-img{width:1.1em;height:1.1em}
   .bz-an:not(.sv)>i{transition:transform .42s ease-in-out}
-  .bz-an .ax{display:inline-block;font-style:normal;transform-origin:50% 100%}
+  .bz-an .ax{display:inline-block;font-style:normal;transform-origin:50% 100%;animation:bzIdle 2.6s ease-in-out infinite}
   .bz-art .fr{display:none}.bz-an.face .bz-art .fr{display:inline}.bz-an.face .bz-art .sd{display:none}
   .bz-art g{transform-box:fill-box}
   .bz-art .lga rect,.bz-art .lgb rect{transform-box:fill-box;transform-origin:50% 8%}
@@ -225,14 +225,14 @@
   .face .ax{animation:bzBob .9s ease-in-out 2 alternate}
   .look .ax{animation:bzLook 1.1s ease-in-out 2 alternate}
   .play .ax{animation:bzJump .7s ease-out 2}
-  .sleep .ax{transform:translateY(8%) scaleY(.86)}
+  .sleep .ax{transform:translateY(8%) scaleY(.86);animation:bzSnore 3s ease-in-out infinite}
   .sleep .bz-art .ey{animation:none;transform:scaleY(.12)}
   .sleep .bz-art .tl{animation:none}
   .sleep .bz-art .lga,.sleep .bz-art .lgb{transform-origin:50% 0;transform:scaleY(.35)}
   .climbing .ax{animation:bzClimb .3s ease-in-out infinite alternate}
   .swing .ax{transform-origin:50% 0;animation:bzSwing 1.3s ease-in-out 2 alternate}
   .flap .ax,.fly .ax{animation:bzFlap .16s ease-in-out infinite alternate}
-  .bz-an.swim .ax{clip-path:inset(0 0 40% 0);transform:translateY(34%)}
+  .bz-an.swim .ax{clip-path:inset(0 0 40% 0);transform:translateY(34%);animation:bzSwimA 1.4s ease-in-out infinite alternate}
   .bz-an.swim.swimming .ax{animation:bzSwimA .7s ease-in-out infinite alternate}
   .bz-an.swim.dive .ax{clip-path:none;animation:bzDive 1.4s ease-in-out}
   .bz-an.swim::before{content:"";position:absolute;left:-8%;right:-8%;bottom:6%;height:26%;border:2px solid rgba(255,255,255,.8);border-radius:50%;animation:bzRip 1.8s ease-out infinite}
@@ -246,7 +246,7 @@
   @keyframes bzBreath{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.035)}}
   @keyframes bzLeg{from{transform:rotate(-24deg)}to{transform:rotate(24deg)}}
   @keyframes bzBob{from{transform:translateY(0)}to{transform:translateY(-6%)}}
-  @keyframes bzWaddle{from{transform:rotate(-7deg) translateY(0)}to{transform:rotate(7deg) translateY(-7%)}}
+  @keyframes bzWaddle{0%{transform:rotate(-8deg) translateY(0) scale(1.03,.97)}50%{transform:rotate(0) translateY(-12%) scale(.97,1.04)}100%{transform:rotate(8deg) translateY(0) scale(1.03,.97)}}
   @keyframes bzNibble{from{transform:rotate(8deg)}to{transform:rotate(24deg) translateY(10%)}}
   @keyframes bzPeck{from{transform:rotate(0)}to{transform:rotate(-16deg) translateY(4%)}}
   @keyframes bzLook{from{transform:scale(1)}to{transform:scale(1.08,.95)}}
@@ -289,6 +289,12 @@
   body.bz-full .bz-acts button{padding:5px 4px;font-size:12px;box-shadow:0 3px 0 rgba(0,0,0,.18)}
   body.bz-full .bz-acts button b{font-size:22px}
   body.bz-full .iz-zoom{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));right:10px;z-index:31}
+  @keyframes bzIdle{0%,100%{transform:scale(1,1)}50%{transform:scale(1.025,.965)}}
+  @keyframes bzSnore{0%,100%{transform:translateY(8%) scale(1,.86)}50%{transform:translateY(8%) scale(1.04,.82)}}
+  .iz-v em{display:inline-block;font-style:normal;transform-origin:50% 100%;animation:bzStep .38s ease-in-out infinite alternate}
+  @keyframes bzStep{from{transform:translateY(0) rotate(-5deg)}to{transform:translateY(-14%) rotate(5deg)}}
+  .iz-back .sw,.iz-front .sw{transform-box:fill-box;transform-origin:50% 100%;animation:bzSway 3.6s ease-in-out infinite}
+  @keyframes bzSway{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.6deg)}}
   @keyframes bzh{0%,100%{transform:translateY(0)}40%{transform:translateY(-10px)}}
   @keyframes bzw{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
   @keyframes bzp{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
@@ -533,13 +539,13 @@
   const spr = (L, gx, gy, fn, s, off) => { const [x, y] = L.P(gx, gy); return fn(x, y - off * s * L.z, s * L.z); };
   const ell = (L, gx, gy, r, fill, ex = '') => { const [x, y] = L.P(gx, gy); return `<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${f1(r * L.tw / 1.414)}" ry="${f1(r * L.th / 1.414)}" fill="${fill}" ${ex}/>`; };
   const shadow = (L, gx, gy, r) => ell(L, gx, gy, r, 'rgba(0,0,0,.14)');
-  const acacia = (x, y, s) => `<g transform="translate(${f1(x)} ${f1(y)}) scale(${s})"><path d="M-2 0L-3-24M2 0L5-22" stroke="#7a5230" stroke-width="5" stroke-linecap="round"/><path d="M-34-24Q0-46 34-24Q0-16-34-24Z" fill="#7aa83a"/><path d="M-22-30Q0-48 22-30Q0-26-22-30Z" fill="#93c34a"/></g>`;
+  const acacia = (x, y, s) => `<g transform="translate(${f1(x)} ${f1(y)}) scale(${s})"><g class="sw" style="animation-delay:-${(Math.random() * 4).toFixed(1)}s"><path d="M-2 0L-3-24M2 0L5-22" stroke="#7a5230" stroke-width="5" stroke-linecap="round"/><path d="M-34-24Q0-46 34-24Q0-16-34-24Z" fill="#7aa83a"/><path d="M-22-30Q0-48 22-30Q0-26-22-30Z" fill="#93c34a"/></g></g>`;
   const cactus = (x, y, s) => `<g transform="translate(${f1(x)} ${f1(y)}) scale(${s})"><rect x="-5" y="-34" width="10" height="34" rx="5" fill="#4fa64f"/><rect x="-15" y="-24" width="7" height="14" rx="3.5" fill="#4fa64f"/><rect x="-15" y="-14" width="12" height="6" rx="3" fill="#4fa64f"/><rect x="8" y="-28" width="7" height="14" rx="3.5" fill="#5bb35b"/><path d="M-1-30V-4" stroke="#3d8a3d" stroke-width="1.5"/></g>`;
-  const reed = (x, y, s) => `<g transform="translate(${f1(x)} ${f1(y)}) scale(${s})"><path d="M0 0Q-2-16 1-28M4 0Q6-12 4-22M-4 0Q-6-10-5-18" stroke="#4f8a2b" stroke-width="2" fill="none"/><ellipse cx="1" cy="-28" rx="2.4" ry="6" fill="#8a5a2b"/></g>`;
+  const reed = (x, y, s) => `<g transform="translate(${f1(x)} ${f1(y)}) scale(${s})"><g class="sw" style="animation-delay:-${(Math.random() * 4).toFixed(1)}s"><path d="M0 0Q-2-16 1-28M4 0Q6-12 4-22M-4 0Q-6-10-5-18" stroke="#4f8a2b" stroke-width="2" fill="none"/><ellipse cx="1" cy="-28" rx="2.4" ry="6" fill="#8a5a2b"/></g></g>`;
   const crystal = (x, y, s) => `<g transform="translate(${f1(x)} ${f1(y)}) scale(${s})"><path d="M0-30L9-10L0 0L-9-10Z" fill="#7fe8ff" stroke="#fff" stroke-width="1.2"/><path d="M0-30L4-10L0 0Z" fill="#fff" opacity=".45"/><path d="M10-16L15-6L10 0L5-6Z" fill="#c59bff"/></g>`;
   const mountain = (x, y, s) => `<g transform="translate(${f1(x)} ${f1(y)}) scale(${s})"><path d="M-44 0L-4-58L36 0Z" fill="#8a94a6"/><path d="M-4-58L36 0H10Z" fill="#737d90"/><path d="M-16-40L-4-58L8-40L1-44L-6-38Z" fill="#fff"/></g>`;
   const volcano = (x, y, s) => `<g transform="translate(${f1(x)} ${f1(y)}) scale(${s})"><path d="M-40 0L-12-44H12L40 0Z" fill="#7a5a4a"/><path d="M0-44H12L40 0H14Z" fill="#634838"/><path d="M-12-44Q0-52 12-44L8-34Q0-40-6-32Z" fill="#ff6a3a"/><circle cx="2" cy="-58" r="6" fill="#ccc" opacity=".6"/><circle cx="10" cy="-70" r="8" fill="#ddd" opacity=".5"/></g>`;
-  const bush = (x, y, s, c = '#4fae4f') => `<g transform="translate(${f1(x)} ${f1(y)}) scale(${s})"><circle cx="-7" cy="-6" r="7" fill="${c}"/><circle cx="6" cy="-6" r="7" fill="${c}"/><circle cy="-11" r="8" fill="${c}"/><circle cx="-3" cy="-14" r="3" fill="#fff" opacity=".18"/></g>`;
+  const bush = (x, y, s, c = '#4fae4f') => `<g transform="translate(${f1(x)} ${f1(y)}) scale(${s})"><g class="sw" style="animation-delay:-${(Math.random() * 4).toFixed(1)}s"><circle cx="-7" cy="-6" r="7" fill="${c}"/><circle cx="6" cy="-6" r="7" fill="${c}"/><circle cy="-11" r="8" fill="${c}"/><circle cx="-3" cy="-14" r="3" fill="#fff" opacity=".18"/></g></g>`;
   const igloo = (x, y, s) => `<g transform="translate(${f1(x)} ${f1(y)}) scale(${s})"><path d="M-24 0A24 22 0 0 1 24 0Z" fill="#fff" stroke="#bcd9ee" stroke-width="2"/><path d="M-9 0A9 10 0 0 1 9 0Z" fill="#7fb4d6"/><path d="M-21-9H21M-15-17H15M-8-9V0M8-9V0M0-17V-9" stroke="#d3e6f4" stroke-width="1.5"/></g>`;
 
   function props(L, b, ox, oy) {
@@ -663,7 +669,7 @@
     for (let i = 0; i < nv; i++) {
       let x, y, g = 0; do { x = Math.floor(Math.random() * L.cols); y = Math.floor(Math.random() * L.rws); } while (!isPath(x, y) && g++ < 200);
       const [px, py] = L.P(x + .5, y + .5);
-      top += `<span class="iz-v" data-x="${x}" data-y="${y}" style="left:${f1(px)}px;top:${f1(py)}px;z-index:${Math.round(py)}"><i>${PEOPLE[i % PEOPLE.length]}</i></span>`;
+      top += `<span class="iz-v" data-x="${x}" data-y="${y}" style="left:${f1(px)}px;top:${f1(py)}px;z-index:${Math.round(py)}"><i><em>${PEOPLE[i % PEOPLE.length]}</em></i></span>`;
     }
     view.innerHTML = T`<div class="bz-top"><span class="bz-pill c">💰 ${d.coins}</span><span class="bz-pill f">🥕 ${d.food}</span><span class="bz-pill">🐾 ${totalAnimals()}</span>${Object.keys(d.lab).length ? `<span class="bz-pill">🧪 ${Object.keys(d.lab).length}</span>` : ''}<button class="bz-pill bz-fs" id="bzFs" aria-label="${isFull() ? T('Tam ekrandan çık') : T('Tam ekran')}">${isFull() ? '✕' : '⛶'}</button></div>
       <div class="bz-say" id="bzSay"></div>

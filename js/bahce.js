@@ -55,10 +55,10 @@
     for (let i = 0; i < 16; i++) { const a = Math.PI * 2 * i / 16, x = 100 + Math.cos(a) * 92, y = 88 + Math.sin(a) * 44; if (y < 70) continue; s += `<rect x="${x - 2.5}" y="${y - 9}" width="5" height="12" rx="2" fill="${c1}"/>`; }
     return s;
   };
-  const tree = (x, y, s, c = '#3f9e3f', t = '#8a5a2b') => `<g transform="translate(${x} ${y}) scale(${s})"><g class="sw" style="animation-delay:-${(Math.random() * 4).toFixed(1)}s"><rect x="-3" y="-2" width="6" height="16" rx="2" fill="${t}"/><circle cx="0" cy="-10" r="13" fill="${c}"/><circle cx="-8" cy="-4" r="9" fill="${c}"/><circle cx="8" cy="-4" r="9" fill="${c}"/><circle cx="-3" cy="-14" r="6" fill="#ffffff" opacity=".18"/></g></g>`;
-  const pine = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><g class="sw" style="animation-delay:-${(Math.random() * 4).toFixed(1)}s"><rect x="-2.5" y="6" width="5" height="9" fill="#7a4a22"/><path d="M0-22L13 0H-13Z" fill="#2f7d4a"/><path d="M0-14L15 8H-15Z" fill="#348a52"/><path d="M0-30L10-12H-10Z" fill="#2a7043"/></g></g>`;
-  const palm = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><g class="sw" style="animation-delay:-${(Math.random() * 4).toFixed(1)}s"><path d="M0 16C2 6 1-6-2-16" stroke="#9a6b3a" stroke-width="5" fill="none" stroke-linecap="round"/><g fill="#2e9e55"><path d="M-2-16C-14-22-24-16-28-8C-18-14-10-13-2-16Z"/><path d="M-2-16C10-24 22-20 26-12C16-16 8-15-2-16Z"/><path d="M-2-16C-6-28 2-34 10-34C2-28 0-22-2-16Z"/><path d="M-2-16C-16-14-20-4-18 4C-14-6-8-12-2-16Z"/></g></g></g>`;
-  const rock = (x, y, s, c = '#9aa3ad') => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-16 6C-18-4-8-12 2-12C12-12 18-4 16 6Z" fill="${c}"/><path d="M-10-4C-6-9 2-10 6-8" stroke="#fff" stroke-width="2" opacity=".35" fill="none" stroke-linecap="round"/></g>`;
+  const tree = (x, y, s) => oimg('agac', x, y + 14 * s, 46 * s, 1);
+  const pine = (x, y, s) => oimg('cam', x, y + 15 * s, 34 * s, 1);
+  const palm = (x, y, s) => oimg('palmiye', x, y + 16 * s, 50 * s, 1);
+  const rock = (x, y, s) => oimg('kaya', x, y + 6 * s, 34 * s);
   const flower = (x, y, c) => `<g transform="translate(${x} ${y})"><rect x="-.6" y="0" width="1.2" height="6" fill="#3f8f3f"/>${[0, 72, 144, 216, 288].map(a => `<circle cx="${Math.cos(a * Math.PI / 180) * 2.6}" cy="${Math.sin(a * Math.PI / 180) * 2.6}" r="2" fill="${c}"/>`).join('')}<circle r="1.4" fill="#ffd54a"/></g>`;
   const SCENE = {
     savan: () => `<defs><linearGradient id="gsv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6d77b"/><stop offset="1" stop-color="#e2b04f"/></linearGradient></defs>
@@ -291,6 +291,7 @@
   body.bz-full .iz-zoom{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));right:10px;z-index:31}
   @keyframes bzIdle{0%,100%{transform:scale(1,1)}50%{transform:scale(1.025,.965)}}
   @keyframes bzSnore{0%,100%{transform:translateY(8%) scale(1,.86)}50%{transform:translateY(8%) scale(1.04,.82)}}
+  .iz-v img{height:2.5em;width:auto;display:block}
   .iz-v em{display:inline-block;font-style:normal;transform-origin:50% 100%;animation:bzStep .38s ease-in-out infinite alternate}
   @keyframes bzStep{from{transform:translateY(0) rotate(-5deg)}to{transform:translateY(-14%) rotate(5deg)}}
   .iz-back .sw,.iz-front .sw{transform-box:fill-box;transform-origin:50% 100%;animation:bzSway 3.6s ease-in-out infinite}
@@ -327,6 +328,11 @@
   const SLUG = { '🐰': 'tavsan', '🐵': 'maymun', '🐧': 'penguen', '🦉': 'baykus', '🦁': 'aslan', '🐢': 'kaplumbaga', '🦊': 'tilki', '🐘': 'fil', '🐬': 'yunus', '🐻': 'ayi', '🦒': 'zurafa', '🐨': 'koala', '🐱': 'kedi', '🦅': 'kartal', '🦎': 'bukalemun', '🐿️': 'sincap', '🐥': 'civciv', '🐸': 'kurbaga', '🐶': 'kopek', '🐊': 'timsah', '🦜': 'papagan', '🐙': 'ahtapot', '🐼': 'panda', '🐝': 'ari', '🦩': 'flamingo', '🐳': 'balina', '🦘': 'kanguru', '🦖': 'dino', '🦔': 'kirpi', '🐹': 'hamster', '🐺': 'kurt', '🐆': 'leopar', '🐜': 'karinca', '🐫': 'deve', '🦭': 'fok', '🐞': 'ugurbocegi', '🐓': 'horoz', '🐛': 'tirtil', '🦋': 'kelebek' };
   const IMGS = new Set(['ahtapot', 'ari', 'aslan', 'ayi', 'balina', 'baykus', 'bukalemun', 'civciv', 'deve', 'dino', 'fil', 'flamingo', 'fok', 'hamster', 'horoz', 'kanguru', 'kaplumbaga', 'karinca', 'karma-aslan-fil', 'karma-baykus-aslan', 'karma-civciv-kopek', 'karma-kedi-kurbaga', 'karma-kopek-penguen', 'karma-maymun-tavsan', 'karma-panda-kaplumbaga', 'karma-penguen-zurafa', 'karma-tavsan-balina', 'karma-tilki-kelebek', 'kartal', 'kedi', 'kelebek', 'kirpi', 'koala', 'kopek', 'kurbaga', 'kurt', 'leopar', 'maymun', 'panda', 'papagan', 'penguen', 'sincap', 'tavsan', 'tilki', 'timsah', 'tirtil', 'ugurbocegi', 'yunus', 'zurafa']);   // img/hayvan/ klasörüne eklenen görsellerin adları (eklendikçe buraya yazılır)
   const IMG_BASE = (((document.currentScript || {}).src || '').replace(/(js\/)?bahce\.js.*$/, '')) + 'img/hayvan/';
+  // Bahçe objeleri (Gemini çizimi): img/obje/<ad>.png — alt ortası verilen noktaya oturur
+  const OBJ_BASE = IMG_BASE.replace(/hayvan\/$/, 'obje/');
+  const OR = { agac: 1.041, ahir: 1.067, akasya: .781, cali: .875, cam: 1.326, cicek: .852, cit: .471, dag: .988, iglo: 1.016, kaktus: 1.058, kaya: .906, kovan: 1.208, kristal: 1.062, kulube: 1, palmiye: 1.016, saz: 1.053, yanardag: 1.128 };
+  const oimg = (n, x, y, w, sway) => { const h = w * (OR[n] || 1), im = `<image href="${OBJ_BASE}${n}.png" x="${f1(x - w / 2)}" y="${f1(y - h)}" width="${f1(w)}" height="${f1(h)}"/>`; return sway ? `<g class="sw" style="animation-delay:-${(Math.random() * 4).toFixed(1)}s">${im}</g>` : im; };
+  const PEOPLE_IMG = ['kisi-oglan', 'kisi-kiz', 'kisi-anne', 'kisi-baba', 'kisi-dede', 'kisi-balon'];
   const imgTag = n => `<img class="bz-img" src="${IMG_BASE}${n}.png" alt="" draggable="false" data-f="r">`;
   function bodyOf(e) { const n = SLUG[e]; return n && IMGS.has(n) ? imgTag(n) : (FULL_EMOJI[e] || e); }
   function art(id) {
@@ -539,32 +545,32 @@
   const spr = (L, gx, gy, fn, s, off) => { const [x, y] = L.P(gx, gy); return fn(x, y - off * s * L.z, s * L.z); };
   const ell = (L, gx, gy, r, fill, ex = '') => { const [x, y] = L.P(gx, gy); return `<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${f1(r * L.tw / 1.414)}" ry="${f1(r * L.th / 1.414)}" fill="${fill}" ${ex}/>`; };
   const shadow = (L, gx, gy, r) => ell(L, gx, gy, r, 'rgba(0,0,0,.14)');
-  const acacia = (x, y, s) => `<g transform="translate(${f1(x)} ${f1(y)}) scale(${s})"><g class="sw" style="animation-delay:-${(Math.random() * 4).toFixed(1)}s"><path d="M-2 0L-3-24M2 0L5-22" stroke="#7a5230" stroke-width="5" stroke-linecap="round"/><path d="M-34-24Q0-46 34-24Q0-16-34-24Z" fill="#7aa83a"/><path d="M-22-30Q0-48 22-30Q0-26-22-30Z" fill="#93c34a"/></g></g>`;
-  const cactus = (x, y, s) => `<g transform="translate(${f1(x)} ${f1(y)}) scale(${s})"><rect x="-5" y="-34" width="10" height="34" rx="5" fill="#4fa64f"/><rect x="-15" y="-24" width="7" height="14" rx="3.5" fill="#4fa64f"/><rect x="-15" y="-14" width="12" height="6" rx="3" fill="#4fa64f"/><rect x="8" y="-28" width="7" height="14" rx="3.5" fill="#5bb35b"/><path d="M-1-30V-4" stroke="#3d8a3d" stroke-width="1.5"/></g>`;
-  const reed = (x, y, s) => `<g transform="translate(${f1(x)} ${f1(y)}) scale(${s})"><g class="sw" style="animation-delay:-${(Math.random() * 4).toFixed(1)}s"><path d="M0 0Q-2-16 1-28M4 0Q6-12 4-22M-4 0Q-6-10-5-18" stroke="#4f8a2b" stroke-width="2" fill="none"/><ellipse cx="1" cy="-28" rx="2.4" ry="6" fill="#8a5a2b"/></g></g>`;
-  const crystal = (x, y, s) => `<g transform="translate(${f1(x)} ${f1(y)}) scale(${s})"><path d="M0-30L9-10L0 0L-9-10Z" fill="#7fe8ff" stroke="#fff" stroke-width="1.2"/><path d="M0-30L4-10L0 0Z" fill="#fff" opacity=".45"/><path d="M10-16L15-6L10 0L5-6Z" fill="#c59bff"/></g>`;
-  const mountain = (x, y, s) => `<g transform="translate(${f1(x)} ${f1(y)}) scale(${s})"><path d="M-44 0L-4-58L36 0Z" fill="#8a94a6"/><path d="M-4-58L36 0H10Z" fill="#737d90"/><path d="M-16-40L-4-58L8-40L1-44L-6-38Z" fill="#fff"/></g>`;
-  const volcano = (x, y, s) => `<g transform="translate(${f1(x)} ${f1(y)}) scale(${s})"><path d="M-40 0L-12-44H12L40 0Z" fill="#7a5a4a"/><path d="M0-44H12L40 0H14Z" fill="#634838"/><path d="M-12-44Q0-52 12-44L8-34Q0-40-6-32Z" fill="#ff6a3a"/><circle cx="2" cy="-58" r="6" fill="#ccc" opacity=".6"/><circle cx="10" cy="-70" r="8" fill="#ddd" opacity=".5"/></g>`;
-  const bush = (x, y, s, c = '#4fae4f') => `<g transform="translate(${f1(x)} ${f1(y)}) scale(${s})"><g class="sw" style="animation-delay:-${(Math.random() * 4).toFixed(1)}s"><circle cx="-7" cy="-6" r="7" fill="${c}"/><circle cx="6" cy="-6" r="7" fill="${c}"/><circle cy="-11" r="8" fill="${c}"/><circle cx="-3" cy="-14" r="3" fill="#fff" opacity=".18"/></g></g>`;
-  const igloo = (x, y, s) => `<g transform="translate(${f1(x)} ${f1(y)}) scale(${s})"><path d="M-24 0A24 22 0 0 1 24 0Z" fill="#fff" stroke="#bcd9ee" stroke-width="2"/><path d="M-9 0A9 10 0 0 1 9 0Z" fill="#7fb4d6"/><path d="M-21-9H21M-15-17H15M-8-9V0M8-9V0M0-17V-9" stroke="#d3e6f4" stroke-width="1.5"/></g>`;
+  const acacia = (x, y, s) => oimg('akasya', x, y, 76 * s, 1);
+  const cactus = (x, y, s) => oimg('kaktus', x, y, 30 * s);
+  const reed = (x, y, s) => oimg('saz', x, y, 26 * s, 1);
+  const crystal = (x, y, s) => oimg('kristal', x, y, 30 * s);
+  const mountain = (x, y, s) => oimg('dag', x, y, 88 * s);
+  const volcano = (x, y, s) => oimg('yanardag', x, y, 84 * s);
+  const bush = (x, y, s) => oimg('cali', x, y, 30 * s, 1);
+  const igloo = (x, y, s) => oimg('iglo', x, y, 54 * s);
 
   function props(L, b, ox, oy) {
     const S = (u, v, fn, s, off) => shadow(L, ox + u, oy + v, .35 * s) + spr(L, ox + u, oy + v, fn, s, off);
     const E = (u, v, r, f, ex) => ell(L, ox + u, oy + v, r, f, ex);
     const B = (u, v, w, d, h, c) => isoBox(L, ox + u, oy + v, w, d, h, c);
     const Rf = (u, v, w, d, h, rh, c) => isoRoof(L, ox + u, oy + v, w, d, h, rh, c);
-    const Fl = (u, v, c) => { const [x, y] = L.P(ox + u, oy + v); return `<g transform="translate(${f1(x)} ${f1(y - 5 * L.z)}) scale(${1.5 * L.z})">${flower(0, 0, c)}</g>`; };
+    const Fl = (u, v) => { const [x, y] = L.P(ox + u, oy + v); return oimg('cicek', x, y + 2 * L.z, 24 * L.z, 1); };
     const pond = (u, v, r, c1 = '#4aa6d9', c2 = '#8fd2f5') => E(u, v, r + .12, '#c9a46a') + E(u, v, r, c1) + E(u - r * .25, v - r * .25, r * .35, c2, 'opacity=".7"');
     switch (b) {
       case 'savan': return pond(1.1, 3, .55) + S(.9, .9, (x, y, s) => rock(x, y, s, '#c49a6c'), 1.3, 6) + S(3, .9, acacia, 1.1, 0) + S(3.4, 2.8, (x, y, s) => bush(x, y, s, '#9fae3a'), .9, 0);
       case 'tropik': return pond(2.7, 3, .55) + S(.6, .7, palm, 1.25, 16) + S(3.4, .6, palm, 1.35, 16) + S(.6, 3.2, (x, y, s) => bush(x, y, s, '#2f9b4f'), 1.2, 0) + S(1.9, .5, (x, y, s) => tree(x, y, s, '#2f9b4f'), .9, 14);
       case 'buzul': return E(1.6, 2.4, 1.05, '#5fb3e8') + E(1.35, 2.2, .4, '#bfe6ff', 'opacity=".8"') + S(3.1, 1, igloo, 1.1, 0) + B(.3, .4, .5, .5, 12, ['#ffffff', '#d6ebf8', '#c3def2']) + B(.9, .3, .4, .4, 9, ['#ffffff', '#d6ebf8', '#c3def2']);
-      case 'ciftlik': return B(2.5, .3, 1.2, 1.2, 26, ['#e0533d', '#c8432f', '#a83626']) + Rf(2.5, .3, 1.2, 1.2, 26, 20, ['#8a2b20', '#6e2219']) + (() => { const [x, y] = L.P(ox + 3.1, oy + 1.5); return `<rect x="${f1(x - 6 * L.z)}" y="${f1(y - 20 * L.z)}" width="${f1(12 * L.z)}" height="${f1(16 * L.z)}" fill="#fff3e0"/>`; })() + S(.7, .7, tree, 1, 14) + B(.5, 2.9, .9, .35, 6, ['#c98b4b', '#a8743c', '#8a5f30']) + Fl(2.2, 3.4, '#ff7aa2') + Fl(2.6, 3.6, '#ffd54a') + Fl(3.5, 3.2, '#b48cff');
+      case 'ciftlik': return (() => { const [x, y] = L.P(ox + 3.7, oy + 1.5); return oimg('ahir', x, y + 6 * L.z, 1.45 * L.tw); })() + S(.7, .7, tree, 1, 14) + B(.5, 2.9, .9, .35, 6, ['#c98b4b', '#a8743c', '#8a5f30']) + Fl(2.2, 3.4, '#ff7aa2') + Fl(2.6, 3.6, '#ffd54a') + Fl(3.5, 3.2, '#b48cff');
       case 'golet': return pond(2, 2, 1.3, '#55aee0') + E(1.6, 2.3, .18, '#3fa34d') + E(2.4, 1.5, .16, '#3fa34d') + E(2.6, 2.5, .14, '#3fa34d') + S(.4, 1.1, reed, 1, 0) + S(.5, 1.7, reed, .9, 0) + S(3.6, 3.3, reed, 1, 0) + S(3.4, .5, (x, y, s) => bush(x, y, s), .9, 0);
-      case 'koru': return S(.5, .5, pine, 1.05, 15) + S(1.6, .3, pine, .85, 15) + S(3.5, .6, pine, 1.15, 15) + S(.4, 2, pine, .8, 15) + B(2.7, 2.8, .9, .9, 14, ['#b37a43', '#9a6534', '#7f522a']) + Rf(2.7, 2.8, .9, .9, 14, 14, ['#6b4423', '#57361b']) + S(1.6, 3.4, (x, y, s) => `<g transform="translate(${f1(x)} ${f1(y)}) scale(${s})"><rect x="-14" y="-8" width="28" height="8" rx="4" fill="#8a5a2b"/><circle cx="14" cy="-4" r="4" fill="#c69060"/></g>`, 1, 0);
+      case 'koru': return S(.5, .5, pine, 1.05, 15) + S(1.6, .3, pine, .85, 15) + S(3.5, .6, pine, 1.15, 15) + S(.4, 2, pine, .8, 15) + (() => { const [x, y] = L.P(ox + 3.6, oy + 3.7); return oimg('kulube', x, y + 4 * L.z, 1.15 * L.tw); })() + S(1.6, 3.4, (x, y, s) => `<g transform="translate(${f1(x)} ${f1(y)}) scale(${s})"><rect x="-14" y="-8" width="28" height="8" rx="4" fill="#8a5a2b"/><circle cx="14" cy="-4" r="4" fill="#c69060"/></g>`, 1, 0);
       case 'deniz': return poly(tile(L, ox + .35, oy + .35, 3.3, 3.3), '#2b8fd6') + poly(tile(L, ox + .7, oy + .7, 2.6, 2.6), '#3aa6e8') + E(1.5, 1.6, .2, '#fff', 'opacity=".5"') + E(2.7, 2.4, .15, '#fff', 'opacity=".5"') + S(3.3, 3.3, (x, y, s) => rock(x, y, s, '#9aa3ad'), 1, 6);
       case 'col': return E(1.4, 2.6, 1, '#f7d58f') + S(.8, .9, cactus, 1.1, 0) + S(3.3, 1.2, cactus, .8, 0) + S(2.8, 3.2, (x, y, s) => rock(x, y, s, '#c98d5a'), 1.1, 6) + S(3.5, .4, palm, .9, 16);
-      case 'bocek': return B(2.8, .4, .7, .7, 16, ['#f2c14e', '#dba938', '#c4962c']) + Rf(2.8, .4, .7, .7, 16, 10, ['#b8862a', '#9c7020']) + [[.6, .8, '#ff7aa2'], [1, 1.4, '#ffd54a'], [.5, 2.4, '#b48cff'], [1.4, 3.2, '#ff9a3c'], [2.3, 3.5, '#ff7aa2'], [3.4, 3.1, '#6ec6ff'], [3.6, 2.2, '#ffd54a'], [2, .6, '#ff7aa2'], [1.8, 2.2, '#ff9a3c']].map(([u, v, c]) => Fl(u, v, c)).join('') + S(.5, 3.5, (x, y, s) => bush(x, y, s, '#ff9ec4'), .8, 0);
+      case 'bocek': return (() => { const [x, y] = L.P(ox + 3.5, oy + 1.1); return oimg('kovan', x, y + 4 * L.z, .75 * L.tw); })() + [[.6, .8, '#ff7aa2'], [1, 1.4, '#ffd54a'], [.5, 2.4, '#b48cff'], [1.4, 3.2, '#ff9a3c'], [2.3, 3.5, '#ff7aa2'], [3.4, 3.1, '#6ec6ff'], [3.6, 2.2, '#ffd54a'], [2, .6, '#ff7aa2'], [1.8, 2.2, '#ff9a3c']].map(([u, v, c]) => Fl(u, v, c)).join('') + S(.5, 3.5, (x, y, s) => bush(x, y, s, '#ff9ec4'), .8, 0);
       case 'dag': return S(1.2, .9, mountain, 1.1, 0) + S(3, .7, mountain, .85, 0) + S(.9, 3, (x, y, s) => rock(x, y, s), 1.1, 6) + S(3.3, 3, pine, .8, 15);
       case 'dino': return S(3, .9, volcano, 1.05, 0) + S(.6, .8, palm, 1.2, 16) + S(1, 3.1, (x, y, s) => `<g transform="translate(${f1(x)} ${f1(y)}) scale(${s})"><ellipse cy="-2" rx="14" ry="5" fill="#a07a4a"/><ellipse cx="-4" cy="-8" rx="5" ry="7" fill="#f5f0e0"/><ellipse cx="5" cy="-8" rx="5" ry="7" fill="#efe6c8"/></g>`, 1, 0) + S(3.5, 3.4, (x, y, s) => bush(x, y, s, '#3f8f3f'), 1, 0);
       case 'gizem': return E(2, 2, 1.2, 'rgba(255,255,255,.25)') + S(.8, .8, crystal, 1.1, 0) + S(3.2, 1, crystal, .9, 0) + S(2.9, 3.3, crystal, .8, 0) + S(.7, 3, crystal, .7, 0);
@@ -572,6 +578,7 @@
     return '';
   }
   function groundTiles(L, ox, oy, c) { let s = ''; for (let y = 0; y < PS; y++) for (let x = 0; x < PS; x++) s += poly(tile(L, ox + x, oy + y), c[(x + y) % 2]); return s; }
+  const FENCE_TINT = { buzul: 'saturate(.25) brightness(1.45)', gizem: 'hue-rotate(230deg) saturate(1.3)', dag: 'grayscale(.8) brightness(1.1)', deniz: 'saturate(.2) brightness(1.5)' };
   function fenceSvg(L, ox, oy, b, side, dashed) {
     const [c1, c2] = FENCE_C[b] || ['#c08a50', '#7a5226'], z = L.z, h = 15 * z;
     const edges = side === 'back' ? [[[0, 0], [PS, 0]], [[0, 0], [0, PS]]] : [[[PS, 0], [PS, PS]], [[0, PS], [PS, PS]]];
@@ -579,8 +586,11 @@
     edges.forEach(([a, e2]) => {
       const A = L.P(ox + a[0], oy + a[1]), Bp = L.P(ox + e2[0], oy + e2[1]);
       if (dashed) { s += `<line x1="${f1(A[0])}" y1="${f1(A[1])}" x2="${f1(Bp[0])}" y2="${f1(Bp[1])}" stroke="#fff" stroke-width="${f1(2.5 * z)}" stroke-dasharray="${f1(7 * z)} ${f1(7 * z)}" opacity=".85"/>`; return; }
-      [h * .4, h * .82].forEach(r => s += `<line x1="${f1(A[0])}" y1="${f1(A[1] - r)}" x2="${f1(Bp[0])}" y2="${f1(Bp[1] - r)}" stroke="${c1}" stroke-width="${f1(3.2 * z)}" stroke-linecap="round"/>`);
-      for (let t = 0; t <= 8; t++) { const x = A[0] + (Bp[0] - A[0]) * t / 8, y = A[1] + (Bp[1] - A[1]) * t / 8; s += `<rect x="${f1(x - 1.8 * z)}" y="${f1(y - h - 2 * z)}" width="${f1(3.6 * z)}" height="${f1(h + 3 * z)}" rx="${f1(1.2 * z)}" fill="${c2}"/>`; }
+      const Lp = A[0] < Bp[0] ? A : Bp, Rp = A[0] < Bp[0] ? Bp : A, W = Rp[0] - Lp[0], k = (Rp[1] - Lp[1]) / W, n = 3, pw = W / n, ph = pw * OR.cit;
+      const tint = FENCE_TINT[b] ? ` style="filter:${FENCE_TINT[b]}"` : '';
+      s += `<g transform="matrix(1 ${k} 0 1 ${f1(Lp[0])} ${f1(Lp[1])})"${tint}>`;
+      for (let t = 0; t < n; t++) s += `<image href="${OBJ_BASE}cit.png" x="${f1(t * pw - .5)}" y="${f1(-ph * .92)}" width="${f1(pw + 1)}" height="${f1(ph)}" preserveAspectRatio="none"/>`;
+      s += '</g>';
     });
     return s;
   }
@@ -669,7 +679,7 @@
     for (let i = 0; i < nv; i++) {
       let x, y, g = 0; do { x = Math.floor(Math.random() * L.cols); y = Math.floor(Math.random() * L.rws); } while (!isPath(x, y) && g++ < 200);
       const [px, py] = L.P(x + .5, y + .5);
-      top += `<span class="iz-v" data-x="${x}" data-y="${y}" style="left:${f1(px)}px;top:${f1(py)}px;z-index:${Math.round(py)}"><i><em>${PEOPLE[i % PEOPLE.length]}</em></i></span>`;
+      top += `<span class="iz-v" data-x="${x}" data-y="${y}" style="left:${f1(px)}px;top:${f1(py)}px;z-index:${Math.round(py)}"><i><em><img class="bz-img" src="${OBJ_BASE}${PEOPLE_IMG[i % PEOPLE_IMG.length]}.png" alt="" draggable="false"></em></i></span>`;
     }
     view.innerHTML = T`<div class="bz-top"><span class="bz-pill c">💰 ${d.coins}</span><span class="bz-pill f">🥕 ${d.food}</span><span class="bz-pill">🐾 ${totalAnimals()}</span>${Object.keys(d.lab).length ? `<span class="bz-pill">🧪 ${Object.keys(d.lab).length}</span>` : ''}<button class="bz-pill bz-fs" id="bzFs" aria-label="${isFull() ? T('Tam ekrandan çık') : T('Tam ekran')}">${isFull() ? '✕' : '⛶'}</button></div>
       <div class="bz-say" id="bzSay"></div>

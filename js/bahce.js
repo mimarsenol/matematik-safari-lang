@@ -182,7 +182,7 @@
   .iz-box{position:relative;margin:0 -4px;isolation:isolate;z-index:0}
   .iz-wrap{overflow:auto;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;height:min(62vh,600px);border-radius:24px;background:radial-gradient(120% 80% at 50% 40%,#bfe9ff 0,#d8f3ff 55%,#a9dcf5 100%);box-shadow:0 6px 0 rgba(0,0,0,.1),inset 0 0 0 3px rgba(255,255,255,.6);-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
   .iz-wrap.drag{cursor:grabbing}
-  .iz-map{position:relative}
+  .iz-map{position:relative;margin:0 auto}
   .iz-map>svg{position:absolute;left:0;top:0;display:block}
   .iz-front{pointer-events:none}
   .iz-layer{position:absolute;inset:0;pointer-events:none}
@@ -280,7 +280,8 @@
   body.bz-full{overflow:hidden}
   body.bz-full #nav{display:none}
   body.bz-full .iz-box{position:fixed;inset:0;z-index:30;margin:0;background:#a9dcf5}
-  body.bz-full .iz-wrap{height:100%;height:100dvh;border-radius:0;box-shadow:none}
+  body.bz-full .iz-wrap{height:100%;height:100dvh;border-radius:0;box-shadow:none;scrollbar-width:none}
+  body.bz-full .iz-wrap::-webkit-scrollbar{display:none}
   body.bz-full .bz-top{position:fixed;top:calc(8px + env(safe-area-inset-top));left:8px;right:8px;z-index:31;margin:0;pointer-events:none}
   body.bz-full .bz-top>*{pointer-events:auto}
   body.bz-full .bz-say{display:none}
@@ -429,7 +430,8 @@
   const FENCE_C = { buzul: ['#c9dcea', '#8eaabe'], dag: ['#a9a095', '#716960'], gizem: ['#9a7ade', '#5c40a6'], deniz: ['#eeeef4', '#a9a9ba'] };
   const PS = 4, STEP = 5;
   let lay = null, zoomK = window.innerWidth < 560 ? .8 : 1, lastScroll = null, zoomFocus = null;
-  const Z_MIN = .5, Z_MAX = 1.8, zClamp = k => Math.max(Z_MIN, Math.min(Z_MAX, k));
+  let fullMin = 0, recenter = false;   // tam ekranda harita ekranı en az tamamen kaplasın (boşluk kalmasın, kaydırılabilsin)
+  const Z_MIN = .5, Z_MAX = 1.8, zClamp = k => { const lo = document.body.classList.contains('bz-full') ? Math.max(Z_MIN, fullMin) : Z_MIN; return Math.max(lo, Math.min(Math.max(Z_MAX, lo), k)); };
   // Yakınlaştırmayı uygula: (mx,my) harita koordinatındaki nokta, kutuda (cx,cy) konumunda kalsın
   function zoomTo(k, mx, my, cx, cy) {
     k = zClamp(k); if (Math.abs(k - zoomK) < .01 || !lay) return false;
@@ -588,16 +590,20 @@
       if (on && !document.fullscreenElement && de.requestFullscreen) de.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
       if (!on && document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
     } catch (e) {}
-    lastScroll = null;
+    recenter = true;
     if (!quiet && $('bzGrid')) setTimeout(bahce, 120);   // yeni boyuta göre yeniden yerleştir
   }
   document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && isFull()) setFull(false); });
+  let rzT = 0;   // tam ekrana geçince/telefon dönünce ekran boyutu değişir: haritayı yeniden yerleştir
+  window.addEventListener('resize', () => { if (!isFull() || !$('bzGrid') || !$('modal').classList.contains('hidden')) return; clearTimeout(rzT); rzT = setTimeout(() => { recenter = true; bahce(); }, 220); });
   function bahce() {
     stopTimer(); Q = null; closeModal(); clearInterval(roam);
-    const oldWrap = $('bzWrap'); if (oldWrap && oldWrap.scrollWidth) lastScroll = [(oldWrap.scrollLeft + oldWrap.clientWidth / 2) / oldWrap.scrollWidth, oldWrap.scrollTop / oldWrap.scrollHeight];
+    const oldWrap = $('bzWrap'); if (recenter) { lastScroll = null; recenter = false; } else if (oldWrap && oldWrap.scrollWidth) lastScroll = [(oldWrap.scrollLeft + oldWrap.clientWidth / 2) / oldWrap.scrollWidth, oldWrap.scrollTop / oldWrap.scrollHeight];
     const d = D(), first = !d.hello; if (first) { d.hello = 1; save(); }
     const w = waiting();
-    const n = d.open + (d.open < MAX_PLOTS ? 1 : 0), L = lay = layout(n), z = L.z;
+    const n = d.open + (d.open < MAX_PLOTS ? 1 : 0); let L = lay = layout(n);
+    if (isFull()) { fullMin = zoomK * Math.max(window.innerWidth / L.W, window.innerHeight / L.H) * 1.01; if (zoomK < fullMin) { zoomK = fullMin; L = lay = layout(n); } }
+    const z = L.z;
     let back = '', front = '', mid = '', top = '';
     // ada (zemin) ve kenar yüzleri
     const m0 = L.P(-1, -1), m1 = L.P(L.cols + 1, -1), m2 = L.P(L.cols + 1, L.rws + 1), m3 = L.P(-1, L.rws + 1), dep = 22 * z;

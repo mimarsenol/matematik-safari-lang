@@ -114,6 +114,10 @@
     const d = S.bh2; d.plots = d.plots || []; d.lab = d.lab || {}; d.given = d.given || {};
     d.coins = Math.max(0, Math.floor(d.coins || 0)); d.food = Math.max(0, Math.floor(d.food || 0));
     d.open = Math.max(START_PLOTS, Math.min(MAX_PLOTS, d.open || START_PLOTS));
+    // Bozuk/eksik kayıtlar bahçeyi açılmaz hale getirmesin: boş arsa ve hayvan listesi düzeltilir
+    if (!Array.isArray(d.plots)) d.plots = [];
+    d.plots = d.plots.filter(p => p && typeof p === 'object' && p.sp);
+    d.plots.forEach(p => { if (!Array.isArray(p.an)) p.an = []; p.an = p.an.filter(a => a && typeof a === 'object'); if (!p.an.length) p.an = [{ b: 0 }, { b: 0 }]; p.lvl = Math.max(1, Math.min(3, +p.lvl || 1)); });
     return d;
   }
   function newPlot(sp) { const t = NOW(); return { sp, lvl: 1, an: [{ b: t - GROW_MS }, { b: t - GROW_MS }], fed: t, box: t, nest: null }; }

@@ -1,7 +1,7 @@
 'use strict';
 /* Karalama tahtası — soru ekranında soruya (ya da "✏️ Tahtada çöz" düğmesine) dokununca açılır.
    - Soru (ve alt alta yazılmış hali) üstte durur; altında kareli defter kâğıdı gibi bir tahta.
-   - Parmakla ya da kalemle yazılır: siyah / mavi / kırmızı kalem, silgi, geri al, temizle.
+   - Parmakla ya da kalemle yazılır: siyah / mavi / kırmızı kalem, ince / orta / kalın uç (seçim hatırlanır), silgi, geri al, temizle.
    - Kalem varsa basınca göre kalınlık değişir; avuç içi dokunuşları kalemle yazarken yok sayılır.
    - Aynı soruya dönülürse çizim kaybolmaz; yeni soruda tahta temizlenir.
    - Süreli turlarda ve oyunlarda gösterilmez. (tüm modüllerden sonra yüklenir) */
@@ -28,6 +28,8 @@
   #tahta .tbar button{min-width:46px;height:46px;border-radius:14px;background:#f4f1ea;font-size:22px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 10px}
   #tahta .tbar button.on{outline:3px solid var(--pri,#ff8a3d);background:#fff}
   #tahta .tbar .dot{width:22px;height:22px;border-radius:50%;display:block}
+  #tahta .tbar .kal i{display:block;border-radius:50%;background:#1f2a44}
+  #tahta .tbar .sep{width:2px;height:30px;background:#e9e1cf;margin:0 2px}
   #tahta .tbar .done{background:var(--ok,#22a861);color:#fff;font-size:18px;padding:0 16px;margin-left:6px}
   `;
   document.head.appendChild(css);
@@ -66,6 +68,11 @@
         <button data-c="#1f2a44" class="on" aria-label="Siyah kalem"><i class="dot" style="background:#1f2a44"></i></button>
         <button data-c="#1565c0" aria-label="Mavi kalem"><i class="dot" style="background:#1565c0"></i></button>
         <button data-c="#d32f2f" aria-label="Kırmızı kalem"><i class="dot" style="background:#d32f2f"></i></button>
+        <span class="sep"></span>
+        <button data-k="1" class="kal" aria-label="İnce uç"><i style="width:6px;height:6px"></i></button>
+        <button data-k="2" class="kal" aria-label="Orta uç"><i style="width:11px;height:11px"></i></button>
+        <button data-k="3" class="kal" aria-label="Kalın uç"><i style="width:17px;height:17px"></i></button>
+        <span class="sep"></span>
         <button data-e="1" aria-label="Silgi">🧽</button>
         <button data-u="1" aria-label="Geri al">↶</button>
         <button data-x="1" aria-label="Temizle">🗑️</button>
@@ -75,6 +82,12 @@
     document.body.style.overflow = 'hidden';
     const cv = board.querySelector('canvas'), ctx = cv.getContext('2d');
     let color = '#1f2a44', erase = false, cur = null, penSeen = false;
+    // Uç kalınlığı: 1 ince (eski varsayılan), 2 orta (yeni varsayılan), 3 kalın
+    const KAT = { 1: 1, 2: 1.7, 3: 2.6 };
+    let kal = 2; try { kal = +localStorage.getItem('matSafari_tahtaUc') || 2; } catch (e) {}
+    if (!KAT[kal]) kal = 2;
+    const ucIsaretle = () => board.querySelectorAll('.tbar button[data-k]').forEach(x => x.classList.toggle('on', +x.dataset.k === kal));
+    ucIsaretle();
 
     // Soruyu ekrana uygun büyüklükte yaz: genişliğe sığsın, tahtanın en çok ~%42'sini kaplasın
     function fitQ() {
@@ -116,13 +129,13 @@
       if (e.pointerType === 'pen') penSeen = true;
       if (penSeen && e.pointerType === 'touch') return;          // kalemle yazarken avuç içini yok say
       cv.setPointerCapture(e.pointerId);
-      cur = { c: color, e: erase, w: erase ? 26 : (e.pointerType === 'pen' ? 3.2 : 4), p: [pt(e)] };
+      cur = { c: color, e: erase, w: erase ? 26 : (e.pointerType === 'pen' ? 3.2 : 4) * KAT[kal], p: [pt(e)] };
       strokes.push(cur); drawStroke(cur);
       e.preventDefault();
     });
     cv.addEventListener('pointermove', e => {
       if (!cur) return;
-      const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+      let evs = e.getCoalescedEvents ? e.getCoalescedEvents() : []; if (!evs.length) evs = [e];
       const before = cur.p.length;
       evs.forEach(ev => cur.p.push(pt(ev)));
       // yalnızca yeni parçayı çiz
@@ -134,6 +147,12 @@
     cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('pointerleave', up);
 
     board.querySelectorAll('.tbar button').forEach(b => b.onclick = () => {
+      if (b.dataset.k) {                                       // uç kalınlığı: silgideyse kaleme geç
+        kal = +b.dataset.k; try { localStorage.setItem('matSafari_tahtaUc', kal); } catch (e) {}
+        ucIsaretle();
+        if (erase) { erase = false; board.querySelectorAll('.tbar button[data-c],.tbar button[data-e]').forEach(x => x.classList.toggle('on', x.dataset.c === color)); }
+        return;
+      }
       if (b.dataset.c) { color = b.dataset.c; erase = false; }
       else if (b.dataset.e) erase = true;
       else if (b.dataset.u) { strokes.pop(); redraw(); return; }

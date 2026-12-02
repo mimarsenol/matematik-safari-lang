@@ -282,7 +282,8 @@
   @keyframes bzIdle{0%,100%{transform:scale(1,1)}50%{transform:scale(1.025,.965)}}
   @keyframes bzSnore{0%,100%{transform:translateY(8%) scale(1,.86)}50%{transform:translateY(8%) scale(1.04,.82)}}
   .iz-v img{height:2.5em;width:auto;display:block}
-  .iz-v em{display:inline-block;font-style:normal;transform-origin:50% 100%;animation:bzStep .38s ease-in-out infinite alternate}
+  .iz-v em{display:inline-block;font-style:normal;transform-origin:50% 100%}
+  .iz-v.go em{animation:bzStep .38s ease-in-out infinite alternate}
   @keyframes bzStep{from{transform:translateY(0) rotate(-5deg)}to{transform:translateY(-14%) rotate(5deg)}}
   .iz-back .sw,.iz-front .sw{transform-box:fill-box;transform-origin:50% 100%;animation:bzSway 3.6s ease-in-out infinite}
   @keyframes bzSway{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.6deg)}}
@@ -701,7 +702,7 @@
       : w.length ? T`🐾 <b>${w.length}</b> yeni hayvan bahçene gelmeyi bekliyor! Boş bir arsaya (➕) dokun.`
       : T`Bir eve dokun: besle, bağış kutusunu topla, evi büyüt. 🧪 Laboratuvarda karma hayvan yap!`);
     document.querySelectorAll('#bzGrid .bz-an').forEach(initAnimal);
-    roam = setInterval(wander, 3000); setTimeout(wander, 80);
+    cur = null; curUntil = 0; roam = setInterval(wander, 600); setTimeout(wander, 80);
     document.querySelectorAll('#nav button').forEach(x => x.classList.toggle('on', x.dataset.n === 'zoo'));
   }
   function stepVisitor(v) {
@@ -715,14 +716,36 @@
     v.style.left = f1(bx) + 'px'; v.style.top = f1(by) + 'px'; v.style.zIndex = Math.round(by);
     v.firstChild.style.transform = bx < ax ? 'scaleX(-1)' : '';
   }
+  // Sırayla hareket: aynı anda yalnızca bir hayvan ya da ziyaretçi hareket eder; o durunca sıradaki başlar.
+  let cur = null, curUntil = 0, beat = 0;
+  const busy = () => (cur && cur._t) || Date.now() < curUntil;
   function wander() {
     if (!$('bzGrid') && !document.querySelector('.bz-big')) { clearInterval(roam); return; }
-    document.querySelectorAll('.bz-big .bz-an').forEach(a => { if (Math.random() < .7) behave(a, () => [12 + Math.random() * 66, 38 + Math.random() * 34], '%'); });
-    if (document.hidden || !$('bzGrid') || !lay) return;   // sekme arka plandayken boşuna çalışmasın
-    document.querySelectorAll('#bzGrid .bz-an').forEach(a => { if (Math.random() < .65) behave(a, () => animalPos(+a.dataset.p), 'px'); });
-    document.querySelectorAll('#bzGrid .iz-fish').forEach(f => { if (Math.random() < .6) { const p = D().plots[+f.dataset.p], wt = p && ((SPOTS[biomeOf(p.sp)] || {}).water || [])[0]; if (!wt) return; const [x, y] = waterPt(+f.dataset.p, wt); f.firstChild.style.transform = x > parseFloat(f.style.left) ? 'scaleX(-1)' : ''; f.style.left = f1(x) + 'px'; f.style.top = f1(y) + 'px'; } });
-    document.querySelectorAll('#bzGrid .iz-v').forEach(stepVisitor);
-    // mutlu evlerden kalp uçar
+    if (document.hidden) return;                           // sekme arka plandayken boşuna çalışmasın
+    beat++;
+    if (!busy()) {
+      cur = null;
+      const big = [...document.querySelectorAll('.bz-big .bz-an')];
+      if (big.length) { const a = big[Math.floor(Math.random() * big.length)]; behave(a, () => [12 + Math.random() * 66, 38 + Math.random() * 34], '%'); cur = a; curUntil = Date.now() + 400; }
+      else if ($('bzGrid') && lay) {
+        const an = [...document.querySelectorAll('#bzGrid .bz-an')].filter(a => !a._t), vs = [...document.querySelectorAll('#bzGrid .iz-v')], fs = [...document.querySelectorAll('#bzGrid .iz-fish')];
+        const all = an.map(a => ['a', a]).concat(vs.map(v => ['v', v]), fs.map(f => ['f', f]));
+        if (all.length) {
+          const [k, e] = all[Math.floor(Math.random() * all.length)];
+          if (k === 'a') { behave(e, () => animalPos(+e.dataset.p), 'px'); cur = e; curUntil = Date.now() + 500; }
+          else if (k === 'v') {                              // ziyaretçi birkaç adım yürür, sonra durur
+            const n = 1 + Math.floor(Math.random() * 3); e.classList.add('go');
+            for (let s = 0; s < n; s++) setTimeout(() => { if (e.isConnected) stepVisitor(e); }, s * 3000);
+            curUntil = Date.now() + n * 3000 + 150; setTimeout(() => e.classList.remove('go'), n * 3000);
+          } else {
+            const p = D().plots[+e.dataset.p], wt = p && ((SPOTS[biomeOf(p.sp)] || {}).water || [])[0];
+            if (wt) { const [x, y] = waterPt(+e.dataset.p, wt); e.firstChild.style.transform = x > parseFloat(e.style.left) ? 'scaleX(-1)' : ''; e.style.left = f1(x) + 'px'; e.style.top = f1(y) + 'px'; curUntil = Date.now() + 3000; }
+          }
+        }
+      }
+    }
+    if (!$('bzGrid') || !lay || beat % 5) return;
+    // mutlu evlerden kalp uçar (hareket değil, küçük bir süs)
     const d = D(), happyPlots = d.plots.map((p, i) => p && happy(p) > 60 ? i : -1).filter(i => i >= 0 && i < d.open);
     if (happyPlots.length && Math.random() < .6) {
       const i = happyPlots[Math.floor(Math.random() * happyPlots.length)], [x, y] = animalPos(i), h = document.createElement('span');
@@ -780,7 +803,7 @@
       <button class="btn" id="bzBox" ${coins < 1 ? 'disabled' : ''}>💰 Topla ·${coins}</button></div>
       ${lvl < 3 ? T`<button class="btn blue" id="bzUp">⬆️ Evi büyüt → ${CAP[lvl + 1]} hayvan (💰 ${UP_COST[lvl]})</button>` : ''}
       <button class="btn ghost" onclick="closeModal()">Kapat</button>`);
-    setTimeout(wander, 60); clearInterval(roam); roam = setInterval(wander, 3200);
+    cur = null; curUntil = 0; setTimeout(wander, 60); clearInterval(roam); roam = setInterval(wander, 600);
     $('bzFeed').onclick = () => {
       if (d.food < need) { closeModal(); bildir(T`Yeterli yemin yok (🥕 ${d.food}/${need}). Soru çöz, her turda yem kazanırsın!`, { emoji: '🥕', baslik: T('Yem bitti') }).then(bahce); return; }
       d.food -= need; p.fed = NOW(); tick(p); save(); sndOk && sndOk(); confetti && confetti([foodOf(p.sp), '💚', emojiOf(p.sp).length < 4 ? emojiOf(p.sp) : '✨']); tapPlot(i);

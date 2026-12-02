@@ -89,18 +89,23 @@
     const ucIsaretle = () => board.querySelectorAll('.tbar button[data-k]').forEach(x => x.classList.toggle('on', +x.dataset.k === kal));
     ucIsaretle();
 
-    // Soruyu ekrana uygun büyüklükte yaz: genişliğe sığsın, tahtanın en çok ~%42'sini kaplasın
+    // Soruyu ekrana uygun büyüklükte yaz: genişliğe sığsın, tahtanın en çok ~%45'ini kaplasın.
+    // Her açılışta/dönüşte sıfırdan ölçülür (yatay↔dikey çevirince eski genişlik kalmasın).
     function fitQ() {
       const tw = board.querySelector('.tw'), box = board.querySelector('.tc').getBoundingClientRect();
-      tw.style.fontSize = '30px'; tw.style.whiteSpace = 'nowrap';
-      let w = tw.scrollWidth, h = tw.scrollHeight;
-      const maxW = box.width - 28, maxH = box.height * .42;
-      if (w > maxW * 1.6) {                 // çok uzun yazı: satıra bölünmesine izin ver, sonra yeniden ölç
-        tw.style.whiteSpace = 'normal'; tw.style.width = maxW + 'px'; w = Math.min(tw.scrollWidth, maxW); h = tw.scrollHeight;
-      } else tw.style.width = '';
-      const k = Math.max(.55, Math.min(2.4, maxW / w, maxH / h));
-      tw.style.fontSize = Math.round(30 * k) + 'px';
-      if (tw.style.whiteSpace === 'normal') tw.style.width = maxW + 'px';
+      const maxW = Math.max(120, box.width - 24), maxH = Math.max(60, box.height * .45);
+      tw.style.transform = ''; tw.style.width = maxW + 'px'; tw.style.whiteSpace = 'normal';
+      const fits = f => { tw.style.fontSize = f + 'px'; return tw.scrollHeight <= maxH && tw.scrollWidth <= maxW + 1; };
+      let lo = 16, hi = 72;                                   // sığan en büyük yazı boyu (ikili arama); daha da sığmazsa aşağıda bütün küçülür
+      if (!fits(lo)) hi = lo;
+      else while (hi - lo > 1) { const m = (lo + hi) >> 1; if (fits(m)) lo = m; else hi = m; }
+      tw.style.fontSize = lo + 'px';
+      // Kısa sorularda kutuyu yazıya göre daralt (ortada dursun)
+      tw.style.whiteSpace = 'nowrap'; tw.style.width = 'max-content';
+      if (tw.scrollWidth > maxW) { tw.style.whiteSpace = 'normal'; tw.style.width = maxW + 'px'; }
+      // Görsel (top, şekil vb.) en küçük yazıda bile sığmıyorsa bütünü küçült
+      const k = Math.min(1, maxW / tw.scrollWidth, maxH / tw.scrollHeight);
+      if (k < 1) tw.style.transform = `translateX(-50%) scale(${k})`, tw.style.transformOrigin = 'top center';
     }
     function size() {
       fitQ();
@@ -160,9 +165,9 @@
       else if (b.classList.contains('done')) { close(); return; }
       board.querySelectorAll('.tbar button[data-c],.tbar button[data-e]').forEach(x => x.classList.toggle('on', x === b));
     });
-    const onR = () => size();
-    window.addEventListener('resize', onR);
-    board._off = () => window.removeEventListener('resize', onR);
+    let rT = 0; const onR = () => { cancelAnimationFrame(rT); rT = requestAnimationFrame(() => requestAnimationFrame(size)); };
+    window.addEventListener('resize', onR); window.addEventListener('orientationchange', onR);
+    board._off = () => { window.removeEventListener('resize', onR); window.removeEventListener('orientationchange', onR); };
     requestAnimationFrame(size);
   }
   function close() {

@@ -51,6 +51,12 @@
   @keyframes aidot{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-4px)}}
   @keyframes aiin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
   #modal{z-index:40}
+  /* Yatay telefon/tablet: soru solda, cevap (tuş takımı/şıklar) sağda; soru kaydırınca kaybolmasın */
+  @media (orientation:landscape) and (max-height:560px){
+    .qcard{column-count:2;column-gap:18px;column-rule:2px dashed rgba(0,0,0,.06)}
+    .qcard>*{break-inside:avoid}
+    .qcard>.ansbox,.qcard>.choices{break-before:column}
+  }
   .btn.danger{background:var(--bad);box-shadow:0 5px 0 #b3263a}
   .cfm p{font-size:18px;margin:8px 0 4px}
   .guide{background:#eafbf1;border-left:6px solid var(--ok);border-radius:12px;padding:10px 12px;margin:10px 0;text-align:left}
@@ -375,9 +381,13 @@
   }
   function fitSheet() {
     const sh = $('sheet'); if (!sh) return;
-    sh.style.zoom = '';
+    sh.style.zoom = ''; sh.style.maxHeight = '';
     const max = window.innerHeight * .92;
-    if (sh.scrollHeight > max) sh.style.zoom = String(Math.max(.65, Math.floor(max / sh.scrollHeight * 100) / 100));
+    if (sh.scrollHeight > max) {
+      const k = Math.max(.65, Math.floor(max / sh.scrollHeight * 100) / 100);
+      // zoom, max-height'ı da küçültür: kutu ekranın %92'sini kullansın, kalan kısım kaydırılsın (yatay ekran)
+      sh.style.zoom = String(k); sh.style.maxHeight = Math.floor(max / k) + 'px';
+    }
   }
   new MutationObserver(fit).observe(view, { childList: true, subtree: true });
   new MutationObserver(() => requestAnimationFrame(fitSheet)).observe($('sheet'), { childList: true, subtree: true });

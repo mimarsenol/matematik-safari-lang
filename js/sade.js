@@ -5,7 +5,7 @@
      1) Kocaman ana düğme: ilk ziyarette "İlk görevimi oyna" (Zebralara yem hazırla), sonra "Kaldığım yerden devam et" (S.son).
      2) İkincil girişler: "Bugünkü Tekrar" ve "Konu Çalış" (sınıfa göre doğrudan alıştırma; macera kilidi burada engel değildir).
      3) Büyük afişler (Bahçem, Çarpım, Oyunlar) küçük kutulara dönüşür; bahçede bekleyen bir şey varsa kırmızı nokta.
-     4) "Sınıfa git" (1–8): seçilen sınıfın bütün konuları gösterilir (bölgesi ne olursa olsun), kilitler aynen kalır; seçim hatırlanır (S.grade).
+     4) "Sınıfa git" (1–8): seçilen sınıfın bütün konuları gösterilir (bölgesi ne olursa olsun); seçilen sınıf ve altındaki sınıfların konuları açıktır (S.acikSinif), seçim hatırlanır (S.grade).
      5) İlk görev bitene kadar teknik sayaçlar (çevrimiçi, toplamlar, günlük tur) ve hesap kartı gösterilmez.
    Ödül kuralı: macera yıldızları her konuda en iyi sonuç olarak tutulur; Konu Çalış'ta kazanılanlar da haritada sayılır,
    aynı görevi tekrarlamak yıldızı ikinci kez vermez. İlk görev ödülü yalnızca bir kez verilir (zebra.js). */
@@ -95,7 +95,7 @@
     let g = S.grade || 0;
     const ciz = () => {
       openModal(`<div class="head"><div class="big" aria-hidden="true">🦓🦁🐧</div><h2>${T('Merhaba! Kaçıncı sınıftasın?')}</h2>
-        <p class="muted">${T('Sana uygun bir görevle başlayalım. Sonra istediğin zaman değiştirebilirsin.')}</p></div>
+        <p class="muted">${T('Sınıfına kadar olan bütün konular açık olacak, en baştan başlamak zorunda değilsin. Sonra istediğin zaman değiştirebilirsin.')}</p></div>
         <div class="sinifSec" role="group" aria-label="${T('Sınıf seç')}">${[1, 2, 3, 4, 5, 6, 7, 8].map(n => `<button data-g="${n}" class="${g === n ? 'on' : ''}" aria-pressed="${g === n}">${n}<small>${T('sınıf')}</small></button>`).join('')}</div>
         <button class="btn green" id="kOyna" style="font-size:20px">▶ ${T('İlk görevimi oyna')}</button>
         <button class="btn ghost" id="kAtla">${g ? T('Haritayı keşfet') : T('Sınıfı atla, örnek görevle başla')}</button>
@@ -283,8 +283,33 @@
     if (acc) { if (!ilkBitti()) acc.classList.add('sadeHid'); else { const mb = view.querySelector('.mapbtns'); if (mb) mb.before(acc); } }
   }
 
+  // ---------------------------------------------------------------- sınıfa göre açık konular
+  // Kimse en baştan başlamak zorunda kalmasın: seçilen sınıf ve altındaki bütün sınıfların konuları açıktır.
+  // Açılan en yüksek sınıf hatırlanır (S.acikSinif); alt sınıfa bakmaya dönünce kilitler geri gelmez.
+  const acikSinif = () => { const g = Math.max(+S.acikSinif || 0, +S.grade || 0); if (g && g !== S.acikSinif) S.acikSinif = g; return g; };
+  const _unlocked = unlocked;
+  unlocked = function (i) {
+    if (_unlocked.apply(this, arguments)) return true;
+    const t = TOPICS[i], A = acikSinif();
+    return !!(t && A && gradeOf(t) <= A);
+  };
+  // Sınıfını hiç seçmemiş (eski ya da "atla" diyen) kullanıcıya bir kez sor
+  function sinifSor() {
+    if (S.grade || S.sinifSoruldu || !S.welcomed || !$('modal').classList.contains('hidden') || (typeof Q !== 'undefined' && Q) || !view.querySelector('.hello')) return;
+    S.sinifSoruldu = 1; save();
+    openModal(`<div class="head"><div class="big" aria-hidden="true">🎒</div><h2>${T('Kaçıncı sınıftasın?')}</h2>
+      <p class="muted">${T('Sınıfına kadar olan bütün konuları senin için açalım. En baştan başlamak zorunda değilsin!')}</p></div>
+      <div class="sinifSec" role="group" aria-label="${T('Sınıf seç')}">${[1, 2, 3, 4, 5, 6, 7, 8].map(n => `<button data-g="${n}">${n}<small>${T('sınıf')}</small></button>`).join('')}</div>
+      <button class="btn ghost" id="ssGec">${T('Şimdilik geç')}</button>`);
+    document.querySelectorAll('.sinifSec button').forEach(b => b.onclick = () => {
+      sndTap && sndTap(); S.grade = +b.dataset.g; S.gradeR = sinifBolge(S.grade); acikSinif(); save(); closeModal(); home();
+      if (typeof floatText === 'function') floatText(T`🔓 ${S.grade}. sınıfa kadar bütün konular açıldı!`);
+    });
+    $('ssGec').onclick = () => closeModal();
+  }
+
   const _home = home;
-  home = function () { const r = _home.apply(this, arguments); try { sadele(); } catch (e) { console.warn('sade', e); } return r; };
+  home = function () { const r = _home.apply(this, arguments); try { sadele(); setTimeout(sinifSor, 1500); } catch (e) { console.warn('sade', e); } return r; };
   // Karşılama: ad ve hesap istemeden sınıf seçimiyle başla (eski karşılamanın yerine)
   welcome = karsila;
   if (view.querySelector('.hello')) sadele();

@@ -320,7 +320,7 @@
     const target = view.querySelector('.node.next') || [...ns].reverse().find(n => n.classList.contains('done'));
     if (target) requestAnimationFrame(() => target.scrollIntoView({ block: 'center', behavior: 'auto' }));
     const mb = view.querySelector('.mapbtns');
-    if (mb && !$('mSh')) { mb.insertAdjacentHTML('beforeend', T`<button class="btn share" id="mSh" style="grid-column:1/-1">📤 Arkadaşlarına öner</button>`); $('mSh').onclick = shareApp; }
+    if (mb && !$('mSh')) { mb.insertAdjacentHTML('beforeend', T`<button class="btn share" id="mSh" style="grid-column:1/-1">📤 Arkadaşlarına öner</button>`); $('mSh').onclick = () => (window.tavsiye ? tavsiye('menu') : shareApp()); }
   };
 
   // ---------------------------------------------------------------- konu düzeltmeleri: en temelden başla

@@ -14,31 +14,33 @@
 (function () {
   if (typeof LANG !== 'undefined' && LANG !== 'tr') return;
   const KAD = 'Koç Bilge', GUN = 864e5, KE = '📣';
-  // Koç figürü: kasketli, eşofmanlı, boynunda düdük, elinde not panosu
-  const KOC = `<svg class="kocSvg" viewBox="0 0 120 120" aria-label="Koç Bilge" role="img">
+  // Koç figürü: aslan koç (uygulamanın aslanı) — kasketli, eşofmanlı, boynunda düdük, patisinde not panosu
+  const KOC = `<svg class="kocSvg" viewBox="0 0 120 120" aria-label="Koç Bilge (aslan)" role="img">
     <circle cx="60" cy="60" r="58" fill="#e6efff"/>
-    <path d="M10 120 Q12 92 38 84 L82 84 Q108 92 110 120 Z" fill="#1f4fa0"/>
-    <path d="M20 96 Q24 110 22 120 M100 96 Q96 110 98 120" stroke="#fff" stroke-width="3.5" fill="none"/>
-    <path d="M26 92 Q29 106 28 120 M94 92 Q91 106 92 120" stroke="#e8475a" stroke-width="2.5" fill="none"/>
-    <path d="M47 84 L60 100 L73 84 Z" fill="#e8475a"/><path d="M60 100 V120" stroke="#cfd6e4" stroke-width="2"/>
-    <rect x="52" y="70" width="16" height="16" rx="4" fill="#dca37c"/>
-    <path d="M50 86 Q55 100 60 103 Q65 100 70 86" fill="none" stroke="#f5b13d" stroke-width="2"/>
-    <rect x="54" y="101" width="14" height="8" rx="4" fill="#d9dee8" stroke="#6b7280" stroke-width="1.5"/><circle cx="57.5" cy="105" r="1.6" fill="#6b7280"/>
-    <ellipse cx="38" cy="52" rx="4.5" ry="6" fill="#dca37c"/><ellipse cx="82" cy="52" rx="4.5" ry="6" fill="#dca37c"/>
-    <path d="M40 44 Q40 30 60 30 Q80 30 80 44 L80 58 Q80 76 60 78 Q40 76 40 58 Z" fill="#e9b48a"/>
-    <path d="M42 60 Q44 75 60 77 Q76 75 78 60 Q72 70 60 70 Q48 70 42 60 Z" fill="#8a5a3c" opacity=".28"/>
-    <path d="M38 40 Q38 18 60 17 Q82 18 82 40 Z" fill="#e8475a"/>
-    <path d="M38 40 Q60 34 98 42 Q94 48 80 46 Q60 43 38 45 Z" fill="#b8293a"/>
-    <circle cx="60" cy="17.5" r="2.6" fill="#b8293a"/>
-    <text x="60" y="34" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="11" fill="#fff">K</text>
-    <path d="M45 49 h9 M66 49 h9" stroke="#4a2e1c" stroke-width="3" stroke-linecap="round"/>
-    <circle cx="50" cy="55" r="2.6" fill="#2d2a32"/><circle cx="70" cy="55" r="2.6" fill="#2d2a32"/>
-    <path d="M60 56 Q58 62 61 63" stroke="#c48b62" stroke-width="1.8" fill="none" stroke-linecap="round"/>
-    <path d="M48 66 Q54 62 60 65 Q66 62 72 66 Q66 68 60 67 Q54 68 48 66 Z" fill="#4a2e1c"/>
-    <path d="M52 69 Q60 74 68 69" stroke="#7a3b2a" stroke-width="2" fill="none" stroke-linecap="round"/>
-    <g transform="rotate(-8 92 100)"><rect x="80" y="86" width="26" height="32" rx="3" fill="#a8743f"/><rect x="83" y="92" width="20" height="23" fill="#fff"/><rect x="88" y="83" width="10" height="6" rx="2" fill="#9aa3b2"/>
-    <path d="M86 98 l2 2 l3 -4 M93 98 h8 M86 105 l2 2 l3 -4 M93 105 h8 M86 111 h15" stroke="#2f6fe0" stroke-width="1.6" fill="none"/></g>
-    <ellipse cx="84" cy="100" rx="5.5" ry="4.5" fill="#e9b48a"/>
+    <path d="M14 120 Q16 94 40 88 L80 88 Q104 94 106 120 Z" fill="#1f4fa0"/>
+    <path d="M24 98 Q27 110 26 120 M96 98 Q93 110 94 120" stroke="#fff" stroke-width="3.5" fill="none"/>
+    <path d="M30 94 Q33 107 32 120 M90 94 Q87 107 88 120" stroke="#e8475a" stroke-width="2.5" fill="none"/>
+    <path d="M60 104 V120" stroke="#cfd6e4" stroke-width="2"/>
+    <circle cx="87.0" cy="52.0" r="10" fill="#e07f26"/><circle cx="84.3" cy="63.7" r="10" fill="#c9681f"/><circle cx="76.8" cy="73.1" r="10" fill="#e07f26"/><circle cx="66.0" cy="78.3" r="10" fill="#c9681f"/><circle cx="54.0" cy="78.3" r="10" fill="#e07f26"/><circle cx="43.2" cy="73.1" r="10" fill="#c9681f"/><circle cx="35.7" cy="63.7" r="10" fill="#e07f26"/><circle cx="33.0" cy="52.0" r="10" fill="#c9681f"/><circle cx="35.7" cy="40.3" r="10" fill="#e07f26"/><circle cx="43.2" cy="30.9" r="10" fill="#c9681f"/><circle cx="54.0" cy="25.7" r="10" fill="#e07f26"/><circle cx="66.0" cy="25.7" r="10" fill="#c9681f"/><circle cx="76.8" cy="30.9" r="10" fill="#e07f26"/><circle cx="84.3" cy="40.3" r="10" fill="#c9681f"/>
+    <circle cx="60" cy="52" r="24" fill="#c9681f"/>
+    <circle cx="42" cy="36" r="6.5" fill="#f6b45a"/><circle cx="78" cy="36" r="6.5" fill="#f6b45a"/><circle cx="42" cy="36" r="3" fill="#e89a4a"/><circle cx="78" cy="36" r="3" fill="#e89a4a"/>
+    <circle cx="60" cy="54" r="21" fill="#f6b45a"/>
+    <path d="M43 36 Q43 20 60 19 Q77 20 77 36 Z" fill="#e8475a"/>
+    <path d="M43 36 Q60 31 92 38 Q88 43 77 41 Q60 39 43 41 Z" fill="#b8293a"/>
+    <circle cx="60" cy="19.5" r="2.4" fill="#b8293a"/>
+    <text x="60" y="33" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="10" fill="#fff">K</text>
+    <path d="M47 46 q5 -3 9 0 M64 46 q5 -3 9 0" stroke="#7a3f12" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    <circle cx="52" cy="51" r="3" fill="#2d2a32"/><circle cx="68" cy="51" r="3" fill="#2d2a32"/>
+    <circle cx="53" cy="50" r="1" fill="#fff"/><circle cx="69" cy="50" r="1" fill="#fff"/>
+    <ellipse cx="60" cy="63" rx="12" ry="9" fill="#fde7c3"/>
+    <path d="M55 58 Q60 55 65 58 Q62 62 60 62 Q58 62 55 58 Z" fill="#5a2e12"/>
+    <path d="M60 62 V65 M53 66 Q56.5 70 60 65 Q63.5 70 67 66" stroke="#5a2e12" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+    <circle cx="51" cy="63" r=".9" fill="#b07a4a"/><circle cx="53" cy="66" r=".9" fill="#b07a4a"/><circle cx="69" cy="63" r=".9" fill="#b07a4a"/><circle cx="67" cy="66" r=".9" fill="#b07a4a"/>
+    <path d="M50 88 Q55 100 60 102 Q65 100 70 88" fill="none" stroke="#f5b13d" stroke-width="2"/>
+    <rect x="53" y="100" width="14" height="8" rx="4" fill="#d9dee8" stroke="#6b7280" stroke-width="1.5"/><circle cx="56.5" cy="104" r="1.6" fill="#6b7280"/>
+    <g transform="rotate(-8 92 102)"><rect x="80" y="88" width="26" height="31" rx="3" fill="#a8743f"/><rect x="83" y="94" width="20" height="22" fill="#fff"/><rect x="88" y="85" width="10" height="6" rx="2" fill="#9aa3b2"/>
+    <path d="M86 100 l2 2 l3 -4 M93 100 h8 M86 107 l2 2 l3 -4 M93 107 h8 M86 113 h15" stroke="#2f6fe0" stroke-width="1.6" fill="none"/></g>
+    <ellipse cx="84" cy="102" rx="6" ry="5" fill="#f6b45a"/><path d="M81 100 v3 M84 99.5 v3.5 M87 100 v3" stroke="#c9681f" stroke-width="1"/>
   </svg>`;
   const K = () => { const k = S.koc = S.koc || {}; k.son = k.son || {}; k.gunler = k.gunler || []; return k; };
   const dkey = d => d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();   // app.js today() biçimi

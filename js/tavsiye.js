@@ -69,6 +69,7 @@
   function uygunMu(now = Date.now()) {
     const s = st();
     if (s.kapali) return false;
+    if (window.seviye && window.seviye() < 3) return false;   // öneri penceresi Safari Ustası seviyesinde açılır
     if (s.paylasti && now - s.paylasti < 30 * GUN) return false;
     if (now - (s.son || 0) < 7 * GUN) return false;
     const sinir = new Date(now - 14 * GUN).toISOString().slice(0, 10);

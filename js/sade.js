@@ -5,7 +5,7 @@
      1) Kocaman ana düğme: ilk ziyarette "İlk görevimi oyna" (Zebralara yem hazırla), sonra "Kaldığım yerden devam et" (S.son).
      2) İkincil girişler: "Bugünkü Tekrar" ve "Konu Çalış" (sınıfa göre doğrudan alıştırma; macera kilidi burada engel değildir).
      3) Büyük afişler (Bahçem, Çarpım, Oyunlar) küçük kutulara dönüşür; bahçede bekleyen bir şey varsa kırmızı nokta.
-     4) Tüm bölgeler görünür; sınıf düğmeleri seçili sınıfın bölgesine kaydırır; seçim hatırlanır (S.grade, S.gradeR).
+     4) "Sınıfa git" (1–8): seçilen sınıfın bütün konuları gösterilir (bölgesi ne olursa olsun), kilitler aynen kalır; seçim hatırlanır (S.grade).
      5) İlk görev bitene kadar teknik sayaçlar (çevrimiçi, toplamlar, günlük tur) ve hesap kartı gösterilmez.
    Ödül kuralı: macera yıldızları her konuda en iyi sonuç olarak tutulur; Konu Çalış'ta kazanılanlar da haritada sayılır,
    aynı görevi tekrarlamak yıldızı ikinci kez vermez. İlk görev ödülü yalnızca bir kez verilir (zebra.js). */
@@ -196,15 +196,25 @@
       view.querySelectorAll('[data-ban]').forEach(b => b.onclick = () => { const o = $(b.dataset.ban); o && o.click(); });
     }
 
-    // 4) Tüm bölgeler ve konular görünür; sınıf düğmeleri haritanın üstünde, seçili sınıfa kaydırır
-    view.querySelectorAll('section.region').forEach(s => s.classList.remove('kapali'));
+    // 4) "Sınıfa git": seçilen sınıfın TÜM konuları (hangi bölgede olursa olsun) gösterilir, diğer sınıflarınki gizlenir.
+    //    Kilitler aynen kalır; bir sınıfın hiç konusu olmayan bölgeleri tümden gizlenir.
+    let G = +S.grade || 0;
+    if (!(G >= 1 && G <= 8)) { const n = nextOverall(); G = n >= 0 ? gradeOf(TOPICS[n]) : 1; }
+    view.querySelectorAll('section.region').forEach(sec => {
+      let any = false;
+      sec.querySelectorAll('.node[data-i]').forEach(b => { const t = TOPICS[+b.dataset.i], on = !!t && gradeOf(t) === G; b.classList.toggle('sadeHid', !on); if (on) any = true; });
+      sec.classList.toggle('kapali', !any);
+    });
     const gn = view.querySelector('.gradeNav');
     if (gn) {
       const h3 = gn.querySelector('h3'); if (h3) h3.textContent = T('📚 Sınıfa git');
       const first = view.querySelector('section.region'); if (first) first.before(gn);
-      gn.querySelectorAll('[data-r]').forEach(b => {
-        b.classList.toggle('on', +b.dataset.r === R);
-        b.onclick = () => { sndTap && sndTap(); S.gradeR = +b.dataset.r; save(); home(); setTimeout(() => { const s = $('reg' + S.gradeR); if (s) window.scrollTo({ top: s.getBoundingClientRect().top + window.scrollY - (($('top') || {}).offsetHeight || 0) - 8, behavior: 'smooth' }); }, 60); };
+      const say = g => TOPICS.filter(t => gradeOf(t) === g).length;
+      gn.querySelector('.gn').innerHTML = [1, 2, 3, 4, 5, 6, 7, 8].map(g => { const r = REGIONS[sinifBolge(g)] || {};
+        return `<button data-g="${g}" class="${g === G ? 'on' : ''}" style="background:${r.bg || '#fff'}"><b>${r.emoji || '📘'}</b><span><strong>${T`${g}. Sınıf`}</strong><small>${T`${say(g)} konu`}</small></span></button>`; }).join('');
+      gn.querySelectorAll('[data-g]').forEach(b => b.onclick = () => {
+        sndTap && sndTap(); S.grade = +b.dataset.g; S.gradeR = sinifBolge(S.grade); save(); home();
+        setTimeout(() => { const s = view.querySelector('section.region:not(.kapali)'); if (s) window.scrollTo({ top: s.getBoundingClientRect().top + window.scrollY - (($('top') || {}).offsetHeight || 0) - 8, behavior: 'smooth' }); }, 60);
       });
     }
 

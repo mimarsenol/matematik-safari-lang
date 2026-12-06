@@ -204,6 +204,8 @@
       let any = false;
       sec.querySelectorAll('.node[data-i]').forEach(b => { const t = TOPICS[+b.dataset.i], on = !!t && gradeOf(t) === G; b.classList.toggle('sadeHid', !on); if (on) any = true; });
       sec.classList.toggle('kapali', !any);
+      // Bölge başlığındaki sınıf aralığı ("1–4. Sınıf ·") kafa karıştırmasın: yalnızca bölge adı kalsın
+      const r = REGIONS[+sec.id.slice(3)], h2 = sec.querySelector('h2'); if (r && h2) h2.textContent = `${r.emoji} ${r.name}`;
     });
     const gn = view.querySelector('.gradeNav');
     if (gn) {

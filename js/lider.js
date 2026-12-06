@@ -91,6 +91,7 @@
         const j = await r.json().catch(() => ({}));
         if (!r.ok) throw new Error(j.error || T('Şu an gönderilemedi.'));
         closeModal(); sndOk && sndOk();
+        if (window.bildirimEkle) window.bildirimEkle({ k: 'emojiGit', u: ad, to, e });
         const f = document.createElement('div'); f.className = 'emoFly'; f.textContent = e;
         f.style.left = r0.left + 'px'; f.style.top = r0.top + 'px'; document.body.appendChild(f);
         const t = fromEl && document.body.contains(fromEl) ? fromEl.getBoundingClientRect() : { left: innerWidth / 2, top: 80 };
@@ -109,6 +110,8 @@
       const r = await fetch('/api/tepki', { headers: { authorization: 'Bearer ' + A.token } });
       if (!r.ok) return;
       const j = await r.json(); tepkiOn = !!j.aktif; pend = pend.concat((j.gelen || []).reverse()); showToasts();
+      // Bildirim merkezine (sosyal.js) de yaz: emojileşmeler orada kişi kişi görünür
+      if (window.bildirimEkle) (j.gelen || []).slice().reverse().forEach(x => window.bildirimEkle({ k: 'emoji', u: x.u, id: x.id, e: x.e, t: x.t }));
     } catch (e) {}
   }
   function showToasts() {

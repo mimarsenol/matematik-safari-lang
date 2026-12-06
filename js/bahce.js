@@ -30,7 +30,8 @@
     '🐫': 'col', '🦘': 'col',
     '🐝': 'bocek', '🐜': 'bocek', '🐞': 'bocek', '🐛': 'bocek', '🦋': 'bocek',
     '🦅': 'dag', '🦖': 'dino',
-    '🐑': 'ciftlik', '🐮': 'ciftlik', '🐴': 'ciftlik', '🐐': 'ciftlik', '🐭': 'ciftlik', '🦙': 'dag', '🐌': 'koru', '🦝': 'koru', '🦦': 'golet', '🦡': 'koru', '🦚': 'tropik', '🦀': 'deniz'
+    '🐑': 'ciftlik', '🐮': 'ciftlik', '🐴': 'ciftlik', '🐐': 'ciftlik', '🐭': 'ciftlik', '🦙': 'dag', '🐌': 'koru', '🦝': 'koru', '🦦': 'golet', '🦡': 'koru', '🦚': 'tropik', '🦀': 'deniz',
+    '🦢': 'golet', '🦌': 'koru', '🦃': 'ciftlik', '🐋': 'deniz', '🦏': 'savan', '🐗': 'koru', '🦈': 'deniz', '🦞': 'deniz', '🐃': 'ciftlik', '🐠': 'deniz', '🦇': 'koru', '🦑': 'deniz', '🐡': 'deniz', '🦍': 'tropik', '🐪': 'col'
   };
   const BIOME_NAME = { savan: T('Savan'), tropik: T('Tropik orman'), buzul: T('Buzul'), ciftlik: T('Çiftlik'), golet: T('Gölet'), koru: T('Koru'), deniz: T('Deniz havuzu'), col: T('Çöl'), bocek: T('Böcek bahçesi'), dag: T('Dağ'), dino: T('Dino vadisi'), gizem: T('Gizemli Ada') };
   const FOOD_EMOJI = { savan: '🍖', tropik: '🍌', buzul: '🐟', ciftlik: '🥕', golet: '🪰', koru: '🫐', deniz: '🐟', col: '🌵', bocek: '🌸', dag: '🍖', dino: '🥩', gizem: '✨' };
@@ -39,7 +40,8 @@
     '🐧': '🐟', '🦭': '🐟', '🐰': '🥕', '🐥': '🌾', '🐶': '🦴', '🐱': '🐟', '🐹': '🌻', '🐓': '🌾', '🐸': '🪰', '🦩': '🦐', '🐢': '🥬',
     '🦉': '🍖', '🦊': '🍖', '🐻': '🫐', '🐿️': '🌰', '🐺': '🍖', '🦔': '🦗', '🐬': '🐟', '🐳': '🦐', '🐙': '🦀', '🐫': '🌵', '🦘': '🌾',
     '🐝': '🌸', '🐜': '🍯', '🐞': '🌿', '🐛': '🍃', '🦋': '🌸', '🦅': '🍖', '🦖': '🥩',
-    '🐑': '🌾', '🐮': '🌾', '🐴': '🥕', '🐐': '🌿', '🐭': '🧀', '🦙': '🌿', '🐌': '🥬', '🦝': '🫐', '🦦': '🐟', '🦡': '🍯', '🦚': '🌾', '🦀': '🦐' };
+    '🐑': '🌾', '🐮': '🌾', '🐴': '🥕', '🐐': '🌿', '🐭': '🧀', '🦙': '🌿', '🐌': '🥬', '🦝': '🫐', '🦦': '🐟', '🦡': '🍯', '🦚': '🌾', '🦀': '🦐',
+    '🦢': '🌾', '🦌': '🌿', '🦃': '🌽', '🐋': '🦐', '🦏': '🌿', '🐗': '🌰', '🦈': '🐟', '🦞': '🐟', '🐃': '🌾', '🐠': '🦐', '🦇': '🍌', '🦑': '🦐', '🐡': '🦐', '🦍': '🍌', '🐪': '🌵' };
   const foodOf = id => (id && id.startsWith('hyb:')) ? '✨' : (FOOD_OF[emojiOf(id)] || FOOD_EMOJI[biomeOf(id)] || '🌿');
   const topicOf = id => TOPICS.find(t => t.id === id);
   const nameOf = id => { if (id && id.startsWith('hyb:')) { const h = lab()[id]; return h ? h.name : '?'; } const t = topicOf(id); return t ? (t.animal || '').split(' ')[0] : '?'; };

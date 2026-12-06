@@ -15,23 +15,30 @@
   if (typeof LANG !== 'undefined' && LANG !== 'tr') return;
   const KAD = 'Koç Bilge', GUN = 864e5, KE = '📣';
   // Koç figürü: kasketli, eşofmanlı, boynunda düdük, elinde not panosu
-  const KOC = `<svg class="kocSvg" viewBox="0 0 100 100" aria-label="Koç Bilge" role="img">
-    <rect x="18" y="66" width="64" height="34" rx="16" fill="#2f6fe0"/><path d="M50 66 L42 100 M50 66 L58 100" stroke="#fff" stroke-width="3"/>
-    <path d="M40 66 Q50 76 60 66" fill="#f2c39b"/>
-    <path d="M38 66 Q44 84 50 86 Q56 84 62 66" fill="none" stroke="#e8475a" stroke-width="2.5"/>
-    <rect x="44" y="84" width="13" height="8" rx="4" fill="#c9ced8" stroke="#6b7280" stroke-width="1.5"/><circle cx="47" cy="88" r="1.6" fill="#6b7280"/>
-    <circle cx="50" cy="44" r="22" fill="#f2c39b"/>
-    <circle cx="28" cy="46" r="5" fill="#eab08a"/><circle cx="72" cy="46" r="5" fill="#eab08a"/>
-    <path d="M27 36 Q28 16 50 15 Q72 16 73 36 Z" fill="#e8475a"/><path d="M50 15 v21" stroke="#c0313f" stroke-width="2"/>
-    <path d="M27 36 Q50 30 86 38 Q80 43 66 41 Q50 38 27 40 Z" fill="#c0313f"/>
-    <circle cx="50" cy="15" r="2.6" fill="#c0313f"/>
-    <circle cx="42" cy="46" r="3" fill="#2d2a32"/><circle cx="58" cy="46" r="3" fill="#2d2a32"/>
-    <circle cx="43" cy="45" r="1" fill="#fff"/><circle cx="59" cy="45" r="1" fill="#fff"/>
-    <path d="M37 40 q5 -3 9 0 M54 40 q5 -3 9 0" stroke="#7a4a2a" stroke-width="2" fill="none" stroke-linecap="round"/>
-    <path d="M41 54 Q50 62 59 54" fill="#fff" stroke="#2d2a32" stroke-width="2" stroke-linejoin="round"/>
-    <circle cx="35" cy="53" r="3.5" fill="#ff9b9b" opacity=".6"/><circle cx="65" cy="53" r="3.5" fill="#ff9b9b" opacity=".6"/>
-    <rect x="66" y="70" width="22" height="28" rx="3" fill="#b07a4a"/><rect x="69" y="75" width="16" height="20" fill="#fff"/><rect x="72" y="68" width="10" height="5" rx="2" fill="#9aa3b2"/>
-    <path d="M71 80 h10 M71 85 h8 M71 90 h10" stroke="#3d6bff" stroke-width="1.6"/><path d="M71 80 l2 2 l3 -4" stroke="#2f9e55" stroke-width="1.6" fill="none"/>
+  const KOC = `<svg class="kocSvg" viewBox="0 0 120 120" aria-label="Koç Bilge" role="img">
+    <circle cx="60" cy="60" r="58" fill="#e6efff"/>
+    <path d="M10 120 Q12 92 38 84 L82 84 Q108 92 110 120 Z" fill="#1f4fa0"/>
+    <path d="M20 96 Q24 110 22 120 M100 96 Q96 110 98 120" stroke="#fff" stroke-width="3.5" fill="none"/>
+    <path d="M26 92 Q29 106 28 120 M94 92 Q91 106 92 120" stroke="#e8475a" stroke-width="2.5" fill="none"/>
+    <path d="M47 84 L60 100 L73 84 Z" fill="#e8475a"/><path d="M60 100 V120" stroke="#cfd6e4" stroke-width="2"/>
+    <rect x="52" y="70" width="16" height="16" rx="4" fill="#dca37c"/>
+    <path d="M50 86 Q55 100 60 103 Q65 100 70 86" fill="none" stroke="#f5b13d" stroke-width="2"/>
+    <rect x="54" y="101" width="14" height="8" rx="4" fill="#d9dee8" stroke="#6b7280" stroke-width="1.5"/><circle cx="57.5" cy="105" r="1.6" fill="#6b7280"/>
+    <ellipse cx="38" cy="52" rx="4.5" ry="6" fill="#dca37c"/><ellipse cx="82" cy="52" rx="4.5" ry="6" fill="#dca37c"/>
+    <path d="M40 44 Q40 30 60 30 Q80 30 80 44 L80 58 Q80 76 60 78 Q40 76 40 58 Z" fill="#e9b48a"/>
+    <path d="M42 60 Q44 75 60 77 Q76 75 78 60 Q72 70 60 70 Q48 70 42 60 Z" fill="#8a5a3c" opacity=".28"/>
+    <path d="M38 40 Q38 18 60 17 Q82 18 82 40 Z" fill="#e8475a"/>
+    <path d="M38 40 Q60 34 98 42 Q94 48 80 46 Q60 43 38 45 Z" fill="#b8293a"/>
+    <circle cx="60" cy="17.5" r="2.6" fill="#b8293a"/>
+    <text x="60" y="34" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="11" fill="#fff">K</text>
+    <path d="M45 49 h9 M66 49 h9" stroke="#4a2e1c" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="50" cy="55" r="2.6" fill="#2d2a32"/><circle cx="70" cy="55" r="2.6" fill="#2d2a32"/>
+    <path d="M60 56 Q58 62 61 63" stroke="#c48b62" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+    <path d="M48 66 Q54 62 60 65 Q66 62 72 66 Q66 68 60 67 Q54 68 48 66 Z" fill="#4a2e1c"/>
+    <path d="M52 69 Q60 74 68 69" stroke="#7a3b2a" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <g transform="rotate(-8 92 100)"><rect x="80" y="86" width="26" height="32" rx="3" fill="#a8743f"/><rect x="83" y="92" width="20" height="23" fill="#fff"/><rect x="88" y="83" width="10" height="6" rx="2" fill="#9aa3b2"/>
+    <path d="M86 98 l2 2 l3 -4 M93 98 h8 M86 105 l2 2 l3 -4 M93 105 h8 M86 111 h15" stroke="#2f6fe0" stroke-width="1.6" fill="none"/></g>
+    <ellipse cx="84" cy="100" rx="5.5" ry="4.5" fill="#e9b48a"/>
   </svg>`;
   const K = () => { const k = S.koc = S.koc || {}; k.son = k.son || {}; k.gunler = k.gunler || []; return k; };
   const dkey = d => d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();   // app.js today() biçimi
@@ -144,8 +151,18 @@
 
   // ------------------------------------------------ ana sayfa kartı
   function kart() {
-    if (!ilkBitti() || view.querySelector('.kocK')) return;
+    if (view.querySelector('.kocK')) return;
     const ref = view.querySelector('.goNext') || view.querySelector('.hello'); if (!ref) return;
+    // İlk görevden önce de koç karşılar ve süreci başlatır
+    if (!ilkBitti()) {
+      const ilkMi = /İlk/.test(($('gNext') || {}).textContent || '');
+      const el0 = document.createElement('div'); el0.className = 'kocK';
+      el0.innerHTML = `<div class="kocUst"><div class="kocA">${KOC}</div><div class="kocB"><b>${KAD}</b><span>Merhaba${S.name && !S.nameAuto ? ' ' + esc(ad()) : ''}! Ben senin matematik koçunum. Bu yolculuğu birlikte yürüyeceğiz. ${ilkMi ? 'İlk görevinle başlayalım' : 'Kaldığın yerden devam edelim'} 💪</span></div></div>
+        <div class="kocBt"><button class="kocGo" data-k="ilk">▶ ${ilkMi ? 'İlk görevime başla' : 'Devam edelim'}</button></div>`;
+      ref.before(el0);
+      el0.querySelector('[data-k]').onclick = () => { typeof sndTap === 'function' && sndTap(); const g = $('gNext'); g ? g.click() : home(); };
+      return;
+    }
     const k = K(), p = plan(), bu = haftaOzet(pazartesi());
     // tekrar adımı ayrı bir ekranda yapılır (çarpım tekrarı vb.): oradan dönünce ya da yapılacak tekrar kalmayınca tamam say
     const ta = p.adim.find(a => a.tip === 'tekrar' && !a.ok);
@@ -283,9 +300,9 @@
   css.textContent = `
   .kocK{background:linear-gradient(135deg,#eaf4ff,#f3ecff);border:3px solid #9ec5ff;border-radius:22px;padding:12px;margin:10px 0}
   .kocUst{display:flex;gap:10px;align-items:flex-start}
-  .kocA{width:64px;flex:none;animation:kocZ 2.4s ease-in-out infinite;transform-origin:50% 90%}
+  .kocA{width:84px;flex:none;animation:kocZ 2.4s ease-in-out infinite;transform-origin:50% 90%}
   .kocA .kocSvg,.kocBuyuk .kocSvg{display:block;width:100%;height:auto}
-  .kocBuyuk{width:110px;margin:0 auto;animation:kocZ 2.4s ease-in-out infinite;transform-origin:50% 90%}
+  .kocBuyuk{width:140px;margin:0 auto;animation:kocZ 2.4s ease-in-out infinite;transform-origin:50% 90%}
   @keyframes kocZ{50%{transform:translateY(-4px) rotate(-4deg)}}
   .kocB{flex:1;background:#fff;border-radius:16px;padding:8px 12px;position:relative;font-size:16px;line-height:1.4;box-shadow:0 2px 0 rgba(0,0,0,.06)}
   .kocB:before{content:'';position:absolute;left:-8px;top:16px;border:8px solid transparent;border-right-color:#fff;border-left:0}

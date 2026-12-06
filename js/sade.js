@@ -5,7 +5,7 @@
      1) Kocaman ana düğme: ilk ziyarette "İlk görevimi oyna" (Zebralara yem hazırla), sonra "Kaldığım yerden devam et" (S.son).
      2) İkincil girişler: "Bugünkü Tekrar" ve "Konu Çalış" (sınıfa göre doğrudan alıştırma; macera kilidi burada engel değildir).
      3) Büyük afişler (Bahçem, Çarpım, Oyunlar) küçük kutulara dönüşür; bahçede bekleyen bir şey varsa kırmızı nokta.
-     4) Yalnızca seçili sınıfın bölgesi açık (sınıf düğmeleri haritanın altında); seçim hatırlanır (S.grade, S.gradeR).
+     4) Tüm bölgeler görünür; sınıf düğmeleri seçili sınıfın bölgesine kaydırır; seçim hatırlanır (S.grade, S.gradeR).
      5) İlk görev bitene kadar teknik sayaçlar (çevrimiçi, toplamlar, günlük tur) ve hesap kartı gösterilmez.
    Ödül kuralı: macera yıldızları her konuda en iyi sonuç olarak tutulur; Konu Çalış'ta kazanılanlar da haritada sayılır,
    aynı görevi tekrarlamak yıldızı ikinci kez vermez. İlk görev ödülü yalnızca bir kez verilir (zebra.js). */
@@ -196,15 +196,15 @@
       view.querySelectorAll('[data-ban]').forEach(b => b.onclick = () => { const o = $(b.dataset.ban); o && o.click(); });
     }
 
-    // 4) Yalnızca seçili sınıfın bölgesi açık; sınıf düğmeleri haritanın altında
-    view.querySelectorAll('section.region').forEach(s => s.classList.toggle('kapali', s.id !== 'reg' + R));
+    // 4) Tüm bölgeler ve konular görünür; sınıf düğmeleri haritanın üstünde, seçili sınıfa kaydırır
+    view.querySelectorAll('section.region').forEach(s => s.classList.remove('kapali'));
     const gn = view.querySelector('.gradeNav');
     if (gn) {
-      const h3 = gn.querySelector('h3'); if (h3) h3.textContent = T('📚 Başka sınıfa geç');
-      const reg = $('reg' + R); if (reg) reg.after(gn);
+      const h3 = gn.querySelector('h3'); if (h3) h3.textContent = T('📚 Sınıfa git');
+      const first = view.querySelector('section.region'); if (first) first.before(gn);
       gn.querySelectorAll('[data-r]').forEach(b => {
         b.classList.toggle('on', +b.dataset.r === R);
-        b.onclick = () => { sndTap && sndTap(); S.gradeR = +b.dataset.r; save(); home(); const s = $('reg' + S.gradeR); s && s.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+        b.onclick = () => { sndTap && sndTap(); S.gradeR = +b.dataset.r; save(); home(); setTimeout(() => { const s = $('reg' + S.gradeR); if (s) window.scrollTo({ top: s.getBoundingClientRect().top + window.scrollY - (($('top') || {}).offsetHeight || 0) - 8, behavior: 'smooth' }); }, 60); };
       });
     }
 

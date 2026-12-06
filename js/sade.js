@@ -36,6 +36,37 @@
   .tiles .dot{position:absolute;top:6px;right:8px;width:12px;height:12px;border-radius:50%;background:#ff4d4d;border:2px solid #fff}
   .sadeHid{display:none!important}
   .region.kapali{display:none}
+  /* Bölgeler içerikleri kadar yer kaplar; boş kalan yana diğer bölge gelir */
+  .bolgeler{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+  .bolgeler>.region.kapali{display:none!important}
+  .bolgeler>.region{margin:0;flex:var(--n,1) 1 calc(var(--n,1) * 128px + 24px);max-width:100%;min-width:0;padding:10px 8px 14px}
+  .bolgeler>.region h2{font-size:18px;margin-left:4px}
+  .bolgeler>.region .sub{font-size:13px;margin-left:4px}
+  .bolgeler .path{display:flex!important;flex-flow:row wrap;justify-content:center;align-items:flex-start;gap:6px 4px}
+  .bolgeler .path .node{width:124px;margin:0!important}
+  .bolgeler .node .bub{width:80px;height:80px;font-size:42px}
+  .bolgeler .node .nm{font-size:14px}
+  @media (max-width:999px){
+    /* Tek konulu bölge telefonda/tablette kısa ve yatay: başlık solda, konu sağda */
+    .bolgeler>.region.tek{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto 1fr;align-items:center;column-gap:6px}
+    .bolgeler>.region.tek>h2{grid-column:1;grid-row:1;align-self:end}
+    .bolgeler>.region.tek>.sub{grid-column:1;grid-row:2;align-self:start}
+    .bolgeler>.region.tek>.path{grid-column:2;grid-row:1/3}
+  }
+  @media (min-width:700px){
+    .bolgeler>.region{flex-basis:calc(var(--n,1) * 158px + 28px)}
+    .bolgeler .path .node{width:154px}.bolgeler .node .bub{width:92px;height:92px;font-size:50px}
+  }
+  /* Geniş ekranda harita sayfası daha geniş: yanlarda boşluk kalmasın */
+  @media (min-width:1000px){
+    #app:has(.bolgeler){max-width:min(1240px,96vw)}
+    .gradeNav .gn{grid-template-columns:repeat(8,1fr)!important}
+    .gradeNav button{flex-direction:column;align-items:center;text-align:center;gap:2px;padding:8px 4px}
+    .gradeNav button span{align-items:center}
+    #view:has(.bolgeler) .ikincil,#view:has(.bolgeler) .tiles{display:inline-grid;width:calc(50% - 5px);vertical-align:top}
+    #view:has(.bolgeler) .tiles{margin-left:10px}
+    #view:has(.bolgeler) .ikincil button{min-height:76px}
+  }
   .gradeNav button.on{outline:4px solid #ff8a3d;outline-offset:-2px}
   body.ilkOnce #online,body.ilkOnce #totals,body.ilkOnce .hello p,body.ilkOnce .hello .goal{display:none!important}
   .sinifSec{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
@@ -154,6 +185,24 @@
   }
   window.konuCalis = konuCalis; window.bugunkuTekrar = bugunku; window.devamEt = devam;
 
+  // ---------------------------------------------------------------- bölge kutularını satırlara yerleştir
+  // Sıra korunur; ama bir kutu önceki bir satırdaki boşluğa sığıyorsa oraya geçer (soldaki/sağdaki boşluk dolar).
+  // Satırında tek kalan tek konulu bölge "tek" olur (dar ekranda yatay, kısa görünüm).
+  function paketle() {
+    const box = view.querySelector('.bolgeler'); if (!box) return;
+    const W = box.clientWidth; if (!W) return;
+    const wide = innerWidth >= 700, nodeW = wide ? 158 : 128, pad = wide ? 28 : 24, gap = 10;
+    const rows = [];
+    [...box.children].filter(sec => !sec.classList.contains('kapali')).forEach(sec => {
+      const w = Math.min(W, Math.max(1, +sec.dataset.n || 1) * nodeW + pad);
+      let r = rows.find(r => r.used + gap + w <= W);
+      if (!r) { r = { used: -gap, list: [] }; rows.push(r); }
+      r.used += gap + w; r.list.push(sec);
+    });
+    rows.forEach((r, ri) => r.list.forEach((sec, k) => { sec.style.order = ri * 100 + k; sec.classList.toggle('tek', r.list.length === 1 && +sec.dataset.n === 1); }));
+  }
+  let pT = 0; addEventListener('resize', () => { clearTimeout(pT); pT = setTimeout(paketle, 120); });
+
   // ---------------------------------------------------------------- ana sayfa düzeni
   function sadele() {
     const hello = view.querySelector('.hello'); if (!hello || view.querySelector('.goNext')) return;
@@ -208,10 +257,18 @@
       // Bölge başlığındaki sınıf aralığı ("1–4. Sınıf ·") kafa karıştırmasın: yalnızca bölge adı kalsın
       const r = REGIONS[+sec.id.slice(3)], h2 = sec.querySelector('h2'); if (r && h2) h2.textContent = `${r.emoji} ${r.name}`;
     });
+    // Görünen bölgeleri tek bir esnek kapta topla: az konulu bölgeler daralır, yan yana dizilir
+    const secs = [...view.querySelectorAll('section.region')];
+    if (secs.length) {
+      let box = view.querySelector('.bolgeler');
+      if (!box) { box = document.createElement('div'); box.className = 'bolgeler'; secs[0].before(box); }
+      secs.forEach(sec => { const n = sec.querySelectorAll('.node[data-i]:not(.sadeHid)').length; sec.style.setProperty('--n', Math.max(1, n)); sec.dataset.n = n; box.appendChild(sec); });
+      paketle();
+    }
     const gn = view.querySelector('.gradeNav');
     if (gn) {
       const h3 = gn.querySelector('h3'); if (h3) h3.textContent = T('📚 Sınıfa git');
-      const first = view.querySelector('section.region'); if (first) first.before(gn);
+      const first = view.querySelector('.bolgeler') || view.querySelector('section.region'); if (first) first.before(gn);
       const say = g => TOPICS.filter(t => gradeOf(t) === g).length;
       gn.querySelector('.gn').innerHTML = [1, 2, 3, 4, 5, 6, 7, 8].map(g => { const r = REGIONS[sinifBolge(g)] || {};
         return `<button data-g="${g}" class="${g === G ? 'on' : ''}" style="background:${r.bg || '#fff'}"><b>${r.emoji || '📘'}</b><span><strong>${T`${g}. Sınıf`}</strong><small>${T`${say(g)} konu`}</small></span></button>`; }).join('');

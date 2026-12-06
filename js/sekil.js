@@ -372,8 +372,11 @@
   const at = TOPICS.findIndex(t => t.id === 'ilk');
   TOPICS.splice(at < 0 ? TOPICS.length : at + 1, 0, ...NEW);
 
-  // Kilit: her zincir kendi içinde ilerler (şekil konuları ↔ diğerleri)
-  const prereq = i => { const g = IDS.has(TOPICS[i].id); for (let j = i - 1; j >= 0; j--) if (IDS.has(TOPICS[j].id) === g) return j; return -1; };
+  // Kilit: her zincir kendi içinde ilerler (şekil konuları, ilkokul.js'in sınıf zincirleri ↔ ana zincir).
+  // YAN_ZINCIR: konu id → zincir adı; kayıtsız konular ana zincirdedir. Sonra yüklenen modüller de buraya ekler.
+  const ZN = window.YAN_ZINCIR = window.YAN_ZINCIR || {};
+  IDS.forEach(id => ZN[id] = 'sekil');
+  const prereq = i => { const g = ZN[TOPICS[i].id] || ''; for (let j = i - 1; j >= 0; j--) if ((ZN[TOPICS[j].id] || '') === g) return j; return -1; };
   unlocked = function (i) { if (S.unlockAll || i === 0) return true; const j = prereq(i); return j < 0 || (S.stars[TOPICS[j].id] || 0) >= 1; };
   const _topicSheet = topicSheet;
   topicSheet = function (i) {

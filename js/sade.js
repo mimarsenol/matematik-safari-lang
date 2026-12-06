@@ -53,7 +53,8 @@
   const regionOf = i => (TOPICS[i] || {}).region || 0;
   const firstOpenIn = r => TOPICS.findIndex((t, i) => t.region === r && unlocked(i) && !((S.stars[t.id] || 0) >= 1));
   const nextOverall = () => TOPICS.findIndex((t, i) => unlocked(i) && !((S.stars[t.id] || 0) >= 1));
-  const sinifBolge = g => g <= 2 ? 0 : g <= 5 ? 2 : g === 6 ? 3 : g === 7 ? 6 : 7;   // sınıf → harita bölgesi
+  const BOLGE_E = g => g <= 2 ? '🌼' : g <= 5 ? '🌳' : g === 6 ? '🏔️' : g === 7 ? '🏝️' : '🌋';
+  const sinifBolge = g => Math.max(0, REGIONS.findIndex(r => r.emoji === BOLGE_E(g)));   // sınıf → harita bölgesi (araya bölge eklenince kaymasın)
   const gradeOf = t => GRADES[t.id] || parseInt(String((REGIONS[t.region] || {}).grade || '1'), 10) || 1;
   const ilkBitti = () => !!(S.zebra && S.zebra.done) || TOPICS.some(t => (S.stars[t.id] || 0) >= 1);
   const zebraIlk = () => !S.grade || S.grade <= 5;   // 1–5. sınıf ya da sınıfı atlayan: ilk görev Zebra
@@ -158,7 +159,7 @@
     const hello = view.querySelector('.hello'); if (!hello || view.querySelector('.goNext')) return;
     document.body.classList.toggle('ilkOnce', !ilkBitti());
     const nAll = nextOverall();
-    if (S.gradeR == null || !REGIONS[S.gradeR]) S.gradeR = S.grade ? sinifBolge(S.grade) : nAll >= 0 ? regionOf(nAll) : 0;
+    if (S.grade) S.gradeR = sinifBolge(S.grade); else if (S.gradeR == null || !REGIONS[S.gradeR]) S.gradeR = nAll >= 0 ? regionOf(nAll) : 0;
     const R = S.gradeR;
 
     // 1) Ana düğme

@@ -231,7 +231,7 @@
 
   // ======================================================= 6) TARTMA: KÜTLE
   function terazi(L, Rr, tilt) {   // tilt: -1 sol ağır, 1 sağ ağır, 0 denge
-    const a = tilt * 9, ly = 52 + a, ry = 52 - a;
+    const a = tilt * 9, ly = 52 - a, ry = 52 + a;   // SVG y aşağı doğru büyür: ağır kefe (büyük y) aşağıda çizilir
     return `<svg viewBox="0 0 240 150" width="230"><rect x="112" y="60" width="16" height="70" fill="#a77b4f"/><rect x="80" y="128" width="80" height="10" rx="4" fill="#7a5533"/>
       <line x1="40" y1="${ly}" x2="200" y2="${ry}" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><circle cx="120" cy="52" r="7" fill="${INK}"/>
       <path d="M8 ${ly + 26} h64 l-8 14 h-48 z" fill="#c9d3dc" ${STK}/><line x1="40" y1="${ly}" x2="20" y2="${ly + 26}" stroke="${INK}"/><line x1="40" y1="${ly}" x2="60" y2="${ly + 26}" stroke="${INK}"/>

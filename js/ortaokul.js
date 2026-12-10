@@ -44,7 +44,8 @@
   }
 
   // ================================================ 8) ÖTELEME VE YANSIMA
-  const UCG = () => { const x = R(-4, 1), y = R(-1, 3); return [[x, y], [x + R(1, 3), y], [x + R(0, 2), y + R(1, 2)]]; };
+  const UCG = () => { const x = R(-4, 1), y = R(-1, 3); let w, c; do { w = R(1, 3); c = R(0, 2); } while (2 * c === w);   // ikizkenar olursa yansıması ötelemeyle aynı görünür
+    return [[x, y], [x + w, y], [x + c, y + R(1, 2)]]; };
   const DONUSUM = { id: 'donusum', emoji: '🦢', animal: 'Kuğu Ayna', name: 'Öteleme ve Yansıma',
     lesson: [
       ['Öteleme', `Şekli döndürmeden, belirli bir yönde kaydırmaya <b>öteleme</b> denir. Şeklin boyutu ve yönü değişmez.
@@ -130,8 +131,8 @@
        <div class="tip">🦃 Çizgi der ki: 360° = hepsi, 180° = yarısı, 90° = dörtte biri!</div>`],
     ],
     gen(d) {
-      if (d === 1) { const n = R(5, 7), v = Array.from({ length: n }, () => R(2, 19)), i = R(0, n - 1);
-        return { q: `Grafikte bir haftalık sıcaklıklar (°C) var. <b>${GUN[i]}</b> günü sıcaklık kaç derece?`, long: true, vis: cizgi(v, GUN.slice(0, n), 20, 5), ans: v[i], hint: 'Noktanın hizasından sola bak.', exp: `${GUN[i]}: ${v[i]} °C` }; }
+      if (d === 1) { const n = R(5, 7), v = Array.from({ length: n }, () => R(1, 9) * 2), i = R(0, n - 1);   // çift değerler: her nokta bir ızgara çizgisinin üstünde
+        return { q: `Grafikte bir haftalık sıcaklıklar (°C) var. <b>${GUN[i]}</b> günü sıcaklık kaç derece?`, long: true, vis: cizgi(v, GUN.slice(0, n), 20, 2), ans: v[i], hint: 'Noktanın hizasından sola bak.', exp: `${GUN[i]}: ${v[i]} °C` }; }
       if (d === 2) { const N = pick([36, 72, 120, 180, 240, 360]), angs = []; let left = 360; const k = R(3, 4);
         for (let i = 0; i < k - 1; i++) { const a = pick([30, 45, 60, 90, 120].filter(x => x < left - 30)); angs.push(a); left -= a; } angs.push(left);
         if (angs.some(a => (N * a) % 360) || new Set(angs).size < angs.length - 1) return this.gen(2);
@@ -139,9 +140,9 @@
         return { q: `Daire grafiği ${N} öğrencinin sevdiği sporları gösteriyor. <b>${ADS[j]}</b> sevenler kaç kişi?`, long: true, vis: pasta(dil), ans: N * angs[j] / 360, hint: `${N} × ${angs[j]} / 360`, exp: `${N} × ${angs[j]}° / 360° = ${N * angs[j] / 360}` }; }
       if (chance(.4)) { const s = pick([['Bir bitkinin 6 hafta boyunca boyunun değişimi', 'Çizgi grafiği'], ['Sınıftaki öğrencilerin en sevdiği 4 meyvenin sayıları', 'Sütun grafiği'], ['Aile bütçesinin harcama kalemlerine göre dağılımı (bütünün parçaları)', 'Daire grafiği'], ['Bir şehrin yıllara göre nüfusu', 'Çizgi grafiği'], ['Okuldaki öğrencilerin yüzde kaçının hangi ulaşım aracını kullandığı', 'Daire grafiği']]);
         return { q: `${s[0]} için en uygun grafik hangisi?`, long: true, ...fixedOpts(['Sütun grafiği', 'Çizgi grafiği', 'Daire grafiği'], s[1]), hint: 'Zamanla değişim → çizgi, bütünün parçaları → daire, karşılaştırma → sütun.', exp: s[1] }; }
-      const n = 6, v = Array.from({ length: n }, () => R(2, 19)), ds = v.slice(1).map((x, i) => x - v[i]), m = Math.max(...ds); if (m <= 0 || ds.filter(x => x === m).length > 1) return this.gen(3);
+      const n = 6, v = Array.from({ length: n }, () => R(1, 9) * 2), ds =   /* çift değerler + 2'lik ızgara: artışlar çizgiden okunur, en büyük artış diğerlerinden en az 2 fazla */ v.slice(1).map((x, i) => x - v[i]), m = Math.max(...ds); if (m <= 0 || ds.filter(x => x === m).length > 1) return this.gen(3);
       const i = ds.indexOf(m), cev = `${GUN[i]} → ${GUN[i + 1]}`;
-      return { q: 'Sıcaklık en çok hangi iki gün arasında arttı?', vis: cizgi(v, GUN.slice(0, n), 20, 5), choices: opts(cev, ds.map((_, k) => `${GUN[k]} → ${GUN[k + 1]}`)), hint: 'En dik çıkan çizgi parçasını bul.', exp: `${cev}: ${v[i]} → ${v[i + 1]} (+${m})` };
+      return { q: 'Sıcaklık en çok hangi iki gün arasında arttı?', vis: cizgi(v, GUN.slice(0, n), 20, 2), choices: opts(cev, ds.map((_, k) => `${GUN[k]} → ${GUN[k + 1]}`)), hint: 'En dik çıkan çizgi parçasını bul.', exp: `${cev}: ${v[i]} → ${v[i + 1]} (+${m})` };
     } };
 
   // ================================================ 8) KOORDİNAT SİSTEMİ VE DOĞRU
@@ -163,7 +164,7 @@
         if (chance(.5)) return { q: `${den(a, b)} doğrusunda x = ${sg(x)} iken y kaçtır?`, ans: a * x + b, hint: 'x yerine sayıyı yaz.', exp: `y = ${sg(a)} · ${pn(x)} ${b >= 0 ? '+' : '−'} ${Math.abs(b)} = ${sg(a * x + b)}` };
         const ok = chance(.5), y = a * x + b + (ok ? 0 : pick([-2, -1, 1, 2]));
         return { q: `${pt(x, y)} noktası ${den(a, b)} doğrusu üzerinde midir?`, ...yesNo(ok), hint: 'x\'i yerine koy, bulduğun y ile karşılaştır.', exp: `${sg(a)} · ${pn(x)} ${b >= 0 ? '+' : '−'} ${Math.abs(b)} = ${sg(a * x + b)} ${ok ? '= y → üzerinde' : `≠ ${sg(y)} → üzerinde değil`}` }; }
-      if (chance(.5)) { const a = pick([-2, -1, 1, 2, 3]), b = R(-3, 3);
+      if (chance(.5)) { const a = pick([-2, -1, 1, 2, 3]), b = R(-3, Math.min(3, 5 - a));   // (1, a+b) noktası 5'lik ızgaranın dışına taşmasın
         return { q: 'Grafiği verilen doğrunun denklemi hangisidir?', vis: duzlem([{ dogru: [a, b] }, { nokta: [0, b] }, { nokta: [1, a + b] }]), choices: opts(den(a, b), [den(-a, b), den(a, -b), den(b || 1, a), den(a + 1, b)]),
           hint: 'y eksenini kestiği yer sabit terim; x 1 artınca y kaç artıyor?', exp: `y eksenini ${sg(b)}'de kesiyor, x 1 artınca y ${sg(a)} değişiyor → ${den(a, b)}` }; }
       const ac = R(10, 20), km = R(6, 12), x = R(3, 15), ad = pick([['Taksi', 'açılış', 'km başına', 'km'], ['Otopark', 'giriş', 'saat başına', 'saat'], ['Sinema kulübü', 'üyelik', 'film başına', 'film']]);
@@ -311,7 +312,10 @@
        <div class="tip">🐃 Kutu der ki: Hacim birimleri biner biner büyür!</div>`],
     ],
     gen(d) {
-      if (d === 1) { const D = R(1, 2), W = R(2, 3), H = Array.from({ length: D }, () => Array.from({ length: W }, () => R(1, 3))), n = H.flat().reduce((a, b) => a + b, 0);
+      if (d === 1) { const D = R(1, 2), W = R(2, 3); let H;
+        // İki sıralı yapıda arka sütun, önündeki ve çaprazındaki sütundan alçaksa çizimde tamamen gizlenir: o durumda yeniden üret
+        do { H = Array.from({ length: D }, () => Array.from({ length: W }, () => R(1, 3))); } while (D === 2 && !H[0].every((h, x) => h >= H[1][x] && (x + 1 >= W || h >= H[1][x + 1])));
+        const n = H.flat().reduce((a, b) => a + b, 0);
         return { q: 'Yapıda kaç birim küp vardır? (Görünmeyen küpler yok; her sütun yerden başlar.)', long: true, vis: kupYapi(H), ans: n, hint: 'Sütun sütun say: her sütunun yüksekliği.', exp: `${H.flat().join(' + ')} = ${n}` }; }
       if (d === 2) { const t = R(0, 2);
         if (t === 0) { const v = R(2, 9); return { q: `${v} dm³ kaç cm³'tür?`, ans: v * 1000, hint: '1 dm³ = 1000 cm³', exp: `${v} × 1000 = ${nb(v * 1000)} cm³` }; }

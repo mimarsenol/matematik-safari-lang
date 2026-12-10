@@ -80,17 +80,56 @@
 
   // ---------- metni sesli okunacak hale getir ----------
   const EMOJI = /[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\u{FE0F}\u{20E3}]/gu;
+  // Emojiler sesli okunur: art arda aynı emoji sayılır ("🍎🍎🍎" → "3 elma"), tek emoji adıyla okunur.
+  // Rehber hayvan emojisi hemen ardından gelen adla birlikteyse ("🦝 Tıkır") ad zaten okunduğu için emoji atlanır.
+  // Listede olmayan süs emojileri (✔️, ✨, 👉 …) okunmaz.
+  const EAD = {
+    '🍎': 'elma', '🍏': 'yeşil elma', '🍐': 'armut', '🍌': 'muz', '🍊': 'portakal', '🍋': 'limon', '🍓': 'çilek', '🍒': 'kiraz', '🍇': 'üzüm', '🍉': 'karpuz', '🍍': 'ananas', '🥕': 'havuç', '🍪': 'kurabiye', '🍰': 'pasta', '🎂': 'pasta', '🍕': 'pizza', '🥚': 'yumurta', '🍬': 'şeker', '🍭': 'lolipop', '🧁': 'kek', '🍩': 'çörek', '🥜': 'fıstık', '🌰': 'kestane', '🦴': 'kemik', '🥛': 'süt',
+    '🐶': 'köpek', '🐕': 'köpek', '🐱': 'kedi', '🐈': 'kedi', '🐰': 'tavşan', '🐭': 'fare', '🐹': 'hamster', '🦊': 'tilki', '🐻': 'ayı', '🐼': 'panda', '🐨': 'koala', '🐯': 'kaplan', '🦁': 'aslan', '🐮': 'inek', '🐄': 'inek', '🐷': 'domuz', '🐸': 'kurbağa', '🐵': 'maymun', '🐒': 'maymun', '🐔': 'tavuk', '🐓': 'horoz', '🐥': 'civciv', '🐣': 'civciv', '🐧': 'penguen', '🐦': 'kuş', '🦅': 'kartal', '🦉': 'baykuş', '🦆': 'ördek', '🦢': 'kuğu', '🦜': 'papağan', '🦩': 'flamingo', '🦚': 'tavus kuşu', '🦃': 'hindi',
+    '🐟': 'balık', '🐠': 'balık', '🐡': 'balon balığı', '🐬': 'yunus', '🐳': 'balina', '🐋': 'balina', '🦈': 'köpek balığı', '🐙': 'ahtapot', '🦑': 'kalamar', '🦀': 'yengeç', '🦞': 'ıstakoz', '🦭': 'fok', '🐢': 'kaplumbağa', '🐊': 'timsah', '🦎': 'kertenkele', '🐍': 'yılan', '🦖': 'dinozor', '🦕': 'dinozor',
+    '🐝': 'arı', '🐞': 'uğur böceği', '🐛': 'tırtıl', '🦋': 'kelebek', '🐌': 'salyangoz', '🐜': 'karınca', '🕷️': 'örümcek',
+    '🐘': 'fil', '🦒': 'zürafa', '🦓': 'zebra', '🦏': 'gergedan', '🦛': 'su aygırı', '🐪': 'deve', '🐫': 'deve', '🦘': 'kanguru', '🐆': 'leopar', '🐅': 'kaplan', '🦍': 'goril', '🦧': 'orangutan', '🐿️': 'sincap', '🦔': 'kirpi', '🦇': 'yarasa', '🐺': 'kurt', '🦝': 'rakun', '🦙': 'lama', '🐴': 'at', '🐎': 'at', '🦦': 'su samuru', '🐐': 'keçi', '🐑': 'koyun', '🦡': 'porsuk', '🐃': 'manda', '🦌': 'geyik', '🐗': 'yaban domuzu',
+    '🔴': 'kırmızı daire', '🔵': 'mavi daire', '🟡': 'sarı daire', '🟢': 'yeşil daire', '🟠': 'turuncu daire', '🟣': 'mor daire', '⚫': 'siyah daire', '⚪': 'beyaz daire', '🟥': 'kırmızı kare', '🟦': 'mavi kare', '🟨': 'sarı kare', '🟩': 'yeşil kare', '🟧': 'turuncu kare', '🟪': 'mor kare', '⬛': 'siyah kare', '⬜': 'beyaz kare', '▪️': 'kare', '🔺': 'üçgen', '🔷': 'baklava',
+    '⭐': 'yıldız', '🌟': 'yıldız', '❤️': 'kalp', '🎈': 'balon', '⚽': 'top', '🏀': 'top', '🎁': 'hediye', '📦': 'kutu', '🧊': 'küp', '⚖️': 'terazi', '✏️': 'kalem', '📕': 'kitap', '📚': 'kitap', '🎒': 'çanta', '🚗': 'araba', '🌸': 'çiçek', '🌼': 'çiçek', '🌷': 'lale', '🌳': 'ağaç', '🍀': 'yonca', '☀️': 'güneş', '🌙': 'ay', '🌊': 'dalga', '💧': 'damla', '🪙': 'madeni para', '💰': 'para kesesi', '🔟': 'on', '💯': 'yüz'
+  };
+  const EKOS = /(\p{Extended_Pictographic}️?)(?:\s*\1)*/gu;
+  function emojiOku(t) {
+    return t.replace(EKOS, (m, e, off, s) => {
+      const ad = EAD[e] || EAD[e.replace(/️/g, '')];
+      if (!ad) return ' ';
+      const n = (m.match(/\p{Extended_Pictographic}/gu) || []).length;
+      const adVar = s.slice(off + m.length).trimStart().toLocaleLowerCase('tr').startsWith(ad.split(' ').pop());   // "🐟🐟🐟 balık" → "3 balık"
+      if (n > 1) return adVar ? ` ${n} ` : ` ${n} ${ad} `;
+      if (adVar) return ' ';
+      if (/^\s*[A-ZÇĞİÖŞÜ][a-zçğıöşü]+/.test(s.slice(off + m.length)) && /^(\p{Extended_Pictographic})$/u.test(e.replace(/️/g, '')) && !/[🔴🔵🟡🟢🟠🟣🟥🟦🟨🟩🟧🟪]/u.test(e)) return ' ';
+      return ` ${ad} `;
+    });
+  }
+  // "·" hem çarpma işareti hem ayraç olarak kullanılıyor. Yalnızca iki yanında sayı/değişken (ya da parantez, kök) varsa "çarpı" okunur;
+  // "Kare · Dikdörtgen", "1 cm = 10 mm · 1 km = 1000 m", "4 · y: ..." gibi ayraçlar kısa duraklama olur.
+  function noktaOku(t) {
+    return t.replace(/\s*·\s*/g, (m, off, s) => {
+      const once = s.slice(0, off), sonra = s.slice(off + m.length);
+      const L = (once.match(/[\p{L}\p{N}²³)π√.,]+$/u) || [''])[0], R = (sonra.match(/^[\p{L}\p{N}²³(π√]+/u) || [''])[0];
+      const kalan = sonra.slice(R.length);
+      const sayi = x => /^\d[\d.,]*[²³]?$/.test(x), harf = x => /^\p{Ll}[²³]?$/u.test(x);
+      const okL = sayi(L) || harf(L) || /[)²³]$/.test(L) || /π$/.test(L) || /^√?\d/.test(L);
+      const okR = sayi(R) || harf(R) || /^[(√π]/.test(R);
+      const ayrac = /^\s*(\p{L}{2,}|[→:]|\.(\s|$))/u.test(kalan);
+      return okL && okR && !ayrac ? T(' çarpı ') : ', ';
+    });
+  }
   function speakText(el) {
     const c = el.cloneNode(true);
     c.querySelectorAll('.frac').forEach(f => { const [a, b] = f.children; f.replaceWith(T` ${a ? a.textContent : ''} bölü ${b ? b.textContent : ''} `); });
     c.querySelectorAll('sup').forEach(s => s.replaceWith(T` üssü ${s.textContent} `));
-    let t = c.textContent;
+    let t = noktaOku(emojiOku(c.textContent));
     t = t.replace(/cm²/g, T(' santimetrekare')).replace(/cm³/g, T(' santimetreküp')).replace(/(\d)\s*cm\b/g, T('$1 santimetre'))
       .replace(/²/g, T(' kare')).replace(/³/g, T(' küp'))
       .replace(/%\s*(\d)/g, T('yüzde $1'))
       .replace(/(^|\s)\?(?=\s|$)/g, T('$1kaç'))
       .replace(/√/g, T(' kök ')).replace(/π/g, T(' pi ')).replace(/°/g, T(' derece'))
-      .replace(/×|·/g, T(' çarpı ')).replace(/÷/g, T(' bölü ')).replace(/(\d)\s*\/\s*(\d)/g, T('$1 bölü $2'))
+      .replace(/×/g, T(' çarpı ')).replace(/÷/g, T(' bölü ')).replace(/(\d)\s*\/\s*(\d)/g, T('$1 bölü $2'))
       .replace(/≤/g, T(' küçük eşit ')).replace(/≥/g, T(' büyük eşit ')).replace(/≠/g, T(' eşit değil '))
       .replace(/</g, T(' küçüktür ')).replace(/>/g, T(' büyüktür '))
       .replace(/−/g, T(' eksi ')).replace(/(\s)-(\d)/g, T('$1eksi $2')).replace(/\+/g, T(' artı ')).replace(/=/g, T(' eşittir '))
@@ -102,6 +141,8 @@
     t = t.replace(/(\d)\s*\.+(?=\s+[A-ZÇĞİÖŞÜ0-9"“'(]|\s*$)/g, '$1,').replace(/\.{2}(?!\.)/g, '.').replace(/[,\s]+$/, '');
     return t;
   }
+
+  window.__speakText = speakText;   // test kancası
 
   // ---------- kartı satırlara (segmentlere) böl ----------
   const VISUAL = el => el.matches('svg, img, .fbar, .vis, .grp') || (el.querySelector && el.querySelector(':scope > svg'));

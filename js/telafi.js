@@ -2,13 +2,14 @@
 /* =========================================================
    Hata takibi & Güçlendirme
    - Her yanlış, o konu + zorluk seviyesini "zayıf nokta" olarak kaydeder.
-   - Alıştırmada yanlıştan hemen sonra benzer bir soru gelir (puanı etkilemez).
+   - Alıştırmada yanlıştan sonra sıradaki puanlanan soru benzer bir soru olur (tur uzamaz: 10 ile başlayan tur 10 ile biter);
+     son soruda yanlış yapılırsa benzer soru tura eklenmez, Güçlendirme listesinde bekler.
    - Zayıf nokta, 3 kez üst üste (ipucusuz, ilk denemede) doğru yapılınca silinir.
    - Haritada "Güçlendirme" kartı ve 🎯 modu: sadece zayıf noktalardan soru sorar.
    (app.js, temel.js, ileri.js'ten sonra yüklenir)
    ========================================================= */
 (function () {
-  const NEED = 3, MAXEXTRA = 3, LV = ['', T('Kolay'), T('Orta'), T('Zor')];
+  const NEED = 3, LV = ['', T('Kolay'), T('Orta'), T('Zor')];
   const W = () => S.weak || (S.weak = {});
   const idx = id => TOPICS.findIndex(t => t.id === id);
   const dotsOf = s => '🟢'.repeat(s) + '⚪'.repeat(NEED - s);
@@ -58,7 +59,7 @@
     const forced = !!(Q && Q.forced);
     _nextQ();
     if (!Q || !Q.cur) return;
-    Q.cur.d = Q.curD; Q.cur.extra = forced && Q.mode !== 'fix'; Q.forced = null;
+    Q.cur.d = Q.curD; Q.cur.extra = false; Q.cur.benzer = forced && Q.mode !== 'fix'; Q.forced = null;   // benzer soru da puanlanan bir yuvadır
     const t = TOPICS[Q.cur.ti], w = W()[t.id + ':' + Q.cur.d], say = $('say');
     if (!say) return;
     if (forced) say.innerHTML = T('💪 <b>Benzer bir soru!</b> Az önceki çözümü hatırla, bu sefer yaparsın!');
@@ -77,8 +78,8 @@
     } else if (q.done && w[key]) {
       if (firstTry && !q.hint) {
         w[key].s++;
-        if (w[key].s >= NEED) { delete w[key]; mastered(t, q.d); note('ok', T`<b class="t">💪 Bunu artık öğrendin!</b>${t.name} (${LV[q.d]}) zayıf noktalarından silindi.`); }
-        else note('ok', T`<b class="t">${dotsOf(w[key].s)} Güçleniyorsun!</b>${NEED - w[key].s} doğru daha yaparsan bu konuyu öğrenmiş sayılacaksın.`);
+        if (w[key].s >= NEED) { delete w[key]; mastered(t, q.d); window.safariKontrol && window.safariKontrol(t.id, q.d); note('ok', T`<b class="t">💪 Üç kez doğru yaptın.</b>Bir sonraki çalışmanda tekrar deneyelim: başka bir gün de yaparsan iyice yerleşmiş olur.`); }
+        else note('ok', T`<b class="t">${dotsOf(w[key].s)} Güçleniyorsun!</b>${NEED - w[key].s} doğru daha yaparsan bu oturumda tamamlarsın; sonra başka bir gün tekrar kontrol ederiz.`);
       } else note('hint', T`<b class="t">${dotsOf(w[key].s)}</b>Doğru! Ama ilk denemede ve ipucusuz yaparsan güçlenme sayılır.`);
     }
     if (q.extra && q.done && Q) { Q.pts = before.p; Q.correct = before.c; Q.first = before.f; }
@@ -86,8 +87,8 @@
     if (!ok && q.done && mode !== 'speed' && Q) {
       let again = false;
       if (mode === 'fix') { Q.forced = { ti: q.ti, d: q.d }; again = true; }
-      else if ((Q.extra || 0) < MAXEXTRA) { Q.extra = (Q.extra || 0) + 1; Q.total++; Q.forced = { ti: q.ti, d: q.d }; again = true; }
-      const el = note('hint', T`<b class="t">🎯 Bu konuyu not ettim</b>${again ? T('Şimdi hemen benzer bir soru geleceğim. ') : ''}${NEED} kez üst üste doğru yapana kadar "Güçlendirme" bölümünde bunun üzerine gideceğiz.
+      else if (Q.n + 1 < Q.total) { Q.forced = { ti: q.ti, d: q.d }; again = true; }   // sıradaki yuva benzer soru olur; toplam büyümez
+      const el = note('hint', T`<b class="t">🎯 Bu konuyu not ettim</b>${again ? T('Sıradaki soru buna benzer olacak. ') : T('Bir sonraki çalışmanda buna benzer bir soru göreceksin. ')}"Güçlendirme" bölümünde bunun üzerine gideceğiz.
         <button class="btn blue" style="margin-top:8px">📖 Mantığını tekrar oku</button>`);
       if (el) el.querySelector('button').onclick = () => lessonPeek(q.ti);
     }
@@ -104,7 +105,7 @@
     if (m.length) first.insertAdjacentHTML('afterend', T`<div class="card res"><h2>💪 Güçlendirdiğin konular</h2><p>${m.join('<br>')}</p></div>`);
     if (L.length && mode !== 'speed') {
       first.insertAdjacentHTML('afterend', T`<div class="card weak"><b style="font-size:20px">🎯 ${L.length} zayıf noktan var</b>
-        <p class="muted" style="margin:4px 0">Hatalar öğrenmenin en iyi fırsatı! Şimdi üzerine gidelim, tamamen öğren.</p>
+        <p class="muted" style="margin:4px 0">Hatalar öğrenmenin en iyi fırsatı! İstersen şimdi üzerine gidelim.</p>
         <button class="btn" id="goFix">🎯 Hatalarımı güçlendir</button></div>`);
       $('goFix').onclick = () => startQuiz(-1, 'fix');
     }
@@ -117,7 +118,7 @@
     view.innerHTML = T`<div class="card res"><div style="font-size:64px">🎯</div><h2>Güçlendirme turu bitti!</h2>
       <div class="stat"><div><b>${got}/${tot}</b>doğru</div><div><b>${m.length}</b>öğrenildi</div><div><b>${L.length}</b>kaldı</div></div>
       ${m.length ? T`<p>💪 Artık sağlam:<br>${m.join('<br>')}</p>` : ''}
-      <p>${L.length ? T`Harika gidiyorsun! Kalan ${L.length} nokta için devam edelim. Her birini ${NEED} kez üst üste doğru yapınca tamamen öğrenmiş olacaksın.` : T('🏆 Hiç zayıf noktan kalmadı! Muhteşemsin!')}</p></div>
+      <p>${L.length ? T`Harika gidiyorsun! Kalan ${L.length} nokta için devam edebiliriz. Üç kez üst üste doğru yaptıklarını başka bir gün yeniden kontrol edeceğiz.` : T('🏆 Şimdilik zayıf noktan kalmadı! Başka bir gün kısa bir kontrol yapacağız.')}</p></div>
       ${L.length ? T`<div class="card"><div class="wchips">${L.slice(0, 10).map(chip).join('')}</div></div><button class="btn" id="fA">🎯 Devam et</button>` : ''}
       <button class="btn ghost" id="fH">🗺️ Harita</button>`;
     if (m.length && !L.length) confetti(['🏆', '💪', '⭐']);
@@ -130,7 +131,7 @@
     _home();
     const L = weakList(), hello = view.querySelector('.hello'); if (!L.length || !hello) return;
     hello.insertAdjacentHTML('afterend', T`<div class="card weak"><div style="display:flex;gap:10px;align-items:center"><div style="font-size:42px">🎯</div>
-      <div><b style="font-size:20px">Güçlendirme zamanı!</b><div class="muted" style="font-size:15px">Zorlandığın ${L.length} nokta var. Her birini ${NEED} kez üst üste doğru yap, tamamen öğren!</div></div></div>
+      <div><b style="font-size:20px">Güçlendirme zamanı!</b><div class="muted" style="font-size:15px">Zorlandığın ${L.length} nokta var. Her birini ${NEED} kez üst üste doğru yapmaya çalış; sonra başka bir gün tekrar bakarız.</div></div></div>
       <div class="wchips">${L.slice(0, 8).map(chip).join('')}${L.length > 8 ? `<span class="chip">+${L.length - 8}</span>` : ''}</div>
       <button class="btn" id="wGo">🎯 Şimdi çalış</button></div>`);
     $('wGo').onclick = () => startQuiz(-1, 'fix');

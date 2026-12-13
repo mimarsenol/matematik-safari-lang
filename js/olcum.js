@@ -4,17 +4,22 @@
    Kimlik: online.js'in cihazda ürettiği rastgele ziyaretçi kimliği (vid); hesapla ilişkilendirilmez.
    Olaylar önce cihazda tutulur (localStorage, en çok 300); /api/olay varsa 15 sn'de bir toplu gönderilir, yoksa yalnız yerelde kalır.
    Olaylar: ilk_gorev_basla, ilk_etkilesim (sayfa açılışından ms), gorev_tamam (kullanılan ipucu sayısı), ipucu,
-            yardimsiz_dogru, yardimsiz_yanlis, tekrar_basla, gun7_donus (ilk ziyaretten bu yana gün). */
+            yardimsiz_dogru, yardimsiz_yanlis, tekrar_basla, gun7_donus (ilk ziyaretten bu yana gün).
+   Bugünkü Safari (safari.js): gorev_kart_gor (v=1 ilk kez), gorev_basla / gorev_devam / gorev_bitti (g = rastgele görev kimliği),
+            kontrol_planla, gecikmeli_kontrol (v=1 ilk denemede yardımsız doğru, 0 değil), soru_cozdu (günde en çok bir kez).
+   Oranların pay/paydası: Gorev.oranlar (gorev.js) ve olcumOzet(). Ham yanıt, serbest metin, ad, cihaz parmak izi gönderilmez. */
 (function () {
   const KEY = 'matSafari_olay', ILK = 'matSafari_ilkZiyaret', G7 = 'matSafari_g7';
-  const IZIN = ['ilk_gorev_basla', 'ilk_etkilesim', 'gorev_tamam', 'ipucu', 'yardimsiz_dogru', 'yardimsiz_yanlis', 'tekrar_basla', 'gun7_donus'];
+  const IZIN = ['ilk_gorev_basla', 'ilk_etkilesim', 'gorev_tamam', 'ipucu', 'yardimsiz_dogru', 'yardimsiz_yanlis', 'tekrar_basla', 'gun7_donus',
+    'gorev_kart_gor', 'gorev_basla', 'gorev_devam', 'gorev_bitti', 'kontrol_planla', 'gecikmeli_kontrol', 'soru_cozdu'];
   const oku = () => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return []; } };
   const yaz = l => { try { localStorage.setItem(KEY, JSON.stringify(l.slice(-300))); } catch (e) {} };
   let kuyruk = [], kapali = false;
 
-  window.olc = function (e, v) {
+  window.olc = function (e, v, g) {
     if (!IZIN.includes(e)) return;
     const o = { e, t: Date.now() }; if (typeof v === 'number' && isFinite(v)) o.v = Math.round(v);
+    if (typeof g === 'string' && /^[a-z0-9]{4,16}$/.test(g)) o.g = g;
     const l = oku(); l.push(o); yaz(l); kuyruk.push(o);
   };
   async function gonder() {
@@ -42,6 +47,7 @@
   window.olcumOzet = () => {
     const l = oku(), say = {}; l.forEach(o => { say[o.e] = (say[o.e] || 0) + 1; });
     const ie = l.find(o => o.e === 'ilk_etkilesim');
-    return { olaySayisi: l.length, say, ilkEtkilesimSn: ie ? +(ie.v / 1000).toFixed(1) : null };
+    const oran = window.Gorev ? window.Gorev.oranlar([l]) : null;   // [pay, payda] — bu cihaz/profil için
+    return { olaySayisi: l.length, say, ilkEtkilesimSn: ie ? +(ie.v / 1000).toFixed(1) : null, oran };
   };
 })();

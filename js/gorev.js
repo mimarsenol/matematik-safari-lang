@@ -9,7 +9,7 @@
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.Gorev = api;
 })(typeof self !== 'undefined' ? self : this, function () {
-  const UZUNLUK = 5;            // günlük görevde puanlanan soru sayısı
+  const UZUNLUK = 10;           // günlük görevde puanlanan soru sayısı (standart tur ile aynı)
   const KONTROL = [1, 7];       // gecikmeli kontrol: ertesi gün ve 7. gün (yapılandırılabilir)
 
   // Gün numarası (yerel takvim): 'YYYY-M-D' → gün

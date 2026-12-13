@@ -6,7 +6,7 @@
      Öneri seçili sınıf için kurulur: yarım görev → vakti gelmiş tekrar → sıradaki açık beceri (gorev.js). Koç konuşması aynı kaynaktan.
      Çark ana sayfadan Bahçem'e taşınır (ödül hakkı aynen kalır, kendiliğinden açılmaz); koçun ve "devam et"in ayrı başlat düğmeleri gizlenir.
    - Günlük görev = 5 puanlanan soru (standart alıştırma 10 soru olarak kalır). Tur kuralları:
-       · Görev bitince mevcut tur sonucu gibi işlenir: 1 tur (günlük hedef 3 tur ve seri değişmedi), yıldız oranı 5 soru üzerinden, puan görev sonunda eklenir.
+       · Görev bitince mevcut tur sonucu gibi işlenir: 1 tur (günlük hedef 3 tur ve seri değişmedi), yıldız oranı 10 soru üzerinden; pilot konularda ilk 5 soru hikâyeli, kalanlar konunun normal soruları, puan görev sonunda eklenir.
        · Yarım görev tur sayılmaz, puan eklenmez; çözülen soruların doğru/yanlış kaydı (gelişim, hatalar) her soruda işlenir (eskisi gibi).
        · Çalışma kilidi (kilit.js) yalnız biten turu sayar; değiştirilmedi.
    - Kayıt: her sonuçlanan sorudan sonra S.gorev[sınıf] güncellenir (soru sırası, açık sorunun üretilmiş içeriği, sonuçlar, puan ara toplamı).
@@ -176,7 +176,7 @@
         <div class="sfTabak" aria-live="polite">${Array.from({ length: n }, (_, i) => `<span>🥕<small>${i + 1}</small></span>`).join('') || '<span style="font-size:15px;color:var(--muted)">Tabak boş</span>'}</div>
         <p id="sfMsg" style="font-weight:800;min-height:1.4em">${n === hedef ? `Tamam! ${Array.from({ length: hedef }, (_, i) => i + 1).join(', ')} → ${hedef} havuç 🎉` : n > hedef ? 'Fazla oldu! Birini geri al.' : `Verdiğin: ${n}`}</p>
         <div class="sfRow"><button class="btn green" id="sfVer" style="width:auto">🥕 Havuç ver</button><button class="btn ghost" id="sfGeri" style="width:auto" ${n ? '' : 'disabled'}>↶ Geri al</button></div>
-        ${n === hedef ? `<button class="btn" id="sfBitti" style="margin-top:10px">${ornek ? 'Harika! Şimdi sınıfını seç ▶' : 'Şimdi sen say: 5 soru ▶'}</button>` : ''}
+        ${n === hedef ? `<button class="btn" id="sfBitti" style="margin-top:10px">${ornek ? 'Harika! Şimdi sınıfını seç ▶' : `Şimdi sen say: ${N} soru ▶`}</button>` : ''}
         <p class="muted" style="font-size:13px;margin:8px 0 0">Klavye: Enter ya da boşluk = ver, Geri tuşu = geri al</p></div>
         <button class="btn ghost" id="sfCik">🗺️ Haritaya dön</button></div>`;
       $('sfVer').onclick = () => { sndTap && sndTap(); n++; ciz(); $('sfVer').focus(); };
@@ -201,7 +201,7 @@
         <div id="sfMsg" style="font-weight:700;min-height:1.4em;margin:6px 0" aria-live="polite">${adim === 0 ? 'Önce tahmin et: Dişli hangi yöne gidecek?' : tahmin === 'asagi' && adim === 1 ? 'Evet! Suyun altı 0\'ın altında: orada negatif sayılar var.' : adim === 1 ? 'Dalış aşağı doğrudur. Suyun altı 0\'ın altındaki sayılardır.' : adim === 2 ? 'Bir dalış: 0 → −5' : adim === 3 ? 'İki dalış: −5 → −10. Aynı adımı iki kez ekledik.' : 'İki kez (−5) eklemek, 2 × (−5) demek. Sonuç: −10.'}</div>
         <div class="sfRow">${adim === 0 ? '<button class="btn blue" data-y="yukari" style="width:auto">⬆️ Yukarı</button><button class="btn blue" data-y="asagi" style="width:auto">⬇️ Aşağı</button>'
           : adim < 3 ? `<button class="btn" id="sfDal" style="width:auto">🐊 Dal (−5)</button>` : adim === 3 ? '<button class="btn" id="sfEsit" style="width:auto">Eşitliği tamamla</button>'
-          : `<button class="btn green" id="sfBitti">Bu bir örnekti. Şimdi sıra sende: 5 soru ▶</button>`}</div></div>
+          : `<button class="btn green" id="sfBitti">Bu bir örnekti. Şimdi sıra sende: ${N} soru ▶</button>`}</div></div>
         <button class="btn ghost" id="sfCik">🗺️ Haritaya dön</button></div>`;
       view.querySelectorAll('[data-y]').forEach(b => b.onclick = () => { sndTap && sndTap(); tahmin = b.dataset.y; adim = 1; ciz(); $('sfDal') && $('sfDal').focus(); });
       if ($('sfDal')) $('sfDal').onclick = () => { sndTap && sndTap(); adim++; ciz(); (($('sfDal') || $('sfEsit')) || {}).focus && ($('sfDal') || $('sfEsit')).focus(); };
@@ -212,6 +212,7 @@
     ciz(); window.scrollTo(0, 0);
   }
   const GIRIS = { say: sayGiris, tamcarp: dalisGiris };
+  const PILOT_SORU = 5;   // pilotta hikâyeli soru sayısı; görevin geri kalanı konunun normal soruları
 
   // ---------------------------------------------------------------- görev başlatma / sürdürme
   let bekleyen = null;
@@ -250,20 +251,24 @@
   nextQ = function () {
     if (Q && Q.n === 0 && !Q.gorev && bekleyen && Q.mode === 'practice') {
       const g = aktif();
-      if (g && g.id === bekleyen && TOPICS[Q.ti] && TOPICS[Q.ti].id === g.tid) { Q.gorev = g.id; Q.total = N; geriYukle(g); try { sessionStorage.setItem('sfAcik', g.id); } catch (e) {} }
+      if (g && g.id === bekleyen && TOPICS[Q.ti] && TOPICS[Q.ti].id === g.tid) {
+        Q.gorev = g.id; Q.total = N; geriYukle(g); try { sessionStorage.setItem('sfAcik', g.id); } catch (e) {}
+        // Pilot sorular iç üreticiyi atladığı için ekran.js'in zorluk basamağı (Q.A) baştan kurulur; yoksa yıldız 2'de takılır
+        if (g.pilot && !Q.A) { const st = S.stars[g.tid] || 0; Q.A = { d: st >= 2 ? 2 : 1, s: 0, max: st >= 2 ? 2 : 1 }; }
+      }
       bekleyen = null;
     }
     if (!Q || !Q.gorev) return _nextQ.apply(this, arguments);
     const g = aktif(); if (!g || g.id !== Q.gorev) return _nextQ.apply(this, arguments);
     if (Q.n >= Q.total) return finish();
     if (g.item && g.item.n === Q.n && g.item.q) {
-      Q.cur = { ...g.item.q, hintText: g.item.q.hintText || g.item.q.hint, ti: Q.ti, tries: 0, hint: false, input: '', done: false };
+      Q.cur = { ...g.item.q, hintText: g.item.q.hintText || g.item.q.hint, ti: Q.ti, tries: g.item.t || 0, hint: !!g.item.h, input: '', done: false };
       Q.forced = null; render(); return;
     }
-    if (g.pilot && PILOT[g.tid]) {
+    if (g.pilot && PILOT[g.tid] && Q.n < PILOT_SORU) {
       const q = PILOT[g.tid].soru(Q.n, g.p);
       if (q.choices) shuffle(q.choices);
-      Q.cur = { ...q, hintText: q.hint, ti: Q.ti, d: 1, tries: 0, hint: false, input: '', done: false }; Q.forced = null; render();
+      Q.cur = { ...q, hintText: q.hint, ti: Q.ti, d: 1, tries: 0, hint: false, input: '', done: false }; render();   // Q.forced korunur: ilk normal soruda benzer soru gelir
     } else _nextQ.apply(this, arguments);
     if (Q && Q.cur) { const k = kes(Q.cur); g.item = k ? { n: Q.n, q: k } : null; save(); }
   };
@@ -307,6 +312,11 @@
     }
     const once = q.done;
     _outcome.apply(this, arguments);
+    const ga = aktif();
+    if (Q && Q.gorev && ga && ga.id === Q.gorev && !q.done && ga.item && ga.item.n === Q.n) { ga.item.t = q.tries; ga.item.h = q.hint ? 1 : 0; save(); }
+    if (Q && Q.gorev && ga && ga.pilot && q.done && !ok && Q.n + 1 < PILOT_SORU) {
+      const fb = $('fbx'); if (fb) fb.querySelectorAll('*').forEach(el => { if (el.childNodes) el.childNodes.forEach(n => { if (n.nodeType === 3 && n.textContent.includes('Sıradaki soru buna benzer olacak.')) n.textContent = n.textContent.replace('Sıradaki soru buna benzer olacak.', 'Görevin ilerleyen sorularında buna benzer bir soru göreceksin.'); }); });
+    }
     if (!Q || !q.done || once) return;
     const r = G5.sonuc({ dogru: ok, deneme: q.tries, ipucu: q.hint });
     try { vlog(TOPICS[q.ti].id, r, q._isaret); kontrolIsle(TOPICS[q.ti].id, r); } catch (e) { console.warn('safari', e); }
@@ -342,6 +352,13 @@
     if (Q.gorev) {
       const g = aktif(), k = g ? g.res.length : 0;
       if (!k) return home();
+      if (k >= N) {
+        openModal(`<div class="head"><div class="big">🏁</div><h2>Tüm sorular tamamlandı!</h2><p>Görevi bitirip puanını al.</p></div>
+          <div class="row"><button class="btn ghost" id="sfKc2">Sonra</button><button class="btn" id="sfBit">Görevi bitir</button></div>`);
+        $('sfBit').onclick = () => { closeModal(); finish(); };
+        $('sfKc2').onclick = () => { closeModal(); kaydetDogrula(); Q = null; home(); };
+        return;
+      }
       openModal(`<div class="head"><div class="big">💾</div><h2>${k} soru tamamlandı.</h2><p>Sonra ${k + 1}. sorudan devam edebilirsin.</p>
         <p class="muted" style="font-size:15px">Puanın görev bitince eklenir.</p></div>
         <div class="row"><button class="btn ghost" id="sfDv">Devam et</button><button class="btn" id="sfKc">Kaydet ve çık</button></div>`);
@@ -385,7 +402,7 @@
   }
   function sonrakiMetin() {
     const K = S.kontrol || {}, dn = dnBugun();
-    const v = Object.entries(K).map(([id, k]) => ({ id, v: k.vade })).filter(x => tiOf(x.id) >= 0).sort((a, b) => a.v - b.v)[0];
+    const v = Object.entries(K).map(([id, k]) => ({ id, v: k.vade })).filter(x => tiOf(x.id) >= 0 && gradeOf(TOPICS[tiOf(x.id)]) === (+S.grade || 0)).sort((a, b) => a.v - b.v)[0];   // yalnız seçili sınıfın konuları
     if (v) { const gn = v.v - dn; return `Sonraki tekrar: ${TOPICS[tiOf(v.id)].name} · ${gn <= 1 ? 'yarın' : gn + ' gün sonra'}`; }
     return 'Yarın yeni bir görev seni bekliyor.';
   }
@@ -393,15 +410,19 @@
   // ---------------------------------------------------------------- ana sayfa: tek görev kartı
   function kartBilgi(G) {
     const sel = secim(G); if (!sel) return null;
-    const ti = tiOf(sel.id), t = TOPICS[ti], g = GS()[G], pil = PILOT[sel.id];
+    const ti = tiOf(sel.id), g = GS()[G];
+    if (ti < 0) { if (g && g.tid === sel.id) { delete GS()[G]; save(); return kartBilgi(G); } return null; }   // kayıtlı konu artık yoksa görevi sıfırla
+    const t = TOPICS[ti], pil = PILOT[sel.id];
+    const tur = sel.tur === 'devam' && g ? g.tur : sel.tur;   // sürdürülen görevin kendi türü
     const baslik = pil ? pil.baslik : t.name, gorsel = pil ? pil.gorsel : t.emoji;
     let hedef = pil ? pil.hedef : sel.tur === 'yeni' ? 'Yeni konu: önce kısa anlatım, sonra sorular' : sel.tur === 'tekrar' ? 'Tekrar: daha önce zorlandığın yerden' : 'Pekiştir: bildiğini sağlamlaştır';
     if (!pil && sel.tur === 'devam' && g) hedef = g.tur === 'tekrar' ? 'Tekrar: daha önce zorlandığın yerden' : g.tur === 'yeni' ? 'Yeni konu' : 'Pekiştir: bildiğini sağlamlaştır';
     let eylem = 'Göreve başla', soz;
     if (sel.tur === 'tamam') soz = 'Bugünkü görevi bitirdin, harika! 🎉 İstersen ek çalışma yapabilirsin; zorunlu değil.';
+    else if (sel.tur === 'devam' && g && g.n >= N) { eylem = 'Görevi bitir'; soz = `${N} sorunun hepsini çözdün! Görevi bitirip puanını al.`; }
     else if (sel.tur === 'devam' && g && g.n > 0) { eylem = `${g.n + 1}. sorudan devam et`; soz = `Kaldığın yerdeyiz: ${g.n} soruyu bitirdin. Hadi tamamlayalım!`; }
-    else if (sel.tur === 'tekrar' || (g && g.tur === 'tekrar' && sel.tur === 'devam')) soz = `Bugün önce ${esc(t.name)} konusuna kısa bir tekrar yapalım; geçen sefer biraz zorlamıştı.`;
-    else if (sel.tur === 'pekistir') soz = `${esc(t.name)} konusunu biliyorsun. Bugün biraz daha sağlamlaştıralım.`;
+    else if (tur === 'tekrar') soz = `Bugün önce ${esc(t.name)} konusuna kısa bir tekrar yapalım; geçen sefer biraz zorlamıştı.`;
+    else if (tur === 'pekistir') soz = `${esc(t.name)} konusunu biliyorsun. Bugün biraz daha sağlamlaştıralım.`;
     else soz = pil ? (sel.id === 'say' ? 'Çizgi acıktı! Havuçları sayarak verelim, sonra sen say.' : 'Dişli dalışa hazır! Önce birlikte bakalım, sonra sen çöz.') : `Bugün yeni bir konu keşfediyoruz: ${esc(t.name)}.`;
     return { sel, t, ti, g, baslik, gorsel, hedef, eylem, soz };
   }
@@ -437,7 +458,7 @@
     // "Bugünkü Tekrar": önce bütün zayıf noktalar (güçlendirme), sonra eski davranış
     const tk = $('gTek');
     if (tk) {
-      const w = Object.keys(S.weak || {}).length;
+      const w = Object.keys(S.weak || {}).filter(k => { const i = tiOf(k.split(':')[0]); return i >= 0 && gradeOf(TOPICS[i]) === G; }).length;
       if (w) { tk.onclick = () => { sndTap && sndTap(); window.olc && window.olc('tekrar_basla'); startQuiz(-1, 'fix'); }; const b = tk.querySelector('b'); if (b) b.textContent = +b.textContent + w; else tk.insertAdjacentHTML('beforeend', `<b>${w}</b>`); }
     }
     // Veli alanına ana sayfadan erişim (mevcut Ayarlar erişim kuralları aynen)
@@ -481,22 +502,20 @@
     if (c.gun !== b) { c.gun = b; c.acildi = 0; c.cevrildi = 0; c.odul = 0; c.bitti = 0; c.hak = 2; c.kazandi = 0; }
     c.acildi = 1;
   }
-  const bahceSar = f => function () {
-    const r = f.apply(this, arguments);
-    try {
-      if (window.carkifelek && !view.querySelector('.sfCark') && S.welcomed) {
-        const c = S.cark || {}, bugunMu = c.gun && c.gun === `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, '0')}-${String(new Date().getDate()).padStart(2, '0')}`;
-        if (!(bugunMu && c.bitti)) {
-          const b = document.createElement('button'); b.className = 'ckBtn sfCark';
-          b.innerHTML = bugunMu && c.cevrildi && c.odul ? `🎁 <b>⭐ ${c.odul}</b> ödülün seni bekliyor` : '🎡 <b>Günün çarkı</b> · çevir, puan kazan';
-          b.onclick = () => { sndTap && sndTap(); window.carkifelek(); };
-          (view.firstElementChild ? view.firstElementChild.after(b) : view.prepend(b));
-        }
-      }
-    } catch (e) { console.warn('safari cark', e); }
-    return r;
-  };
-  if (window.bahce) { window.bahce = bahceSar(window.bahce); zoo = window.bahce; }
+  function carkDugmesi() {
+    if (!window.carkifelek || view.querySelector('.sfCark') || !S.welcomed || !$('bzGrid')) return;
+    const c = S.cark || {}, d = new Date(), b = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`, bugunMu = c.gun === b;
+    if (bugunMu && c.bitti) return;
+    const el = document.createElement('button'); el.className = 'ckBtn sfCark';
+    el.innerHTML = bugunMu && c.cevrildi && c.odul ? `🎁 <b>⭐ ${c.odul}</b> ödülün seni bekliyor` : '🎡 <b>Günün çarkı</b> · çevir, puan kazan';
+    el.onclick = () => { sndTap && sndTap(); window.carkifelek(); };
+    (view.firstElementChild ? view.firstElementChild.after(el) : view.prepend(el));
+  }
+  // bahce.js kendi iç bahce() çağrısını kullandığı için (alt menü, ana sayfa bandı, yeniden çizim) sarmalayıcı yetmez: ekranı izle
+  new MutationObserver(() => {
+    try { carkDugmesi(); } catch (e) {}
+    if (bekleyen && !view.querySelector('.lesson, .qtop, .sfPilot')) bekleyen = null;   // dersten görev dışı bir ekrana geçildi
+  }).observe(view, { childList: true });
 
   // ---------------------------------------------------------------- veli özeti
   const ONERI = {
@@ -562,6 +581,8 @@
     if (acikti && g && g.id === acikti && !g.bitti && !Q) gorevBasla();
     acikti = null;
   }, 300);
+  window.sfFixG = () => +S.grade || 0;   // telafi.js güçlendirme turunu seçili sınıfa sınırlar
+  window.sfGradeOf = gradeOf;
   window.safari = { gorevBasla, secim, kartBilgi, ilkAcilis, aktif, veliOzet };
   // Modül, ilk ana sayfa çizildikten sonra yükleniyor: bir kez kendimiz bağlanalım
   try { carkSessiz(); } catch (e) {}

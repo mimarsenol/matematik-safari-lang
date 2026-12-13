@@ -17,6 +17,13 @@
     return Object.entries(W()).map(([k, v]) => { const [id, d] = k.split(':'), i = idx(id); return i < 0 ? null : { k, i, t: TOPICS[i], d: +d, s: v.s, m: v.m }; })
       .filter(Boolean).sort((a, b) => b.m - a.m || a.i - b.i);
   }
+  // Güçlendirme turu: yalnız seçili sınıfın zayıf noktaları (safari.js açıksa); hiç yoksa tümü
+  function fixList() {
+    const L = weakList(), G = window.sfFixG ? window.sfFixG() : 0;
+    if (!G || !window.sfGradeOf) return L;
+    const F = L.filter(x => window.sfGradeOf(x.t) === G);
+    return F.length ? F : L;
+  }
 
   const css = document.createElement('style');
   css.textContent = `.weak{border:4px solid var(--pri);animation:glow 2s infinite}
@@ -43,7 +50,7 @@
   topicFor = function () {
     if (Q.forced) return Q.forced.ti;
     if (Q.mode === 'fix') {
-      const L = weakList(); let w = pick(L);
+      const L = fixList(); let w = pick(L);
       if (L.length > 1 && w.k === Q.lastKey) w = pick(L.filter(x => x.k !== Q.lastKey));
       Q.lastKey = w.k; Q.fixD = w.d; return w.i;
     }
@@ -55,7 +62,7 @@
   };
 
   nextQ = function () {
-    if (Q && Q.mode === 'fix' && !Q.forced && !weakList().length) return finish();
+    if (Q && Q.mode === 'fix' && !Q.forced && !fixList().length) return finish();
     const forced = !!(Q && Q.forced);
     _nextQ();
     if (!Q || !Q.cur) return;
@@ -68,7 +75,7 @@
   };
 
   outcome = function (ok, paint) {
-    const q = Q.cur, mode = Q.mode, firstTry = q.tries === 0, before = { p: Q.pts, c: Q.correct, f: Q.first };
+    const q = Q.cur, mode = Q.mode, firstTry = q.tries === 0;
     _outcome(ok, paint);
     const t = TOPICS[q.ti], key = t.id + ':' + q.d, w = W(), fbx = $('fbx'), nx = $('nx');
     const note = (cls, html) => { if (!fbx || mode === 'speed') return null; const el = document.createElement('div'); el.className = 'fb ' + cls; el.innerHTML = html; nx ? fbx.insertBefore(el, nx) : fbx.appendChild(el); return el; };
@@ -82,7 +89,6 @@
         else note('ok', T`<b class="t">${dotsOf(w[key].s)} Güçleniyorsun!</b>${NEED - w[key].s} doğru daha yaparsan bu oturumda tamamlarsın; sonra başka bir gün tekrar kontrol ederiz.`);
       } else note('hint', T`<b class="t">${dotsOf(w[key].s)}</b>Doğru! Ama ilk denemede ve ipucusuz yaparsan güçlenme sayılır.`);
     }
-    if (q.extra && q.done && Q) { Q.pts = before.p; Q.correct = before.c; Q.first = before.f; }
 
     if (!ok && q.done && mode !== 'speed' && Q) {
       let again = false;
@@ -98,7 +104,6 @@
   finish = function () {
     if (!Q) return;
     if (Q.mode === 'fix') return finishFix();
-    if (Q.extra) Q.total -= Q.extra;
     const m = Q.mastered || [], mode = Q.mode;
     _finish();
     const L = weakList(), first = view.firstElementChild; if (!first) return;

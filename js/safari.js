@@ -65,6 +65,7 @@
   .sfBtn2:focus-visible{outline:4px solid #1f4fa0;outline-offset:2px}
   .sfOn{font-size:14px;color:#6b5a3a;margin:8px 0 0;background:#fffaf0;border-radius:12px;padding:6px 10px}
   .sfGizli{display:none!important}
+  .sfSoz{margin:6px 0 8px;font-size:15px;line-height:1.4;color:#2d4a7a;background:#eef4ff;border-radius:12px;padding:8px 10px}
   .qtop .sfPuan{font-size:13px;white-space:nowrap;padding:4px 8px}
   @media (max-width:380px){.qtop .sfPuan{font-size:12px;padding:3px 6px}}
   .sfPilot{max-width:560px;margin:0 auto}
@@ -432,23 +433,30 @@
     const kocA = view.querySelector('.kocK .kocA'); const kocHTML = kocA ? `<div class="kocA">${kocA.innerHTML}</div>` : '<div class="sfAv" aria-hidden="true">🦁</div>';
     const el = document.createElement('section'); el.className = 'sfKart'; el.setAttribute('aria-labelledby', 'sfB');
     // Ana sayfada tek başlangıç: çarkın, koçun ve "devam et"in ayrı başlat düğmeleri ile güçlendirme kartı gizlenir (verileri aynen kalır)
-    view.querySelectorAll('.ckBtn:not(.sfCark), .goNext, .kocK:not(.kocSon), .card.weak').forEach(x => x.classList.add('sfGizli'));
+    // Koç Bilge'nin kendi kartı (tanışma, günlük plan, haftalık hedef, Koçum) tam boyutuyla en üstte kalır; görev kartı onun altına gelir.
+    // Yalnız geçmişi olmayan yeni kullanıcıda yanıltıcı "Kaldığım yerden devam et" gizlenir; diğer özellikler (çark, güçlendirme) yerinde.
+    const kocK = view.querySelector('.kocK:not(.kocSon)');
+    if (kocK && kocK !== hello.nextElementSibling) hello.after(kocK);
+    if (!S.son) view.querySelectorAll('.goNext').forEach(x => x.classList.add('sfGizli'));
+    if (kocK) { const ilk = kocK.querySelector('[data-k="ilk"]'); if (ilk && G) { ilk.textContent = '▶ Bugünkü göreve başla'; ilk.onclick = () => { sndTap && sndTap(); gorevBasla(); }; } }
+    const sozHTML = soz => kocK ? `<p class="sfSoz">💬 ${soz}</p>` : `<div class="sfKoc">${kocHTML}<span><b>Koç Bilge</b>${soz}</span></div>`;
+    const yerles = () => (kocK ? kocK.after(el) : hello.after(el));
     if (!G) {
-      el.innerHTML = `<div class="sfKoc">${kocHTML}<span><b>Koç Bilge</b>Sana uygun bugünkü görevi hazırlamam için sınıfını seçer misin?</span></div>
+      el.innerHTML = `${sozHTML('Sana uygun bugünkü görevi hazırlamam için sınıfını seçer misin?')}
         <button class="sfGo" id="sfGo">Sınıfımı seç</button>`;
-      hello.after(el); $('sfGo').onclick = sinifPenceresi; return;
+      yerles(); $('sfGo').onclick = sinifPenceresi; return;
     }
     const k = kartBilgi(G); if (!k) return;
     const tamam = k.sel.tur === 'tamam';
     const on = onkosul(G);
     el.innerHTML = `<div class="sfUst"><span>${G}. sınıf · Bugünkü Safari</span><button class="sfLink" id="sfSinif">Sınıfı değiştir</button></div>
-      <div class="sfKoc">${kocHTML}<span><b>Koç Bilge</b>${k.soz}</span></div>
+      ${sozHTML(k.soz)}
       <div class="sfGorev"><div class="sfGorsel" aria-hidden="true">${k.gorsel}</div><div><h2 id="sfB">${esc(k.baslik)}</h2><p>${esc(k.hedef)}</p><p class="sfYuk">${N} soru${k.g && !k.g.bitti && k.g.n ? ` · ${k.g.n}/${N} tamam` : ''}</p></div></div>
       ${tamam ? `<div class="sfTamam" role="status">✅ Bugünkü görev tamamlandı<small>${sonrakiMetin()}</small></div>
-        <div class="sfAlt"><button class="sfBtn2 ana" id="sfEk">📚 İstersen ek çalışma</button>${window.kocEkrani && S.koc && S.koc.tanisti ? '<button class="sfBtn2" id="sfKoc">📋 Koçum</button>' : ''}</div>`
-        : `<button class="sfGo" id="sfGo">${k.eylem} ▶</button>${window.kocEkrani && S.koc && S.koc.tanisti ? '<div class="sfAlt"><button class="sfBtn2" id="sfKoc">📋 Koçum</button></div>' : ''}`}
+        <div class="sfAlt"><button class="sfBtn2 ana" id="sfEk">📚 İstersen ek çalışma</button>${window.kocEkrani && S.koc && S.koc.tanisti && !kocK ? '<button class="sfBtn2" id="sfKoc">📋 Koçum</button>' : ''}</div>`
+        : `<button class="sfGo" id="sfGo">${k.eylem} ▶</button>${window.kocEkrani && S.koc && S.koc.tanisti && !kocK ? '<div class="sfAlt"><button class="sfBtn2" id="sfKoc">📋 Koçum</button></div>' : ''}`}
       ${on ? `<p class="sfOn">↩️ Önceki sınıftan öneri: <b>${esc(on.t.name)}</b> konusunda zorlanmıştın; bu konu ${G}. sınıf konularına temel oluyor. <button class="sfLink" id="sfOnk">Çalış</button></p>` : ''}`;
-    hello.after(el);
+    yerles();
     $('sfSinif').onclick = sinifPenceresi;
     if ($('sfGo')) $('sfGo').onclick = () => { sndTap && sndTap(); gorevBasla(); };
     if ($('sfEk')) $('sfEk').onclick = () => window.konuCalis ? window.konuCalis(G) : null;

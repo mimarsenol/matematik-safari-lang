@@ -58,7 +58,11 @@
   .sfGo:focus-visible,.sfLink:focus-visible,.sfPilot button:focus-visible,.sfHv:focus-visible{outline:4px solid #1f4fa0;outline-offset:2px}
   .sfTamam{background:#e9f9ee;border-radius:16px;padding:10px 12px;font-weight:800;color:#1d7a3e}
   .sfTamam small{display:block;font-weight:600;color:#3d6b4c;font-size:14px}
-  .sfAlt{display:flex;flex-wrap:wrap;gap:4px 10px;justify-content:center;margin-top:6px;font-size:14px}
+  .sfAlt{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}
+  .sfBtn2{flex:1 1 160px;min-height:50px;border-radius:18px;border:3px solid #ffb877;background:#fff7ef;color:#a4500c;font:inherit;font-size:17px;font-weight:900;cursor:pointer;box-shadow:0 4px 0 #ffd2a8;padding:8px 14px}
+  .sfBtn2:active{transform:translateY(2px);box-shadow:0 2px 0 #ffd2a8}
+  .sfBtn2.ana{background:linear-gradient(135deg,#3ec46d,#24a557);border-color:#24a557;color:#fff;box-shadow:0 4px 0 #1b7f43}
+  .sfBtn2:focus-visible{outline:4px solid #1f4fa0;outline-offset:2px}
   .sfOn{font-size:14px;color:#6b5a3a;margin:8px 0 0;background:#fffaf0;border-radius:12px;padding:6px 10px}
   .sfGizli{display:none!important}
   .qtop .sfPuan{font-size:13px;white-space:nowrap;padding:4px 8px}
@@ -420,8 +424,8 @@
       <div class="sfKoc">${kocHTML}<span><b>Koç Bilge</b>${k.soz}</span></div>
       <div class="sfGorev"><div class="sfGorsel" aria-hidden="true">${k.gorsel}</div><div><h2 id="sfB">${esc(k.baslik)}</h2><p>${esc(k.hedef)}</p><p class="sfYuk">${N} soru${k.g && !k.g.bitti && k.g.n ? ` · ${k.g.n}/${N} tamam` : ''}</p></div></div>
       ${tamam ? `<div class="sfTamam" role="status">✅ Bugünkü görev tamamlandı<small>${sonrakiMetin()}</small></div>
-        <div class="sfAlt"><button class="sfLink" id="sfEk">İstersen ek çalışma</button>${window.kocEkrani && S.koc && S.koc.tanisti ? '<button class="sfLink" id="sfKoc">📋 Koçum</button>' : ''}</div>`
-        : `<button class="sfGo" id="sfGo">${k.eylem} ▶</button>${window.kocEkrani && S.koc && S.koc.tanisti ? '<div class="sfAlt"><button class="sfLink" id="sfKoc">📋 Koçum</button></div>' : ''}`}
+        <div class="sfAlt"><button class="sfBtn2 ana" id="sfEk">📚 İstersen ek çalışma</button>${window.kocEkrani && S.koc && S.koc.tanisti ? '<button class="sfBtn2" id="sfKoc">📋 Koçum</button>' : ''}</div>`
+        : `<button class="sfGo" id="sfGo">${k.eylem} ▶</button>${window.kocEkrani && S.koc && S.koc.tanisti ? '<div class="sfAlt"><button class="sfBtn2" id="sfKoc">📋 Koçum</button></div>' : ''}`}
       ${on ? `<p class="sfOn">↩️ Önceki sınıftan öneri: <b>${esc(on.t.name)}</b> konusunda zorlanmıştın; bu konu ${G}. sınıf konularına temel oluyor. <button class="sfLink" id="sfOnk">Çalış</button></p>` : ''}`;
     hello.after(el);
     $('sfSinif').onclick = sinifPenceresi;

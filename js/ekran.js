@@ -369,29 +369,41 @@
   const FIT_SEL = '.qtop,.lesson,.res,.narr';
   let raf = 0;
   function fit() { cancelAnimationFrame(raf); raf = requestAnimationFrame(doFit); }
-  function doFit() {
+  // Sığmayan ekran kaydığı için: yeni soru/ders sayfası baştan açılır, yeni çıkan ipucu görünür yere gelir
+  let sonEkran = '', sonIpucu = '';
+  function yerles() {
+    const b = view.querySelector('.qtext,.lesson h3'), k = b ? (view.querySelector('.qtop') || b).textContent + b.textContent : '';
+    if (k && k !== sonEkran) window.scrollTo(0, 0);
+    sonEkran = k;
+    const f = view.querySelector('#fbx .fb.hint'), i = f ? f.textContent : '';
+    if (i && i !== sonIpucu) f.scrollIntoView({ block: 'nearest' });
+    sonIpucu = i;
+  }
+  function doFit() { sigdir(); yerles(); }
+  function sigdir() {
     const focus = !!view.querySelector('.qtop,.lesson');
     document.body.classList.toggle('focus', focus);
     view.classList.toggle('teach-on', !!view.querySelector('.teach'));
-    view.style.zoom = '';
+    view.style.zoom = ''; document.body.classList.remove('sik');
     if (!view.querySelector(FIT_SEL)) return;
-    const top = $('top') ? $('top').offsetHeight : 0, bar = focus ? 0 : nav.offsetHeight;
-    const avail = window.innerHeight - top - bar - 10, need = view.scrollHeight;
-    if (need > avail) view.style.zoom = String(Math.max(.62, Math.floor(avail / need * 100) / 100));
-  }
-  function fitSheet() {
-    const sh = $('sheet'); if (!sh) return;
-    sh.style.zoom = ''; sh.style.maxHeight = '';
-    const max = window.innerHeight * .92;
-    if (sh.scrollHeight > max) {
-      const k = Math.max(.65, Math.floor(max / sh.scrollHeight * 100) / 100);
-      // zoom, max-height'ı da küçültür: kutu ekranın %92'sini kullansın, kalan kısım kaydırılsın (yatay ekran)
-      sh.style.zoom = String(k); sh.style.maxHeight = Math.floor(max / k) + 'px';
-    }
-  }
+    const avail = () => window.innerHeight - ($('top') ? $('top').offsetHeight : 0) - (focus ? 0 : nav.offsetHeight) - 4;
+    // İçeriğin gerçek boyu (view, boş kalsa da ekranı doldurur; scrollHeight bu yüzden yanıltır)
+    const need = () => { const t = view.getBoundingClientRect().top; let b = t; for (const c of view.children) if (c.offsetHeight) b = Math.max(b, c.getBoundingClientRect().bottom); return b - t + 8; };
+    if (need() <= avail()) return;
+    document.body.classList.add('sik');                    // 1) önce boşluklar ve süsler küçülür (boyut.js)
+    const k = avail() / need();
+    if (k < 1 && k >= .85) view.style.zoom = String(Math.floor(k * 100) / 100);   // 2) azıcık taşıyorsa yazı en çok %15 küçülür
+  }                                                        // 3) yine sığmıyorsa okunur boyda kalır, sayfa kayar
+  // Pencereler küçültülmez (hepsi aynı genişlik ve yazı boyunda); uzun olan kendi içinde kayar
+  const _openModal = openModal;
+  const baslik = () => { const h = $('sheet').querySelector('h1,h2,h3'); return $('modal').classList.contains('hidden') || !h ? '' : h.textContent; };
+  openModal = function () {
+    const once = baslik(), yer = $('sheet').scrollTop, r = _openModal.apply(this, arguments);
+    $('sheet').scrollTop = once && once === baslik() ? yer : 0;      // aynı pencere tazelenince yerinde kalır, yeni pencere baştan açılır
+    return r;
+  };
   new MutationObserver(fit).observe(view, { childList: true, subtree: true });
-  new MutationObserver(() => requestAnimationFrame(fitSheet)).observe($('sheet'), { childList: true, subtree: true });
-  window.addEventListener('resize', () => { fit(); fitSheet(); });
+  window.addEventListener('resize', fit);
   // Haritadan başka ekrana geçişlerde menüde doğru düğme yansın
   const wrapNav = (name, key) => { const f = window[name]; if (typeof f !== 'function') return; window[name] = function () { const r = f.apply(this, arguments); active = key; paintNav(); return r; }; };
   wrapNav('zoo', 'zoo'); wrapNav('gelisim', 'gel');

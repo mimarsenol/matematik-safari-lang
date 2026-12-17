@@ -98,6 +98,7 @@
   // ---------------------------------------------------------------- ilerlemeyi say
   const _finish = finish;
   finish = function () { const had = !!Q; const r = _finish.apply(this, arguments); if (had && L.on) { sess().rounds++; store(); check(); } return r; };
+  window.kilitTur = () => { if (L.on) { sess().rounds++; store(); check(); } };   // finish() kullanmayan turlar (Çöl Safarisi)
   setInterval(() => {
     if (!L.on || document.visibilityState !== 'visible') return;
     if (!view.querySelector('.qtop,.lesson')) return;          // sadece ders ve soru ekranındaki süre sayılır

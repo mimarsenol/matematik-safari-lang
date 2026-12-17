@@ -17,7 +17,8 @@
   const has = s => !!view.querySelector(s);
   function detect() {
     let h = null;
-    if (has('.zb')) h = 'zebra';
+    if (has('.colv')) h = 'col';
+    else if (has('.zb')) h = 'zebra';
     else if (has('#kcGrid')) h = 'konu-calis';
     else if (has('#bzGrid')) h = 'bahce';
     else if (has('#lbList')) h = 'kupa';
@@ -35,6 +36,7 @@
     const h = String(hash || '').replace(/^#/, '');
     try {
       if (h === 'zebra' && window.zebraGorev) return window.zebraGorev();
+      if (h === 'col' && window.colSafarisi) return window.colSafarisi();
       if (h === 'konu-calis' && window.konuCalis) return window.konuCalis();
       if (h === 'bahce' && window.bahce) return window.bahce();
       if (h === 'kupa' && $('btnLb')) return $('btnLb').click();
@@ -50,5 +52,7 @@
   }
   // Buluttan kayıt gelince (hesap.js) ana sayfaya değil, açık olan ekrana dön
   window.yolYenile = () => go(location.hash);
-  if (location.hash.length > 1) setTimeout(() => go(location.hash), 30);
+  // Adres şimdi saklanır: 30 ms içinde yüklenen modüller ana sayfayı değiştirirse detect() adresi silebiliyor
+  const ilk = location.hash;
+  if (ilk.length > 1) setTimeout(() => go(ilk), 30);
 })();

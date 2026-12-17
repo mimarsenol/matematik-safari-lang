@@ -68,7 +68,7 @@
     #view:has(.bolgeler) .ikincil button{min-height:76px}
   }
   .gradeNav button.on{outline:4px solid #ff8a3d;outline-offset:-2px}
-  body.ilkOnce #online,body.ilkOnce #totals,body.ilkOnce .hello p,body.ilkOnce .hello .goal{display:none!important}
+  body.ilkOnce .hello p:not(#online):not(#totals),body.ilkOnce .hello .goal{display:none!important}
   .sinifSec{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
   .sinifSec button{min-height:64px;border-radius:18px;border:3px solid var(--line);background:#fff;font:inherit;font-size:26px;font-weight:900;cursor:pointer}
   .sinifSec button small{display:block;font-size:12px;font-weight:700;color:var(--muted)}

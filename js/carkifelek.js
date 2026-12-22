@@ -88,6 +88,7 @@
       void svg.getBoundingClientRect(); svg.style.transform = `rotate(${son}deg)`;   // rAF arka planda çalışmayabilir; reflow sonrası doğrudan ver
       let tik = 0; const ses = setInterval(() => { if (++tik > 22) return clearInterval(ses); if (tik % 2) sndTap && sndTap(); }, 150);
       setTimeout(() => {
+        if (!b.isConnected) return;             // dönerken kapatılıp başka pencere açıldı; ödül düğmede bekliyor
         sndWin && sndWin(); confetti && confetti(['⭐', '🎉', '🎡']);
         b.outerHTML = `<div class="ckSonuc">⭐ ${c.odul} puan çıktı!</div><p class="muted" style="text-align:center;margin:4px 0">Puanı almak için bir soru çöz.</p><button class="btn green" id="ckSoru">✏️ Soruya geç</button>`;
         $('ckSonra').remove();
@@ -122,9 +123,12 @@
     });
   }
 
-  function kazan(c) {
-    const p = c.odul || 0;
-    S.xp += p; c.kazandi = p; c.odul = 0; c.bitti = 1; save();
+  function kazan(eski) {
+    const p = eski.odul || 0, c = st();       // soru açıkken bulut kaydı yüklenmiş olabilir: güncel kaydı işaretle
+    if (c.bitti) { closeModal(); yenile(); return; }
+    S.xp = (S.xp || 0) + p; c.cevrildi = 1; c.kazandi = p; c.odul = 0; c.bitti = 1;
+    S.hist = S.hist || {}; const h = S.hist[today()] || (S.hist[today()] = { x: 0, q: 0, c: 0 }); h.x += p;   // Gelişimim: günün puanı
+    save(); topbar();                         // üstteki ⭐ sayacı pencere kapanmadan yenilensin
     sndWin && sndWin(); confetti && confetti(['⭐', '🌟', '🎉', '🦁']);
     openModal(`<div class="head"><div class="big">🎉</div><h2>Tebrikler!</h2><p><b>⭐ ${p} puan</b> kazandın.</p><p class="muted">Yarın çark yeniden dönecek.</p></div>
       <button class="btn" id="ckTamam">Harika!</button>`);
@@ -157,6 +161,9 @@
       clearInterval(bekle); ac();
     }, 1500);
   }
+
+  // Pencere dışına dokunarak kapatınca da ana sayfa (puan, seviye, çark düğmesi) yenilensin
+  $('modal').addEventListener('click', e => { if (e.target.id === 'modal' && $('sheet').querySelector('.ckWrap,.ckCev,#ckTamam')) yenile(); });
 
   const _home = home;
   home = function () { const r = _home.apply(this, arguments); try { dugme(); setTimeout(otomatik, 2500); } catch (e) { console.warn('cark', e); } return r; };

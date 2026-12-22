@@ -1,0 +1,89 @@
+/* Yalnız İngilizceye özgü parçalar; geri kalan her şey matematiğin style.css dosyasından gelir. */
+#yukle{display:none}
+html.bekle #app,html.bekle #modal,html.bekle #nav{visibility:hidden}
+html.bekle #yukle{display:block;position:fixed;inset:40% 0 auto;text-align:center;font-size:22px;font-weight:700}
+/* resimler */
+.emj{line-height:1.1}
+.rsm{width:1.25em;height:1.25em;vertical-align:-.2em}
+.rsm.byr{width:1.5em;height:1em;border:1px solid #cfcad8;border-radius:4px;vertical-align:-.12em}
+.rnk{display:inline-block;width:1.1em;height:1.1em;border-radius:.25em;border:3px solid #cfcad8;vertical-align:-.2em}
+.tkv{display:inline-flex;gap:3px;vertical-align:middle}
+.tkv i{font-style:normal;font-weight:800;font-size:14px;width:20px;height:30px;border-radius:6px;background:#eceaf2;color:#6d6879;display:grid;place-items:center}
+.tkv i.on{background:var(--bad);color:#fff}
+.ingR{font-size:clamp(60px,15vh,104px);line-height:1.1}
+.ingR .tkv i{width:34px;height:46px;font-size:20px}
+.choice .emj,.choice .rsm,.choice .rnk{font-size:44px}
+.choice>[lang=en]{overflow-wrap:anywhere;line-height:1.2}
+.choices.uzun{grid-template-columns:1fr}.choices.uzun .choice{font-size:20px;padding:10px 12px}
+.choices.uc{grid-template-columns:repeat(3,1fr)}
+/* dinleme düğmeleri */
+.ingS{display:inline-flex;align-items:center;gap:10px;justify-content:center;vertical-align:middle}
+.ingB{width:72px;height:72px;border-radius:50%;background:var(--blue);color:#fff;font-size:32px;box-shadow:0 5px 0 #1f64cc;display:inline-grid;place-items:center;flex:none}
+.ingB.kc{width:50px;height:50px;font-size:24px;background:#fff;box-shadow:0 4px 0 var(--line);border:2px solid var(--line)}
+.ingB:active{transform:translateY(3px)}
+.ingB:focus-visible,.ingK:focus-visible,.ingG button:focus-visible{outline:4px solid #1f4fa0;outline-offset:2px}
+.it .ingB,.fb .ingB{width:46px;height:46px;font-size:21px}
+/* ders tahtası */
+.ingKs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:4px 14px;margin:4px 0}
+.ingK{cursor:pointer;display:block;text-align:left;padding:4px 0;min-height:44px;line-height:1.25}
+.ingK>.nosay:first-child{display:inline-block;min-width:1.7em;text-align:center}
+.ingTr{margin-top:8px;font-size:.8em}
+.ingTr summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:800;color:#0b6b2f}
+/* konu penceresi */
+.ingG{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0}
+.ingG button{display:flex;align-items:center;gap:8px;min-height:58px;padding:6px 10px;border-radius:16px;border:3px solid var(--line);background:#fff;font-weight:800;font-size:16px;text-align:left;line-height:1.15}
+.ingG button b{font-size:26px;font-weight:400}
+.ingG button small{display:block;font-size:13px;color:var(--muted)}
+.ingG button.y{border-color:#9fe3bd;background:var(--okbg)}
+.kzl{list-style:none;padding:0;margin:8px 0;display:grid;gap:6px;font-size:16px}
+.kzl li{background:#fff8ea;border-radius:12px;padding:8px 10px}
+/* haritada ünitenin Türkçesi */
+.ingAlt{display:block;font-weight:600;font-size:12.5px;color:var(--muted);line-height:1.2}
+/* beceri turu */
+.or{display:flex;flex-direction:column;align-items:center;gap:10px}
+.or .en{font-size:clamp(26px,6vw,36px);font-weight:800;line-height:1.15;overflow-wrap:anywhere}
+.or .en.uz{font-size:clamp(21px,4.6vw,27px)}
+.or .def{font-size:19px;background:#fff8ea;border-radius:14px;padding:8px 14px}
+.or .trk{color:var(--muted);font-size:18px}
+.or .choices{width:100%;margin-top:2px}
+.or h2{margin:0}
+.or .kap{font-size:19px;background:#fff8ea;border-radius:16px;padding:12px 14px;text-align:left;width:100%;line-height:1.5}
+.say small{display:block;color:var(--muted);font-size:14px}
+.prc{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:58px;width:100%}
+.prc.ust{background:#fffdf8;border:4px dashed #e4dccd;border-radius:18px;padding:8px}
+.prc button{background:#fff;border:3px solid var(--line);border-radius:14px;box-shadow:0 3px 0 var(--line);min-height:48px;min-width:48px;padding:6px 14px;font-size:21px;font-weight:700}
+.prc button[disabled]{opacity:.25}
+.hik{width:100%;display:grid;gap:7px}
+.hik button{display:flex;gap:8px;text-align:left;border-radius:14px;padding:8px 12px;background:#fff8ea;font-size:19px;min-height:44px}
+.hik button.on{background:#ffe9a8}
+.hik b{color:#1f5fc4;flex:none}
+.knb{display:flex;gap:10px;align-items:flex-end;width:100%;text-align:left}
+.knb .bl{background:#fff8ea;border-radius:18px 18px 18px 4px;padding:10px 14px;font-size:21px;font-weight:700}
+.knb.sg{flex-direction:row-reverse}.knb.sg .bl{background:#e3efff;border-radius:18px 18px 4px 18px}
+.knb .av{font-size:42px;line-height:1;flex:none}
+.sayac{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;font-size:36px;font-weight:800;background:#fff;border:7px solid var(--yellow)}
+.sayac.dn{animation:sayacDn 1s infinite}
+@keyframes sayacDn{50%{transform:scale(1.08)}}
+.srt{width:100%;text-align:left}.srt p{font-size:20px;font-weight:700;margin:6px 0}
+.srt select{font:inherit;font-weight:800;color:#1f5fc4;padding:6px 8px;border-radius:12px;border:2px solid var(--blue);background:#fff;min-height:44px;max-width:100%}
+.or textarea{width:100%;font:inherit;font-size:20px;border:3px solid var(--line);border-radius:16px;padding:10px 14px;min-height:110px;resize:vertical;background:#fff;color:inherit;user-select:text;-webkit-user-select:text}
+/* kelimelerim */
+.kel{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));margin:8px 0}
+.kel button{background:#fff;border:3px solid var(--line);border-radius:18px;padding:8px 6px;min-height:122px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-weight:800;font-size:17px;line-height:1.15;overflow-wrap:anywhere;box-shadow:0 4px 0 var(--line)}
+.kel button.y{border-color:#9fe3bd}.kel .emj,.kel .rsm,.kel .rnk{font-size:36px}
+.kel small{font-weight:600;font-size:14px;color:var(--muted);min-height:1.2em}
+.kel i{font-style:normal;font-size:11px;letter-spacing:1px}
+@media (min-width:1000px){#app:has(.kel){max-width:min(1240px,96vw)}}
+/* oyunlar */
+.oybal .emj{font-size:34px}.oybal .rsm,.oybal .rnk{font-size:38px}
+.oych button:has(.ingO){font-size:clamp(17px,4.6vw,26px);overflow-wrap:anywhere}
+.oyhalf .bt button:has(.ingO){font-size:clamp(16px,4.4vw,22px);overflow-wrap:anywhere;line-height:1.1}
+.oyq .ingR{font-size:64px}
+.yap{display:flex;flex-wrap:wrap;gap:12px 10px;justify-content:center;padding:52px 4px 10px;position:relative}
+.yap button{min-height:58px;min-width:62px;padding:8px 16px;border-radius:50% 50% 46% 46%/60% 60% 40% 40%;background:#8fd694;border:4px solid #4fa85a;font-size:20px;font-weight:800;box-shadow:0 5px 0 #3b8746}
+.yap button.ok{background:#fff3b0;border-color:#e8b93a;box-shadow:0 5px 0 #c99a1e}
+.yap button.bad{background:var(--badbg);border-color:var(--bad)}
+.yap .cek{position:absolute;font-size:38px;line-height:1;transition:left .4s,top .4s;pointer-events:none;z-index:2}
+.yapC{min-height:44px;font-size:24px;font-weight:800;text-align:center}
+@media (max-height:640px){.ingR{font-size:52px}.ingB{width:56px;height:56px;font-size:25px}.choice .emj,.choice .rsm{font-size:34px}}
+@media (prefers-reduced-motion:reduce){.sayac.dn{animation:none}.yap .cek{transition:none}}

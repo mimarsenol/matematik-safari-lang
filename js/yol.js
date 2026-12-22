@@ -45,7 +45,7 @@
       if (h === 'oyunlar' && window.oyunParki) return window.oyunParki();
       if (h.startsWith('konu-')) {
         const i = TOPICS.findIndex(t => t.id === h.slice(5));
-        if (i >= 0 && (typeof unlocked !== 'function' || unlocked(i))) { lastTi = i; return lesson(i, 0); }
+        if (i >= 0) { lastTi = i; return lesson(i, 0); }   // konu sayfalarından (/konu/…) gelen herkes derse girebilsin; sıra kilidi yalnız haritada
       }
     } catch (e) { console.warn('yol', e); }
     home();

@@ -486,7 +486,15 @@
   }
 
   // ---------------------------------------------------------------- ilk açılış: tek adım
+  // Konu sayfasından (/konu/…, /carpim-tablosu) gelen yeni ziyaretçi önce aradığı dersi görsün; sınıf sorusu ana sayfaya dönünce sorulur
+  let dogrudan = /^#(konu-(?!calis$).+|carpim$)/.test(location.hash) ? 1 : 0;   // 1: ders bekleniyor · 2: derste · 0: normal akış
+  new MutationObserver(() => {
+    if (!dogrudan) return;
+    if (view.querySelector('#ln, .lesson, .qtop, .ctlv, .ctq')) dogrudan = 2;
+    else if (dogrudan === 2 && view.querySelector('.hello')) { dogrudan = 0; if (!S.welcomed) setTimeout(ilkAcilis, 0); }
+  }).observe(view, { childList: true });
   function ilkAcilis() {
+    if (dogrudan) { if (document.querySelector('#sheet .sinifSec')) closeModal(); return; }
     stopTimer && stopTimer(); Q = null;
     openModal(`<div class="head"><div class="big" aria-hidden="true">🦓🦁🐊</div><h2>Kaçıncı sınıftasın?</h2>
       <p class="muted">Sana uygun bugünkü görevi hazırlayalım. Sonra istediğin zaman değiştirebilirsin.</p></div>

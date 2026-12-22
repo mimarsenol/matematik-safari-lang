@@ -96,7 +96,7 @@
     const ciz = () => {
       openModal(`<div class="head"><div class="big" aria-hidden="true">🦓🦁🐧</div><h2>${T('Merhaba! Kaçıncı sınıftasın?')}</h2>
         <p class="muted">${T('Sınıfına kadar olan bütün konular açık olacak, en baştan başlamak zorunda değilsin. Sonra istediğin zaman değiştirebilirsin.')}</p></div>
-        <div class="sinifSec" role="group" aria-label="${T('Sınıf seç')}">${[1, 2, 3, 4, 5, 6, 7, 8].map(n => `<button data-g="${n}" class="${g === n ? 'on' : ''}" aria-pressed="${g === n}">${n}<small>${T('sınıf')}</small></button>`).join('')}</div>
+        <div class="sinifSec" role="group" aria-label="${T('Sınıf seç')}">${(window.DERS && DERS.siniflar || [1, 2, 3, 4, 5, 6, 7, 8]).map(n => `<button data-g="${n}" class="${g === n ? 'on' : ''}" aria-pressed="${g === n}">${n}<small>${T('sınıf')}</small></button>`).join('')}</div>
         <button class="btn green" id="kOyna" style="font-size:20px">▶ ${T('İlk görevimi oyna')}</button>
         <button class="btn ghost" id="kAtla">${g ? T('Haritayı keşfet') : T('Sınıfı atla, örnek görevle başla')}</button>
         <button class="btn ghost" id="kGiris" style="font-size:15px">👤 ${T('Hesabım var, giriş yap')}</button>`);
@@ -156,7 +156,7 @@
     const carpim = !window.DERS && g >= 2 && g <= 5;
     view.innerHTML = `<div class="card"><h2 style="margin:0">📚 ${T('Konu Çalış')}</h2>
       <p class="muted" style="margin:4px 0">${T('İstediğin konuyu doğrudan alıştır. Macerada önerilen sıra korunur ama burada kilit yok. Kazandığın yıldızlar haritada da sayılır; aynı konuyu tekrar çalışmak yıldızı ikinci kez vermez.')}</p>
-      <div class="sinifSec" id="kcGrid" role="group" aria-label="${T('Sınıf')}">${[1, 2, 3, 4, 5, 6, 7, 8].map(n => `<button data-g="${n}" class="${n === g ? 'on' : ''}" aria-pressed="${n === g}">${n}<small>${T('sınıf')}</small></button>`).join('')}</div>
+      <div class="sinifSec" id="kcGrid" role="group" aria-label="${T('Sınıf')}">${(window.DERS && DERS.siniflar || [1, 2, 3, 4, 5, 6, 7, 8]).map(n => `<button data-g="${n}" class="${n === g ? 'on' : ''}" aria-pressed="${n === g}">${n}<small>${T('sınıf')}</small></button>`).join('')}</div>
       <div class="kcList">
         ${carpim ? `<button data-ct="1"><b>✖️</b><span>${T('Çarpım tabloları (×1–×10)')}<small>${T('Zebra Çizgi · istediğin tabloyu seç, kilitliyse önerilen önkoşulu görürsün')}</small></span><em>▶</em></button>` : ''}
         ${list.map(({ t, i }) => { const st = S.stars[t.id] || 0, lock = !unlocked(i);
@@ -270,7 +270,7 @@
       const h3 = gn.querySelector('h3'); if (h3) h3.textContent = T('📚 Sınıfa git');
       const first = view.querySelector('.bolgeler') || view.querySelector('section.region'); if (first) first.before(gn);
       const say = g => TOPICS.filter(t => gradeOf(t) === g).length;
-      gn.querySelector('.gn').innerHTML = [1, 2, 3, 4, 5, 6, 7, 8].map(g => { const r = REGIONS[sinifBolge(g)] || {};
+      gn.querySelector('.gn').innerHTML = (window.DERS && DERS.siniflar || [1, 2, 3, 4, 5, 6, 7, 8]).map(g => { const r = REGIONS[sinifBolge(g)] || {};
         return `<button data-g="${g}" class="${g === G ? 'on' : ''}" style="background:${r.bg || '#fff'}"><b>${r.emoji || '📘'}</b><span><strong>${T`${g}. Sınıf`}</strong><small>${T`${say(g)} konu`}</small></span></button>`; }).join('');
       gn.querySelectorAll('[data-g]').forEach(b => b.onclick = () => {
         sndTap && sndTap(); S.grade = +b.dataset.g; S.gradeR = sinifBolge(S.grade); save(); home();
@@ -299,7 +299,7 @@
     S.sinifSoruldu = 1; save();
     openModal(`<div class="head"><div class="big" aria-hidden="true">🎒</div><h2>${T('Kaçıncı sınıftasın?')}</h2>
       <p class="muted">${T('Sınıfına kadar olan bütün konuları senin için açalım. En baştan başlamak zorunda değilsin!')}</p></div>
-      <div class="sinifSec" role="group" aria-label="${T('Sınıf seç')}">${[1, 2, 3, 4, 5, 6, 7, 8].map(n => `<button data-g="${n}">${n}<small>${T('sınıf')}</small></button>`).join('')}</div>
+      <div class="sinifSec" role="group" aria-label="${T('Sınıf seç')}">${(window.DERS && DERS.siniflar || [1, 2, 3, 4, 5, 6, 7, 8]).map(n => `<button data-g="${n}">${n}<small>${T('sınıf')}</small></button>`).join('')}</div>
       <button class="btn ghost" id="ssGec">${T('Şimdilik geç')}</button>`);
     document.querySelectorAll('.sinifSec button').forEach(b => b.onclick = () => {
       sndTap && sndTap(); S.grade = +b.dataset.g; S.gradeR = sinifBolge(S.grade); acikSinif(); save(); closeModal(); home();

@@ -191,8 +191,8 @@
     const ds = (SV.duello || []);
     if (ds.length) {
       h += `<div class="bilS">⚔️ Düellolar</div>` + ds.slice(0, 8).map(d => {
-        const t = topicOf(d.konu), ing = /^ing\d/.test(d.konu), kad = t ? `${t.emoji} ${esc(t.name)}` : ing ? '🇬🇧 İngilizce dersi' : '🔢 Matematik dersi';
-        if (!d.cevap && d.ben === 'davetli') return `<div class="bilK yeni"><b>⚔️</b><div class="ic"><b>${esc(d.rakip)}</b> seni düelloya çağırdı!<small>${kad} · ${d.n} soru · ${zaman(d.t)}</small><div class="bt">${t ? `<button data-oyna="${d.id}">⚔️ Oyna</button>` : `<button data-ders="${ing ? '/safarix/ingilizce/' : '/?ders=mat'}">${ing ? 'İngilizceye' : 'Matematiğe'} geç ve oyna</button>`}</div></div></div>`;
+        const t = topicOf(d.konu), dk = (/^(ing|fen)\d/.exec(d.konu) || [])[1], kad = t ? `${t.emoji} ${esc(t.name)}` : dk === 'ing' ? '🇬🇧 İngilizce dersi' : dk === 'fen' ? '🔬 Fen dersi' : '🔢 Matematik dersi';
+        if (!d.cevap && d.ben === 'davetli') return `<div class="bilK yeni"><b>⚔️</b><div class="ic"><b>${esc(d.rakip)}</b> seni düelloya çağırdı!<small>${kad} · ${d.n} soru · ${zaman(d.t)}</small><div class="bt">${t ? `<button data-oyna="${d.id}">⚔️ Oyna</button>` : `<button data-ders="${dk ? '/safarix/' + { ing: 'ingilizce', fen: 'fen' }[dk] + '/' : '/?ders=mat'}">${{ ing: 'İngilizceye', fen: 'Fene' }[dk] || 'Matematiğe'} geç ve oyna</button>`}</div></div></div>`;
         if (!d.cevap) return `<div class="bilK"><b>⏳</b><div class="ic"><b>${esc(d.rakip)}</b> düellonu henüz oynamadı.<small>${kad} · senin puanın ${d.benim.d}/${d.n}</small></div></div>`;
         const s = sonucMetni(d);
         return `<div class="bilK ${d.yeni ? 'yeni' : ''}"><b>${s.e}</b><div class="ic"><b>${s.b}</b> · ${esc(d.rakip)}<small>${kad} · sen ${d.benim.d}/${d.n} (${sure(d.benim.ms)}) – o ${d.onun.d}/${d.n} (${sure(d.onun.ms)})</small>
@@ -291,7 +291,7 @@
     g = g || sinif();
     const list = TOPICS.filter(t => (GRADES[t.id] || 0) === g);
     openModal(`<div class="head"><div class="big">⚔️</div><h2>${esc(ad)} ile düello</h2><p class="muted">Bir konu seç. Önce sen ${DN} soruyu çöz; ${esc(ad)} aynı soruları çözünce kazananı bildirimlerde görürsünüz.</p></div>
-      <div class="sinifSec" id="dgS">${[1, 2, 3, 4, 5, 6, 7, 8].map(n => `<button data-g="${n}" class="${n === g ? 'on' : ''}" style="min-height:44px;font-size:18px">${n}<small>sınıf</small></button>`).join('')}</div>
+      <div class="sinifSec" id="dgS">${(window.DERS && DERS.siniflar || [1, 2, 3, 4, 5, 6, 7, 8]).map(n => `<button data-g="${n}" class="${n === g ? 'on' : ''}" style="min-height:44px;font-size:18px">${n}<small>sınıf</small></button>`).join('')}</div>
       <div class="kcList" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;max-height:42vh;overflow:auto">${list.map(t => `<button class="btn ghost" data-t="${t.id}" style="margin:0;font-size:15px;text-align:left">${t.emoji} ${esc(t.name)}</button>`).join('')}</div>
       <button class="btn ghost" onclick="closeModal()">Vazgeç</button>`);
     $('sheet').querySelectorAll('#dgS [data-g]').forEach(x => x.onclick = () => duelloKur(to, ad, +x.dataset.g));

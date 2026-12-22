@@ -42,6 +42,8 @@
 
   // ---------------------------------------------------------------- soru üretici (seviyeye göre)
   // Safarix dersleri kendi sorusunu verir (DERS.oyun): cevap yine sayıdır (sözcük no), ekranda yaz(v) ile gösterilir
+  // Ders bütün sınıfları kapsamıyorsa (fen 3–8) yalnız kendi seviyeleri görünür
+  const LVS = [1, 2, 3, 4].filter(k => !(window.DERS && DERS.siniflar) || DERS.siniflar.some(g => Math.ceil(g / 2) === k));
   const DO = window.DERS && DERS.oyun, yaz = v => DO ? DO.yaz(v) : sg(v);
   function gen(lv, oyun) {
     if (DO) return DO.gen(lv, oyun);
@@ -212,7 +214,7 @@
   function hub() {
     stopTimer(); G = null; Q = null; closeModal(); topbar();
     const d = D();
-    const lvBtns = [1, 2, 3, 4].map(k => `<button class="${d.lv === k ? 'on' : ''}" data-lv="${k}"><b>${LV[k].e}</b>${LV[k].n}</button>`).join('');
+    const lvBtns = LVS.map(k => `<button class="${d.lv === k ? 'on' : ''}" data-lv="${k}"><b>${LV[k].e}</b>${LV[k].n}</button>`).join('');
     const rk = (g) => {
       if (g === 'duel') { const u = d.duel; return (u.w1 || u.w2) ? T`🏆 ${esc(S.name)} ${u.w1 || 0} – ${u.w2 || 0} ${esc(u.p2 || T('Arkadaşım'))}` : T('Henüz oynanmadı'); }
       const b = best(g, d.lv);
@@ -499,7 +501,7 @@
   function duelSetup() {
     const u = D().duel, lv0 = D().lv;
     let l1 = u.lv1 || lv0, l2 = u.lv2 || lv0;
-    const lvs = (p, cur) => [1, 2, 3, 4].map(k => `<button class="${cur === k ? 'on' : ''}" data-p="${p}" data-lv="${k}"><b>${LV[k].e}</b>${LV[k].n}</button>`).join('');
+    const lvs = (p, cur) => LVS.map(k => `<button class="${cur === k ? 'on' : ''}" data-p="${p}" data-lv="${k}"><b>${LV[k].e}</b>${LV[k].n}</button>`).join('');
     const draw = () => {
       openModal(T`<div class="head"><div class="big">🦁⚔️🐯</div><h2>İki Kişilik Düello</h2>
         <p class="muted" style="font-size:15px">Telefonu aranıza masaya koyun. Herkes kendi tarafındaki soruları çözer; <b>${DU_WIN} doğruya</b> ilk ulaşan kazanır. Yanlış cevap 1 saniye dondurur ❄️</p></div>

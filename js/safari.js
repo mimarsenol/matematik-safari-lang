@@ -480,7 +480,7 @@
     const G = +S.grade || 0;
     openModal(`<div class="head"><div class="big" aria-hidden="true">🎒</div><h2>Kaçıncı sınıftasın?</h2>
       <p class="muted">Sınıf değişince eski ilerlemen silinmez.</p></div>
-      <div class="sinifSec" role="group" aria-label="Sınıf seç">${[1, 2, 3, 4, 5, 6, 7, 8].map(n => `<button data-g="${n}" class="${n === G ? 'on' : ''}" aria-pressed="${n === G}">${n}<small>sınıf</small></button>`).join('')}</div>
+      <div class="sinifSec" role="group" aria-label="Sınıf seç">${(window.DERS && DERS.siniflar || [1, 2, 3, 4, 5, 6, 7, 8]).map(n => `<button data-g="${n}" class="${n === G ? 'on' : ''}" aria-pressed="${n === G}">${n}<small>sınıf</small></button>`).join('')}</div>
       <button class="btn ghost" onclick="closeModal()">Kapat</button>`);
     document.querySelectorAll('#sheet .sinifSec button').forEach(b => b.onclick = () => { sndTap && sndTap(); yerlestir(+b.dataset.g); save(); closeModal(); home(); });
   }
@@ -498,7 +498,7 @@
     stopTimer && stopTimer(); Q = null;
     openModal(`<div class="head"><div class="big" aria-hidden="true">🦓🦁🐊</div><h2>Kaçıncı sınıftasın?</h2>
       <p class="muted">Sana uygun bugünkü görevi hazırlayalım. Sonra istediğin zaman değiştirebilirsin.</p></div>
-      <div class="sinifSec" role="group" aria-label="Sınıf seç">${[1, 2, 3, 4, 5, 6, 7, 8].map(n => `<button data-g="${n}">${n}<small>sınıf</small></button>`).join('')}</div>
+      <div class="sinifSec" role="group" aria-label="Sınıf seç">${(window.DERS && DERS.siniflar || [1, 2, 3, 4, 5, 6, 7, 8]).map(n => `<button data-g="${n}">${n}<small>sınıf</small></button>`).join('')}</div>
       <button class="btn ghost" id="ioOrnek">Örnek görevi dene</button>
       <div style="text-align:center"><button class="sfLink" id="ioGiris">Hesabım var, giriş yap</button></div>`);
     document.querySelectorAll('#sheet .sinifSec button').forEach(b => b.onclick = () => {

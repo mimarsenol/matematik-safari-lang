@@ -179,7 +179,7 @@
       ${sG ? sahne(sG, a ? a.r : []) : ''}
       <p style="margin:6px 0">${hy ? `<b>${hy.ad}</b> çölü geçip vahaya ulaşmak istiyor. Bildiğin her soru ona <b>su</b> ya da <b>yemek</b> kazandırır.` : 'Çölü geçecek hayvanını görmek için sınıfını seç.'}</p>
       <p class="muted" style="margin:0 0 6px;font-size:15px">${N} soru · kolaydan zora · her soruda tek hakkın var, ipucu yok. Bilmediğini geçebilirsin; amaç neyi bildiğini görmek.</p>
-      <div class="colG" role="group" aria-label="Sınıf seç">${[1, 2, 3, 4, 5, 6, 7, 8].map(n => `<button data-g="${n}" class="${n === sG ? 'on' : ''}" aria-pressed="${n === sG}" aria-label="${n}. sınıf">${n}</button>`).join('')}</div>
+      <div class="colG" role="group" aria-label="Sınıf seç">${(window.DERS && DERS.siniflar || [1, 2, 3, 4, 5, 6, 7, 8]).map(n => `<button data-g="${n}" class="${n === sG ? 'on' : ''}" aria-pressed="${n === sG}" aria-label="${n}. sınıf">${n}</button>`).join('')}</div>
       ${sonu ? `<p style="margin:4px 0;font-size:15px">Son yolculuk: <b>${sonu.c}/${N}</b> doğru</p>` : ''}
       ${sG ? `<button class="btn" id="colGo">${a && a.r.length ? `▶ ${a.r.length + 1}. sorudan devam et` : '▶ Yolculuğa başla'}</button>` : ''}
       ${a && a.r.length ? '<button class="btn ghost" id="colBas">Baştan başla</button>' : ''}</div>

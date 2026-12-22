@@ -15,9 +15,9 @@
   function dugme() {
     const A = window.SAFARIX_AYAR, hello = view.querySelector('.hello');
     if (!A || !hello || view.querySelector('.pfDug')) return;
-    const diger = A.dersler.filter(d => d.id !== 'mat').map(d => d.ad).join(', ');
+    const diger = A.dersler.filter(d => d.id !== ((window.DERS || {}).id || 'mat')).map(d => d.ad).join(', ');
     const b = document.createElement('button'); b.type = 'button'; b.className = 'pfDug';
-    b.innerHTML = `<i aria-hidden="true">🌍</i><span><b>${A.marka} Platformu</b>Yeni ders: ${diger}</span><em aria-hidden="true">▶</em>`;
+    b.innerHTML = `<i aria-hidden="true">🌍</i><span><b>${A.marka} Platformu</b>${window.DERS ? 'Diğer ders' : 'Yeni ders'}: ${diger}</span><em aria-hidden="true">▶</em>`;
     b.onclick = () => { try { window.sndTap && sndTap(); } catch (e) {} location.href = A.yol; };
     (view.querySelector('.sfKart') || view.querySelector('.kocK') || hello).after(b);
   }

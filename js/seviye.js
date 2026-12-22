@@ -11,7 +11,7 @@
    ========================================================= */
 (function () {
   const SV = [
-    { n: 1, min: 0, e: '🌱', ad: 'Kaşif', acik: ['🗺️ Macera haritası ve dersler', '📣 Safari Koçu', '🔁 Bugünkü Tekrar · 📚 Konu Çalış', '✖️ Çarpım Tablosu · 🦁 Bahçem', '📒 Hatalarım · 🐾 Hayvanlar'] },
+    { n: 1, min: 0, e: '🌱', ad: 'Kaşif', acik: ['🗺️ Macera haritası ve dersler', '📣 Safari Koçu', '🔁 Bugünkü Tekrar · 📚 Konu Çalış', T('✖️ Çarpım Tablosu') + ' · 🦁 Bahçem', '📒 Hatalarım · 🐾 Hayvanlar'] },
     { n: 2, min: 1000, e: '🧭', ad: 'Gezgin', acik: ['🎮 Oyun Parkı', '🎲 Karışık Tekrar', '📈 Gelişimim'] },
     { n: 3, min: 5000, e: '🦁', ad: 'Safari Ustası', acik: ['🏆 Kupa: sıralama ve düellolar', '🏅 Safari Olimpiyatları ve bildirimler', '💌 Arkadaşlarına öner'] },
   ];

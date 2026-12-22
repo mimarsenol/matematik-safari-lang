@@ -37,7 +37,7 @@
     window.scrollTo(0, 0);
     let j;
     try {
-      const r = await fetch('/api/leaderboard?scope=' + scope, { headers: A ? { authorization: 'Bearer ' + A.token } : {} });
+      const r = await fetch('/api/leaderboard?scope=' + scope + (window.DERS ? '&ders=' + DERS.id : ''), { headers: A ? { authorization: 'Bearer ' + A.token } : {} });
       j = await r.json(); if (!r.ok) throw new Error(j.error);
     } catch (e) { const l = $('lbList'); if (l) l.innerHTML = T('<div class="it">Liste şu an yüklenemedi. İnternetini kontrol edip tekrar dene.</div>'); return; }
     const list = $('lbList'), meBox = $('lbMe'); if (!list) return;

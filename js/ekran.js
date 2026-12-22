@@ -6,7 +6,7 @@
    4) Kolaydan zora: konu ilk kez açılınca önce ders; alıştırma en kolaydan başlar, art arda 3 ilk denemede
       doğru gelince bir basamak zorlaşır, hata gelince bir basamak kolaylaşır; ilk soru birlikte çözülür. */
 (function () {
-  const SITE = 'https://mathsafarix.com/';
+  const SITE = (window.DERS && DERS.adres) || 'https://mathsafarix.com/';
   // S hesap yüklenince/sıfırlanınca yeniden oluşturulur; 'learned' her erişimde garanti edilsin
   const LR = () => (S.learned && typeof S.learned === 'object') ? S.learned : (S.learned = {});
 
@@ -109,21 +109,21 @@
     x.fillStyle = '#fff'; x.beginPath(); x.roundRect ? x.roundRect(70, 150, 940, 760, 60) : x.rect(70, 150, 940, 760); x.fill();
     x.textAlign = 'center'; x.fillStyle = '#2d2a32';
     const F = (w, s) => `${w} ${s}px "Baloo 2","Segoe UI",system-ui,sans-serif`;
-    x.font = F(800, 64); x.fillText('Matematik Safarisi', 540, 110);
+    x.font = F(800, 64); x.fillText(T('Matematik Safarisi'), 540, 110);
     x.font = F(400, 190); x.fillText(o.emoji, 540, 370);
     x.font = F(800, 70); x.fillText(o.title, 540, 490, 880);
     if (o.stars != null) { x.font = F(400, 110); x.fillText('⭐'.repeat(o.stars) + '☆'.repeat(3 - o.stars), 540, 630); }
     x.font = F(700, 52); x.fillStyle = '#7c7686'; (o.lines || []).forEach((l, i) => x.fillText(l, 540, (o.stars != null ? 730 : 640) + i * 70, 880));
     x.fillStyle = '#ff8a3d'; x.beginPath(); x.roundRect ? x.roundRect(240, 950, 600, 90, 45) : x.rect(240, 950, 600, 90); x.fill();
-    x.fillStyle = '#fff'; x.font = F(800, 50); x.fillText('mathsafarix.com', 540, 1012);
+    x.fillStyle = '#fff'; x.font = F(800, 50); x.fillText(SITE.replace(/^https?:\/\/|\/$/g, ''), 540, 1012, 560);
     return new Promise(res => c.toBlob(b => res(b), 'image/png'));
   }
   async function share(text, o) {
-    const data = { title: 'Matematik Safarisi', text, url: SITE };
+    const data = { title: T('Matematik Safarisi'), text, url: SITE };
     try {
       if (o && navigator.canShare) {
         const b = await card(o);
-        const f = b && new File([b], 'matematik-safarisi.png', { type: 'image/png' });
+        const f = b && new File([b], window.DERS ? 'safarix.png' : 'matematik-safarisi.png', { type: 'image/png' });
         if (f && navigator.canShare({ files: [f] })) { await navigator.share({ ...data, text: text + ' ' + SITE, url: undefined, files: [f] }); return; }
       }
       if (navigator.share) { await navigator.share(data); return; }

@@ -94,7 +94,7 @@
       return;
     }
     let y = y0 || 0;
-    openModal(`<div class="head"><div class="big">✍️</div><h2>Math Safarix'i nasıl buldun?</h2></div>
+    openModal(`<div class="head"><div class="big">✍️</div><h2>${T('Math Safarix')}'i nasıl buldun?</h2></div>
       <div class="yrYil">${[1, 2, 3, 4, 5].map(i => `<button data-y="${i}">⭐</button>`).join('')}</div>
       <textarea id="yrM" class="yrM" rows="4" maxlength="300" placeholder="En çok neyi sevdin? Neyi daha iyi yapabiliriz?"></textarea>
       <p class="muted" style="font-size:13px;margin:4px 0">🔒 Adını, telefonunu, okulunu ya da adresini yazma. Yorumun kontrol edildikten sonra takma adınla görünür.</p>
@@ -131,7 +131,7 @@
   }
   function sor() {
     const s = st(); s.son = Date.now(); s.sor = (s.sor || 0) + 1; save();
-    openModal(`<div class="head"><div class="big">🦁💬</div><h2>Harika bir tur oldu!</h2><p>Math Safarix'i nasıl buluyorsun? Yıldızına dokun.</p></div>
+    openModal(`<div class="head"><div class="big">🦁💬</div><h2>Harika bir tur oldu!</h2><p>${T('Math Safarix')}'i nasıl buluyorsun? Yıldızına dokun.</p></div>
       <div class="yrYil">${[1, 2, 3, 4, 5].map(i => `<button data-y="${i}">⭐</button>`).join('')}</div>
       <button class="btn ghost" id="yrSonra">Şimdi değil</button>
       <button class="tvAsla" id="yrAsla">Bir daha sorma</button>`);

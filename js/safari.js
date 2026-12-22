@@ -34,7 +34,7 @@
   const aktif = () => { const G = +S.grade || 0; return G ? GS()[G] || null : null; };
   // Kaydı yaz ve gerçekten yazıldığını doğrula (kota dolu, gizli mod vb. durumunda yanlış güvence verme)
   function kaydetDogrula() {
-    try { const s = JSON.stringify(S); localStorage.setItem('matSafari_v1', s); return localStorage.getItem('matSafari_v1') === s; } catch (e) { return false; }
+    try { const s = JSON.stringify(S); localStorage.setItem(KEY, s); return localStorage.getItem(KEY) === s; } catch (e) { return false; }
   }
 
   // ---------------------------------------------------------------- stiller
@@ -505,7 +505,7 @@
       sndTap && sndTap(); yerlestir(+b.dataset.g); S.welcomed = true; S.sinifSoruldu = 1; save(); closeModal(); home();
       setTimeout(() => { const go = $('sfGo'); go && go.focus({ preventScroll: true }); }, 50);
     });
-    $('ioOrnek').onclick = () => { closeModal(); sayGiris(() => ilkAcilis(), true); };
+    $('ioOrnek').onclick = () => { closeModal(); (window.DERS && DERS.ornek || sayGiris)(() => ilkAcilis(), true); };
     $('ioGiris').onclick = () => { S.welcomed = true; save(); closeModal(); const b = $('btnAcc'); b && b.click(); };
     const f = document.querySelector('#sheet .sinifSec button'); f && f.focus({ preventScroll: true });
   }

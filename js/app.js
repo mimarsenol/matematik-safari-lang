@@ -480,7 +480,7 @@ const TOPICS = [
 // =========================================================
 //                      DURUM / KAYIT
 // =========================================================
-const KEY = 'matSafari_v1';
+const KEY = (window.DERS && DERS.kayit) || 'matSafari_v1';   // Safarix dersleri (İngilizce…) kendi kaydını kullanır
 const DEF = { name: '', xp: 0, stars: {}, best: {}, stats: {}, mistakes: [], streak: { last: '', count: 0 }, day: { date: '', rounds: 0 }, sound: true, unlockAll: false, welcomed: false };
 let S;
 try { S = Object.assign({}, DEF, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = { ...DEF }; }

@@ -12,6 +12,12 @@
   let A = null;
   try { A = JSON.parse(localStorage.getItem(AK) || 'null'); } catch (e) {}
   let last = '', lastSync = 0, busy = false, status = '';
+  // Safarix dersleri kendi tablosunda tutulur (/api/data?ders=…). O tablo henüz açılmadıysa sunucu { kapali } der: kayıt cihazda kalır.
+  const D1 = window.DERS || null, VERI = '/api/data' + (D1 ? '?ders=' + D1.id : '');
+  let kapali = false;
+  const govde = () => { if (!D1) return JSON.stringify({ state: S }); const { name, sahip, ...st } = S; return JSON.stringify({ state: st }); };   // derste oyuncu adı gönderilmez
+  // Buluttaki kaydın sahibi çıkmış ya da değişmişse bu cihazdaki kopya temizlenir: kardeşlerin kaydı karışmaz
+  if (D1 && S.sahip && (!A || A.user !== S.sahip)) { S = Object.assign({}, DEF, { welcomed: true }); fixName(); save(); }
 
   const hasProgress = st => !!st && ((st.xp || 0) > 0 || Object.keys(st.stars || {}).length > 0);
   async function api(path, opt = {}) {
@@ -27,8 +33,8 @@
   $('btnZoo').parentNode.prepend(chip);
   chip.onclick = () => { sndTap(); accModal(A ? 'me' : 'login'); };
   function paint() {
-    chip.textContent = !A ? '👤' : status === 'err' ? '☁️⚠️' : status === 'busy' ? '☁️⏳' : '☁️';
-    chip.title = A ? T`${A.user} · bulutta kayıtlı` : T('Giriş yap / hesap oluştur');
+    chip.textContent = !A ? '👤' : kapali ? '📱' : status === 'err' ? '☁️⚠️' : status === 'busy' ? '☁️⏳' : '☁️';
+    chip.title = A && kapali ? A.user + ' · bu cihazda kayıtlı' : A ? T`${A.user} · bulutta kayıtlı` : T('Giriş yap / hesap oluştur');
   }
 
   // ---------- senkron ----------
@@ -37,19 +43,20 @@
     const cur = JSON.stringify(S);
     if (!force && cur === last) return;
     busy = true; status = 'busy'; paint();
-    try { await api('/api/data', { method: 'PUT', body: JSON.stringify({ state: S }) }); last = cur; lastSync = Date.now(); status = 'ok'; }
+    try { const r = await api(VERI, { method: 'PUT', body: govde() }); kapali = !!r.kapali; last = cur; if (!kapali) { lastSync = Date.now(); if (D1 && S.sahip !== A.user) { S.sahip = A.user; save(); last = JSON.stringify(S); } } status = 'ok'; }
     catch (e) { status = 'err'; if (e.status === 401) signOut(true); }
     busy = false; paint();
   }
   function adopt(state) {
-    S = Object.assign({}, DEF, state, { welcomed: true }); fixName();
+    S = Object.assign({}, DEF, D1 ? { name: S.name, nameSet: S.nameSet, nameAuto: S.nameAuto, sahip: A.user } : {}, state, { welcomed: true }); fixName();
     save(); last = JSON.stringify(S); lastSync = Date.now();
     if (!Q) (window.yolYenile || home)();
   }
   async function pull() {
     status = 'busy'; paint();
     try {
-      const r = await api('/api/data');
+      const r = await api(VERI); kapali = !!r.kapali;
+      if (kapali) { status = 'ok'; last = JSON.stringify(S); paint(); return; }
       if (r.state && (!hasProgress(S) || (r.state.xp || 0) >= (S.xp || 0))) { adopt(r.state); status = 'ok'; }
       else { status = 'ok'; await push(true); }
     } catch (e) { status = 'err'; if (e.status === 401) signOut(true); }
@@ -59,12 +66,12 @@
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState !== 'hidden' || !A) return;
     const cur = JSON.stringify(S); if (cur === last) return;
-    try { fetch('/api/data', { method: 'PUT', keepalive: true, headers: { 'content-type': 'application/json', authorization: 'Bearer ' + A.token }, body: JSON.stringify({ state: S }) }); last = cur; } catch (e) {}
+    try { fetch(VERI, { method: 'PUT', keepalive: true, headers: { 'content-type': 'application/json', authorization: 'Bearer ' + A.token }, body: govde() }); last = cur; } catch (e) {}
   });
 
   function signOut(expired) {
     A = null; localStorage.removeItem(AK);
-    S = Object.assign({}, DEF, { welcomed: true }); fixName(); save(); last = '';
+    if (!kapali) { S = Object.assign({}, DEF, { welcomed: true }); fixName(); save(); } last = '';
     status = ''; paint(); home();
     if (expired) openModal(T`<div class="head"><div class="big">🔑</div><h2>Tekrar giriş yap</h2><p>Oturumun süresi doldu. İlerlemen bulutta güvende.</p></div><button class="btn" id="reLog">Giriş yap</button>`), $('reLog').onclick = () => accModal('login');
   }
@@ -73,16 +80,16 @@
   function accModal(mode) {
     if (A) {
       openModal(T`<div class="head"><div class="big">☁️</div><h2>${esc(A.user)}</h2>
-        <p class="muted">İlerlemen buluta kaydediliyor. Başka bir telefon, tablet ya da bilgisayardan aynı kullanıcı adıyla girersen kaldığın yerden devam edersin.</p>
+        <p class="muted">${kapali ? 'Bu dersin ilerlemesi şimdilik yalnız bu cihazda saklanıyor. Bulut kaydı açılınca hesabına kendiliğinden eklenecek.' : T('İlerlemen buluta kaydediliyor. Başka bir telefon, tablet ya da bilgisayardan aynı kullanıcı adıyla girersen kaldığın yerden devam edersin.')}</p>
         <p>${status === 'err' ? T('⚠️ Son kayıt başarısız oldu, internet gelince tekrar denenecek.') : lastSync ? T('✅ Son kayıt: ') + new Date(lastSync).toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit' }) : ''}</p></div>
-        <button class="btn green" id="aS">☁️ Şimdi kaydet</button>
+        ${kapali ? '' : `<button class="btn green" id="aS">${T('☁️ Şimdi kaydet')}</button>`}
         <button class="btn ghost" id="aO">Çıkış yap</button>
         <button class="btn ghost" id="aD" style="color:var(--bad)">🗑️ Hesabımı sil</button>
         <button class="btn ghost" onclick="closeModal()">Kapat</button>`);
       $('aD').onclick = delModal;
-      $('aS').onclick = async () => { await push(true); accModal('me'); };
+      if ($('aS')) $('aS').onclick = async () => { await push(true); accModal('me'); };
       $('aO').onclick = async () => {
-        if (!await onayla(T('İlerlemen bulutta kalır, tekrar girince geri gelir.'), { emoji: '👋', baslik: T('Çıkış yapılsın mı?'), evet: T('Çıkış yap') })) { accModal('me'); return; }
+        if (!await onayla(kapali ? 'Bu dersteki ilerlemen bu cihazda kalır.' : T('İlerlemen bulutta kalır, tekrar girince geri gelir.'), { emoji: '👋', baslik: T('Çıkış yapılsın mı?'), evet: T('Çıkış yap') })) { accModal('me'); return; }
         await push(true); signOut(false);
       };
       return;
@@ -143,7 +150,7 @@
     $('sheet').insertAdjacentHTML('beforeend', T`<h3 style="margin:16px 0 4px">🔒 Hesap ve gizlilik</h3>
       ${A ? T`<button class="btn ghost" id="sA">☁️ Hesabım (${esc(A.user)})</button><button class="btn ghost" id="sD" style="color:var(--bad)">🗑️ Hesabımı sil</button>`
           : T`<button class="btn ghost" id="sA">👤 Giriş yap / hesap oluştur</button>`}
-      <a class="btn ghost" href="gizlilik.html" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none">📄 Gizlilik politikası ve KVKK</a>`);
+      <a class="btn ghost" href="/gizlilik.html" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none">📄 Gizlilik politikası ve KVKK</a>`);
     $('sA').onclick = () => accModal(A ? 'me' : 'login');
     if ($('sD')) $('sD').onclick = delModal;
   };

@@ -81,7 +81,7 @@
   const kayit = G => { if (!S.col || typeof S.col !== 'object') S.col = {}; const k = S.col[G] || (S.col[G] = { a: null, g: [] }); if (!Array.isArray(k.g)) k.g = []; return k; };
   // Yarım yolculuk yalnız bütün konuları hâlâ varsa sürdürülebilir
   const yarim = G => { const a = kayit(G).a; return a && Array.isArray(a.s) && a.s.length === N && Array.isArray(a.r) && a.s.every(s => s.q && tiOf(s.id) >= 0) ? a : null; };
-  const kaydetDogrula = () => { try { const s = JSON.stringify(S); localStorage.setItem('matSafari_v1', s); return localStorage.getItem('matSafari_v1') === s; } catch (e) { return false; } };
+  const kaydetDogrula = () => { try { const s = JSON.stringify(S); localStorage.setItem(KEY, s); return localStorage.getItem(KEY) === s; } catch (e) { return false; } };
 
   const css = document.createElement('style');
   css.textContent = `
@@ -201,10 +201,11 @@
   let sesTr = null;
   const sesBul = () => { try { sesTr = speechSynthesis.getVoices().find(v => v.lang.toLowerCase().startsWith('tr')) || null; } catch (e) {} };
   if ('speechSynthesis' in window) { sesBul(); speechSynthesis.addEventListener && speechSynthesis.addEventListener('voiceschanged', sesBul); }
-  const sesVar = () => !!((window.TTS && TTS.ready) || sesTr);
+  const sesVar = () => window.DERS && DERS.oku ? true : !!((window.TTS && TTS.ready) || sesTr);
   function sus() { try { window.TTS && TTS.stop(); 'speechSynthesis' in window && speechSynthesis.cancel(); } catch (e) {} }
   function oku(q) {
     sus();
+    if (window.DERS && DERS.oku) return DERS.oku(q);
     const el = document.createElement('div'); el.innerHTML = `${q.q}. ${q.sub || ''}`;
     el.querySelectorAll('.grp,svg,.fbar').forEach(x => x.remove());
     el.innerHTML = el.innerHTML.replace(/\p{Extended_Pictographic}️?/gu, ' ');

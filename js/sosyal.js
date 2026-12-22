@@ -75,14 +75,14 @@
     return g ? `${g} gün ${h} saat` : h ? `${h} saat ${m} dk` : `${m}:${String(s % 60).padStart(2, '0')}`; };
 
   // ------------------------------------------------ yenilikler (uygulama duyuruları)
-  const YENILIK = [
+  const YENILIK = (window.DERS && DERS.yenilik || []).concat([
     { id: 'olimpiyat', t: Date.UTC(2026, 11, 6, 18), e: '🏅', b: 'Safari Olimpiyatları başlıyor!', m: 'Her Cumartesi saat 20.00\'de herkes aynı anda yarışıyor. Davetiyeni kabul et, hazır bekle!', git: () => olyEkran() },
     { id: 'duello', t: Date.UTC(2026, 11, 6, 17, 59), e: '⚔️', b: 'Düelloya davet et', m: 'Kupa sıralamasındaki bir arkadaşını seçtiğin konuda 10 soruluk düelloya çağır.', git: () => $('btnLb') && $('btnLb').click() },
     { id: 'emoji-bildirim', t: Date.UTC(2026, 11, 6, 17, 58), e: '🔔', b: 'Bildirimler burada', m: 'Gelen emojiler, düello davetleri ve yenilikler artık bu zilde. Emojilere buradan karşılık verebilirsin.' },
     { id: 'harita-duzen', t: Date.UTC(2026, 11, 6, 17), e: '🗺️', b: 'Harita daha derli toplu', m: 'Bölgeler artık yan yana diziliyor; geniş ekranda her şey bir bakışta.' },
     { id: 'kesif-koyu', t: Date.UTC(2026, 11, 6, 16), e: '🏡', b: 'Keşif Köyü açıldı: 12 yeni konu', m: '1-4. sınıf için örüntü, para, cisimler, kütle, sıvı ölçme, grafik, büyük sayılar, açılar ve daha fazlası.', git: () => { S.grade = S.grade && S.grade <= 4 ? S.grade : 3; save(); closeModal(); home(); } },
     { id: 'kalem', t: Date.UTC(2026, 11, 5, 12), e: '✏️', b: 'Tahtada kalem kalınlığı', m: '"Tahtada çöz" ekranında artık ince, orta ve kalın kalem seçebilirsin.' },
-  ];
+  ].filter(y => !window.DERS || ['duello', 'emoji-bildirim', 'kalem'].includes(y.id)));
 
   // ------------------------------------------------ bildirim kayıtları
   function ekle(n) {
@@ -191,8 +191,8 @@
     const ds = (SV.duello || []);
     if (ds.length) {
       h += `<div class="bilS">⚔️ Düellolar</div>` + ds.slice(0, 8).map(d => {
-        const t = topicOf(d.konu), kad = t ? `${t.emoji} ${esc(t.name)}` : esc(d.konu);
-        if (!d.cevap && d.ben === 'davetli') return `<div class="bilK yeni"><b>⚔️</b><div class="ic"><b>${esc(d.rakip)}</b> seni düelloya çağırdı!<small>${kad} · ${d.n} soru · ${zaman(d.t)}</small><div class="bt"><button data-oyna="${d.id}">⚔️ Oyna</button></div></div></div>`;
+        const t = topicOf(d.konu), ing = /^ing\d/.test(d.konu), kad = t ? `${t.emoji} ${esc(t.name)}` : ing ? '🇬🇧 İngilizce dersi' : '🔢 Matematik dersi';
+        if (!d.cevap && d.ben === 'davetli') return `<div class="bilK yeni"><b>⚔️</b><div class="ic"><b>${esc(d.rakip)}</b> seni düelloya çağırdı!<small>${kad} · ${d.n} soru · ${zaman(d.t)}</small><div class="bt">${t ? `<button data-oyna="${d.id}">⚔️ Oyna</button>` : `<button data-ders="${ing ? '/safarix/ingilizce/' : '/?ders=mat'}">${ing ? 'İngilizceye' : 'Matematiğe'} geç ve oyna</button>`}</div></div></div>`;
         if (!d.cevap) return `<div class="bilK"><b>⏳</b><div class="ic"><b>${esc(d.rakip)}</b> düellonu henüz oynamadı.<small>${kad} · senin puanın ${d.benim.d}/${d.n}</small></div></div>`;
         const s = sonucMetni(d);
         return `<div class="bilK ${d.yeni ? 'yeni' : ''}"><b>${s.e}</b><div class="ic"><b>${s.b}</b> · ${esc(d.rakip)}<small>${kad} · sen ${d.benim.d}/${d.n} (${sure(d.benim.ms)}) – o ${d.onun.d}/${d.n} (${sure(d.onun.ms)})</small>
@@ -213,6 +213,7 @@
     openModal(h);
     const sh = $('sheet');
     sh.querySelectorAll('[data-oyna]').forEach(x => x.onclick = () => duelloOyna(+x.dataset.oyna));
+    sh.querySelectorAll('[data-ders]').forEach(x => x.onclick = () => { location.href = x.dataset.ders; });
     sh.querySelectorAll('[data-rovans]').forEach(x => x.onclick = () => duelloKur(x.dataset.rovans, x.dataset.ad));
     sh.querySelectorAll('[data-yen]').forEach(x => x.onclick = () => { const y = YENILIK.find(z => z.id === x.dataset.yen); closeModal(); y && y.git && y.git(); });
     sh.querySelectorAll('.emoRow button').forEach(x => x.onclick = () => emojiYolla(x.closest('.emoRow').dataset.to, x.closest('.emoRow').dataset.ad, x.dataset.e, x));
@@ -229,9 +230,10 @@
 
   // ------------------------------------------------ tohumlu soru üretimi (iki taraf aynı soruları alır)
   function tohumlu(seed, fn) {
+    window.TOHUMLU = true;   // iki tarafa aynı sorular: soru üreticileri kişiye özel seçim yapmaz
     let a = seed >>> 0; const old = Math.random;
     Math.random = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-    try { return fn(); } finally { Math.random = old; }
+    try { return fn(); } finally { Math.random = old; window.TOHUMLU = false; }
   }
   const soruUret = (t, d) => { for (let i = 0; i < 20; i++) { try { const q = t.gen(d); if (q && q.q && (q.choices || Number.isFinite(q.ans))) return q; } catch (e) {} } return null; };
 
@@ -320,6 +322,8 @@
   // ------------------------------------------------ SAFARI OLİMPİYATLARI
   function olyKart() {
     const O = olimpiyat(), so = SV.olimpiyat && SV.olimpiyat.oid === O.oid ? SV.olimpiyat : null, A = auth();
+    // Olimpiyat ortak ve matematik sorularıyla yapılır: başka dersten matematiğe geçilir
+    if (window.DERS) return `<div class="olyK"><h3>🏅 Safari Olimpiyatları</h3><p>Her Cumartesi saat 20.00'de, matematik dersinde. ${O.durum === 'yarisma' ? 'Şu an sürüyor!' : 'Başlamasına ' + geriSay(O.bas - Date.now()) + '.'}</p><div class="bt"><button data-oly="ekran">🔢 Matematiğe geç</button></div></div>`;
     const kat = so && so.katildi, sayi = so ? so.sayi : null;
     let ic = '';
     if (O.durum === 'davet') ic = `<p>🗓️ <b>Cumartesi saat 20.00</b> · başlamasına ${geriSay(O.bas - Date.now())}</p>
@@ -341,6 +345,7 @@
   }
   let olyTik = 0;
   async function olyEkran() {
+    if (window.DERS) { location.href = '/?ders=mat'; return; }
     stopTimer && stopTimer(); Q = null; closeModal(); clearInterval(olyTik);
     const A = auth(); await yukle(true);
     const ciz2 = async () => {

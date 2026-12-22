@@ -141,7 +141,7 @@
   // ------------------------------------------------ tanışma
   function tanis(sonra) {
     openModal(`<div class="head"><div class="kocBuyuk">${KOC}</div><h2>Merhaba ${esc(ad())}, ben ${KAD}!</h2>
-      <p>Senin matematik koçunum. Her gün sana <b>3 adımlık</b> bir plan hazırlayacağım: eksik konularını tamamlayacağız, zorlandığın yerleri güçlendireceğiz.</p>
+      <p>${T('Senin matematik koçunum.')} Her gün sana <b>3 adımlık</b> bir plan hazırlayacağım: eksik konularını tamamlayacağız, zorlandığın yerleri güçlendireceğiz.</p>
       <p class="muted">Haftada kaç gün çalışmak istersin?</p></div>
       <div class="kocHedef">${[[3, '🌱', 'Rahat'], [5, '🌳', 'Düzenli'], [7, '🏆', 'Şampiyon']].map(([n, e, b]) => `<button data-h="${n}"><b>${e}</b>${n} gün<small>${b}</small></button>`).join('')}</div>
       <p class="muted" style="font-size:14px;text-align:center">Sınıfın: <b>${S.grade || 3}. sınıf</b> · haritadaki "Sınıfa git" ile değiştirebilirsin.</p>`);
@@ -159,7 +159,7 @@
     if (!ilkBitti()) {
       const ilkMi = /İlk/.test(($('gNext') || {}).textContent || '');
       const el0 = document.createElement('div'); el0.className = 'kocK';
-      el0.innerHTML = `<div class="kocUst"><div class="kocA">${KOC}</div><div class="kocB"><b>${KAD}</b><span>Merhaba${S.name && !S.nameAuto ? ' ' + esc(ad()) : ''}! Ben senin matematik koçunum. Bu yolculuğu birlikte yürüyeceğiz. ${ilkMi ? 'İlk görevinle başlayalım' : 'Kaldığın yerden devam edelim'} 💪</span></div></div>
+      el0.innerHTML = `<div class="kocUst"><div class="kocA">${KOC}</div><div class="kocB"><b>${KAD}</b><span>Merhaba${S.name && !S.nameAuto ? ' ' + esc(ad()) : ''}! ${T('Ben senin matematik koçunum.')} Bu yolculuğu birlikte yürüyeceğiz. ${ilkMi ? 'İlk görevinle başlayalım' : 'Kaldığın yerden devam edelim'} 💪</span></div></div>
         <div class="kocBt"><button class="kocGo" data-k="ilk">▶ ${ilkMi ? 'İlk görevime başla' : 'Devam edelim'}</button></div>`;
       ref.before(el0);
       el0.querySelector('[data-k]').onclick = () => { typeof sndTap === 'function' && sndTap(); const g = $('gNext'); g ? g.click() : home(); };
@@ -171,7 +171,7 @@
     if (ta && (k.aktif === 'tekrar' || tekrarSayisi() === 0)) { ta.ok = true; k.aktif = null; gunKaydet(); save(); }
     const s = sonraki(p);
     const el = document.createElement('div'); el.className = 'kocK';
-    el.innerHTML = `<div class="kocUst"><div class="kocA">${KOC}</div><div class="kocB"><b>${KAD}</b><span>${k.tanisti ? esc(gununMesaji()) : 'Merhaba! Ben senin matematik koçunum. Seninle tanışmak istiyorum 👋'}</span></div></div>
+    el.innerHTML = `<div class="kocUst"><div class="kocA">${KOC}</div><div class="kocB"><b>${KAD}</b><span>${k.tanisti ? esc(gununMesaji()) : 'Merhaba! ' + T('Ben senin matematik koçunum.') + ' Seninle tanışmak istiyorum 👋'}</span></div></div>
       ${k.tanisti ? `<div class="kocP">${p.adim.map(a => `<i class="${a.ok ? 'ok' : ''}">${a.ok ? '✓' : ETIKET[a.tip][0]}</i>`).join('')}<span>Bugünün planı ${p.adim.filter(a => a.ok).length}/${p.adim.length} · Bu hafta ${bu.aktif}/${hedef()} gün</span></div>` : ''}
       <div class="kocBt">${!k.tanisti ? `<button class="kocGo" data-k="tanis">👋 Tanışalım</button>` : s ? `<button class="kocGo" data-k="go">▶ ${adimAd(s)}</button>` : `<button class="kocGo" data-k="ekran">🎉 Plan tamam · raporuma bak</button>`}
       ${k.tanisti ? `<button class="kocEk" data-k="ekran">📋 Koçum</button>` : ''}</div>`;
@@ -218,7 +218,7 @@
         ${A.zayif.length ? `<h4>💪 Güçlendirmemiz gerekenler</h4><p class="muted kocNot">Burada zorlandın. Birkaç tur daha yaparsak sağlamlaşır.</p>${A.zayif.map(x => satir(x, 'guclendir')).join('')}` : ''}
         ${A.pek.length ? `<h4>⭐ Pekiştirilecekler</h4><p class="muted kocNot">Konuyu biliyorsun; 3 yıldız ya da biraz tekrar kaldı.</p>${A.pek.slice(0, 6).map(x => satir(x, 'pekistir')).join('')}` : ''}
         ${A.tamam.length ? `<h4>🌟 Güçlü yanların</h4><div class="kocGuclu">${A.tamam.map(x => `<span>${x.t.emoji} ${esc(x.t.name)}</span>`).join('')}</div>` : ''}
-        ${!A.eksik.length && !A.zayif.length && !A.pek.length ? `<p>🏆 ${A.g}. sınıfın bütün konularını tamamladın! ${A.g < 8 ? `Hazırsan ${A.g + 1}. sınıfa geçebiliriz.` : 'Sen bir matematik şampiyonusun!'}</p>` : ''}
+        ${!A.eksik.length && !A.zayif.length && !A.pek.length ? `<p>🏆 ${A.g}. sınıfın bütün konularını tamamladın! ${A.g < 8 ? `Hazırsan ${A.g + 1}. sınıfa geçebiliriz.` : T('Sen bir matematik şampiyonusun!')}</p>` : ''}
       </div>
       <button class="btn ghost" id="kHome">🗺️ Haritaya dön</button>`;
     window.scrollTo(0, 0);

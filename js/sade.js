@@ -88,7 +88,7 @@
   const sinifBolge = g => Math.max(0, REGIONS.findIndex(r => r.emoji === BOLGE_E(g)));   // sınıf → harita bölgesi (araya bölge eklenince kaymasın)
   const gradeOf = t => GRADES[t.id] || parseInt(String((REGIONS[t.region] || {}).grade || '1'), 10) || 1;
   const ilkBitti = () => !!(S.zebra && S.zebra.done) || TOPICS.some(t => (S.stars[t.id] || 0) >= 1);
-  const zebraIlk = () => !S.grade || S.grade <= 5;   // 1–5. sınıf ya da sınıfı atlayan: ilk görev Zebra
+  const zebraIlk = () => (!window.DERS || !!window.zebraGorev) && (!S.grade || S.grade <= 5);   // 1–5. sınıf ya da sınıfı atlayan: ilk görev Zebra
 
   // ---------------------------------------------------------------- misafir başlangıcı
   function karsila() {
@@ -114,7 +114,7 @@
     save(); closeModal();
     if (!oyna) return home();
     if (zebraIlk() && window.zebraGorev) return window.zebraGorev();
-    const i = firstOpenIn(S.gradeR); home();
+    const i = firstOpenIn(S.gradeR || 0); home();
     if (i >= 0) lesson(i, 0);
   }
 
@@ -153,7 +153,7 @@
     stopTimer && stopTimer(); Q = null; closeModal && closeModal();
     g = g || S.grade || 3;
     const list = TOPICS.map((t, i) => ({ t, i })).filter(x => gradeOf(x.t) === g);
-    const carpim = g >= 2 && g <= 5;
+    const carpim = !window.DERS && g >= 2 && g <= 5;
     view.innerHTML = `<div class="card"><h2 style="margin:0">📚 ${T('Konu Çalış')}</h2>
       <p class="muted" style="margin:4px 0">${T('İstediğin konuyu doğrudan alıştır. Macerada önerilen sıra korunur ama burada kilit yok. Kazandığın yıldızlar haritada da sayılır; aynı konuyu tekrar çalışmak yıldızı ikinci kez vermez.')}</p>
       <div class="sinifSec" id="kcGrid" role="group" aria-label="${T('Sınıf')}">${[1, 2, 3, 4, 5, 6, 7, 8].map(n => `<button data-g="${n}" class="${n === g ? 'on' : ''}" aria-pressed="${n === g}">${n}<small>${T('sınıf')}</small></button>`).join('')}</div>
@@ -239,7 +239,7 @@
       tiles.push(`<button data-ban="${id}" style="background:${bg}"><b aria-hidden="true">${emoji}</b>${name}${dot ? `<span class="dot" aria-label="${T('yeni')}"></span>` : ''}</button>`);
     };
     ban('bzBan', '🦁', T('Bahçem'), 'linear-gradient(180deg,#e7f8d9,#c9eeb0)');
-    ban('ctBan', '✖️', T('Çarpım'), 'linear-gradient(180deg,#efe9ff,#dcd0ff)');
+    ban('ctBan', (window.DERS && DERS.kutu) || '✖️', T('Çarpım'), 'linear-gradient(180deg,#efe9ff,#dcd0ff)');
     ban('oyBan', '🎮', T('Oyunlar'), 'linear-gradient(180deg,#fff1d6,#ffe0a8)');
     if (tiles.length) {
       view.querySelector('.ikincil').insertAdjacentHTML('afterend', `<div class="tiles">${tiles.join('')}</div>`);

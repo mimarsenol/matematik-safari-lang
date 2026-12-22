@@ -41,7 +41,10 @@
   function setBest(g, lv, v) { const b = D().best[g] || (D().best[g] = {}); if (v > (b[lv] || 0)) { b[lv] = v; return true; } return false; }
 
   // ---------------------------------------------------------------- soru üretici (seviyeye göre)
-  function gen(lv) {
+  // Safarix dersleri kendi sorusunu verir (DERS.oyun): cevap yine sayıdır (sözcük no), ekranda yaz(v) ile gösterilir
+  const DO = window.DERS && DERS.oyun, yaz = v => DO ? DO.yaz(v) : sg(v);
+  function gen(lv, oyun) {
+    if (DO) return DO.gen(lv, oyun);
     let q, a, x, y;
     const r = Math.random();
     if (lv === 1) {
@@ -75,6 +78,7 @@
   }
   // Doğru cevaba yakın, karıştırılabilecek yanlış seçenekler
   function choices(a, n, neg) {
+    if (DO) return DO.secenek(a, n);
     const set = new Set([a]);
     const cand = shuffle([a + 1, a - 1, a + 2, a - 2, a + 10, a - 10, a + 5, a - 5, -a,
       +String(Math.abs(a)).split('').reverse().join('') * Math.sign(a || 1)]);
@@ -214,7 +218,7 @@
       const b = best(g, d.lv);
       return b ? (g === 'kosu' ? T`🏆 Rekor: ${b} doğru` : T`🏆 Rekor: ${b} puan`) : T('Henüz rekor yok');
     };
-    view.innerHTML = T`<div class="mascot"><div class="ani hop">🎡</div><div class="say"><b>Oyun Parkı</b>: Matematikle oynamaya hazır mısın? Önce seviyeni seç, sonra bir oyuna dokun!</div></div>
+    view.innerHTML = T`<div class="mascot"><div class="ani hop">🎡</div><div class="say"><b>Oyun Parkı</b>: ${T('Matematikle oynamaya hazır mısın?')} Önce seviyeni seç, sonra bir oyuna dokun!</div></div>
       <div class="card" style="padding:12px 14px"><h2 style="margin:0">🎮 Oyun Parkı</h2>
         <p class="muted" style="margin:2px 0 0;font-size:15px">Seviye (sorular buna göre gelir):</p>
         <div class="oylv">${lvBtns}</div>
@@ -259,7 +263,7 @@
       if (!alive(g)) return;
       if (g.n >= g.total || g.hearts <= 0) return end();
       g.bal.forEach(b => b.el.remove()); g.bal = [];
-      const q = gen(lv), n = lv === 1 ? 3 : 4, vals = choices(q.a, n, q.neg);
+      const q = gen(lv, 'balon'), n = lv === 1 ? 3 : 4, vals = choices(q.a, n, q.neg);
       g.cur = { ...q, done: false };
       $('oyQ').innerHTML = q.q; $('oyQ').classList.toggle('sm', isLong(q.q));
       const A = $('oyA'), W = A.clientWidth, H = A.clientHeight, lane = W / n, bw = Math.min(78, lane - 10);
@@ -267,8 +271,8 @@
       const cols = shuffle(BAL_COL.slice());
       vals.forEach((v, i) => {
         const el = document.createElement('button');
-        el.className = 'oybal'; el.style.width = bw + 'px'; el.style.height = Math.round(bw * 1.18) + 'px'; el.textContent = sg(v); el.style.background = cols[i % cols.length]; el.style.borderBottomColor = cols[i % cols.length];
-        if (String(sg(v)).length > 3) el.style.fontSize = '19px';
+        el.className = 'oybal'; el.style.width = bw + 'px'; el.style.height = Math.round(bw * 1.18) + 'px'; if (DO) el.innerHTML = yaz(v); else el.textContent = sg(v); el.style.background = cols[i % cols.length]; el.style.borderBottomColor = cols[i % cols.length];
+        if (!DO && String(sg(v)).length > 3) el.style.fontSize = '19px';
         const b = { el, v: (H + 100) / dur * (.85 + Math.random() * .3), y: -100 - Math.random() * 70, x: lane * i + (lane - bw) / 2 + R(-3, 3), ph: Math.random() * 6, ok: v === q.a, val: v };
         el.style.transform = `translate(${b.x}px,${-b.y}px)`;
         el.addEventListener('pointerdown', e => { e.preventDefault(); tap(b); });
@@ -289,14 +293,14 @@
         setTimeout(nextQ, 550);
       } else {
         b.gone = true; b.el.classList.add('bad'); sndBad(); shakeEl($('oyQ'));
-        loseHeart(T`Hoppala! ${sg(b.val)} değil.`);
+        loseHeart(T`Hoppala! ${yaz(b.val)} değil.`);
       }
     }
     function miss() {
       const q = g.cur; if (!q || q.done) return;
       q.done = true;
       g.n++; $('oyBar').style.width = g.n / g.total * 100 + '%';
-      loseHeart(T`Balon kaçtı! Doğrusu: <b>${sg(q.a)}</b>`, true);
+      loseHeart(T`Balon kaçtı! Doğrusu: <b>${yaz(q.a)}</b>`, true);
     }
     function loseHeart(msg, moveOn) {
       g.hearts--; $('oyHt').textContent = '❤️'.repeat(Math.max(0, g.hearts)) + '🤍'.repeat(3 - Math.max(0, g.hearts));
@@ -304,7 +308,7 @@
       if (g.hearts <= 0) {
         g.cur.done = true;
         const ok = g.bal.find(o => o.ok && !o.gone); if (ok) ok.el.classList.add('reveal');
-        $('say').innerHTML = T`${gm.e} Canların bitti! Doğrusu: <b>${sg(g.cur.a)}</b>`;
+        $('say').innerHTML = T`${gm.e} Canların bitti! Doğrusu: <b>${yaz(g.cur.a)}</b>`;
         setTimeout(() => alive(g) && end(), 1300);
       } else if (moveOn) setTimeout(nextQ, 1100);
     }
@@ -338,10 +342,10 @@
     });
     function next() {
       if (!alive(g)) return;
-      const q = gen(lv); g.cur = { ...q, done: false };
+      const q = gen(lv, 'kosu'); g.cur = { ...q, done: false };
       const vals = choices(q.a, 3, q.neg);
       $('oyQ').innerHTML = q.q; $('oyQ').classList.toggle('sm', isLong(q.q));
-      $('oyCh').innerHTML = vals.map(v => `<button data-v="${v}">${sg(v)}</button>`).join('');
+      $('oyCh').innerHTML = vals.map(v => `<button data-v="${v}">${yaz(v)}</button>`).join('');
       $('oyCh').querySelectorAll('button').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); pickA(b); }));
     }
     function pickA(b) {
@@ -359,7 +363,7 @@
       } else {
         g.streak = 0; b.classList.add('bad'); sndBad(); shakeEl($('qc'));
         $('oyCh').querySelectorAll('button').forEach(x => { if (+x.dataset.v === q.a) x.classList.add('ok'); });
-        $('say').innerHTML = T`Doğrusu <b>${sg(q.a)}</b> 🐢 Seri sıfırlandı.`;
+        $('say').innerHTML = T`Doğrusu <b>${yaz(q.a)}</b> 🐢 Seri sıfırlandı.`;
         setTimeout(next, 750);
       }
     }
@@ -392,6 +396,7 @@
   }
   function zipla() {
     const lv = D().lv, gm = GAMES.zipla;
+    if (DO && DO.zipla) return DO.zipla({ lv, gm, begin, alive, isPaused, quitAsk, finishGame, setBest, best, again: zipla });
     const g = { id: 'zipla', lv, n: 0, total: ZP_N, correct: 0, score: 0, cur: null };
     begin(g);
     next();
@@ -530,9 +535,9 @@
     g.P.forEach(ask);
     function ask(p) {
       if (!alive(g) || g.over) return;
-      const q = gen(p.lv); p.cur = { ...q, done: false };
+      const q = gen(p.lv, 'duel'); p.cur = { ...q, done: false };
       const Qe = $('oyQ' + p.k); Qe.innerHTML = q.q; Qe.style.fontSize = isLong(q.q) ? '24px' : '';
-      $('oyB' + p.k).innerHTML = choices(q.a, 4, q.neg).map(v => `<button data-v="${v}">${sg(v)}</button>`).join('');
+      $('oyB' + p.k).innerHTML = choices(q.a, 4, q.neg).map(v => `<button data-v="${v}">${yaz(v)}</button>`).join('');
       $('oyB' + p.k).querySelectorAll('button').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); tap(p, b); }));
     }
     function tap(p, b) {
@@ -608,7 +613,7 @@
     if ($('oyBan')) return;
     const after = $('ctBan') || view.querySelector('.hello'); if (!after) return;
     const d = D(), n = Object.values(d.n).reduce((a, b) => a + b, 0);
-    after.insertAdjacentHTML('afterend', T`<button class="oyban" id="oyBan"><div class="e">🐷🦗</div><div style="flex:1"><b>🎮 Oyun Parkı</b><small>Balon, 60 sn koşu, sayı doğrusu, düello${n ? T` · ${n} oyun oynandı` : ''}</small></div><span style="font-size:26px">▶</span></button>`);
+    after.insertAdjacentHTML('afterend', T`<button class="oyban" id="oyBan"><div class="e">🐷🦗</div><div style="flex:1"><b>🎮 Oyun Parkı</b><small>${T('Balon, 60 sn koşu, sayı doğrusu, düello')}${n ? T` · ${n} oyun oynandı` : ''}</small></div><span style="font-size:26px">▶</span></button>`);
     $('oyBan').onclick = () => { sndTap(); hub(); };
   };
 

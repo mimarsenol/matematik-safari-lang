@@ -10,7 +10,7 @@
    ========================================================= */
 (function () {
   if (typeof LANG !== 'undefined' && LANG !== 'tr') return;
-  const SITE = 'https://mathsafarix.com';
+  const SITE = (window.DERS && DERS.adres) || 'https://mathsafarix.com';
   const GUN = 864e5;
   const st = () => { S.tv = S.tv || { gun: [], son: 0, red: 0 }; return S.tv; };
   const bugun = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
@@ -21,14 +21,14 @@
     const y = yildiz(), ad = (S.name && !S.nameAuto) ? S.name : '';
     const L = [
       { k: 'arkadas', e: '🙋', b: 'Arkadaşıma',
-        t: `Selam! Son zamanlarda Math Safarix ile matematik çalışıyorum. Hayvanlarla oyun gibi, hiç sıkıcı değil 🦁 Senin de haberin olsun istedim, bir göz at: ${SITE}` },
+        t: `Selam! Son zamanlarda ${T('Math Safarix ile matematik')} çalışıyorum. Hayvanlarla oyun gibi, hiç sıkıcı değil 🦁 Senin de haberin olsun istedim, bir göz at: ${SITE}` },
       { k: 'aile', e: '🏠', b: 'Aileye / veliye',
-        t: `Merhaba! Math Safarix diye bir uygulama kullanıyoruz: 1-8. sınıf matematiğini oyunlarla anlatıyor, LGS'ye de hazırlıyor. Ücretsiz ve telefonda çalışıyor. Belki sizin de işinize yarar: ${SITE}` },
+        t: `Merhaba! ${T("Math Safarix diye bir uygulama kullanıyoruz: 1-8. sınıf matematiğini oyunlarla anlatıyor, LGS'ye de hazırlıyor.")} Ücretsiz ve telefonda çalışıyor. Belki sizin de işinize yarar: ${SITE}` },
       { k: 'ogretmen', e: '🍎', b: 'Öğretmenime',
-        t: `Merhaba hocam, Math Safarix diye bir uygulama buldum. Konuları hayvan karakterlerle anlatıp alıştırma yaptırıyor. Sınıfta da işe yarayabilir diye düşündüm: ${SITE}` },
+        t: `Merhaba hocam, ${T('Math Safarix')} diye bir uygulama buldum. Konuları hayvan karakterlerle anlatıp alıştırma yaptırıyor. Sınıfta da işe yarayabilir diye düşündüm: ${SITE}` },
     ];
     if (y >= 3) L.push({ k: 'basari', e: '⭐', b: 'Başarımla',
-      t: `Math Safarix'te şimdiye kadar ${y} yıldız topladım ⭐ Sen de gelip bana yetişebilir misin? 😄 ${SITE}` });
+      t: `${T('Math Safarix')}'te şimdiye kadar ${y} yıldız topladım ⭐ Sen de gelip bana yetişebilir misin? 😄 ${SITE}` });
     if (ad) L.forEach(x => { if (x.k === 'arkadas') x.t = x.t.replace('Selam!', `Selam, ben ${ad}!`); });
     return L;
   }
@@ -51,10 +51,10 @@
       sndTap && sndTap(); sec = L[+b.dataset.i]; ta.value = sec.t;
       $('sheet').querySelectorAll('.tvSec button').forEach(x => x.classList.toggle('on', x === b));
     });
-    const metin = () => { let t = ta.value.trim() || sec.t; if (!t.includes('mathsafarix.com')) t += ' ' + SITE; return t; };
+    const metin = () => { let t = ta.value.trim() || sec.t; if (!t.includes(SITE.replace(/^https?:\/\//, ''))) t += ' ' + SITE; return t; };
     const oldu = () => { const s = st(); s.paylasti = Date.now(); save && save(); floatText && floatText('💌 Teşekkürler!'); };
     if ($('tvPay')) $('tvPay').onclick = async () => {
-      try { await navigator.share({ title: 'Math Safarix', text: metin() }); oldu(); }
+      try { await navigator.share({ title: T('Math Safarix'), text: metin() }); oldu(); }
       catch (e) { if (!(e && e.name === 'AbortError')) $('tvKop').click(); }
     };
     $('tvWa').onclick = () => { window.open('https://wa.me/?text=' + encodeURIComponent(metin()), '_blank', 'noopener'); oldu(); };
@@ -84,7 +84,7 @@
     const s = st(); s.son = Date.now(); save && save();
     const ad = (S.name && !S.nameAuto) ? `, ${esc(S.name)}` : '';
     openModal(`<div class="head"><div class="big">🦁💌</div><h2>Safari arkadaşlarla daha eğlenceli${ad}!</h2>
-      <p>Math Safarix'i düzenli kullandığını görüyoruz, harikasın! 🌟</p><p class="muted">Sevdiğin birine önermek ister misin? Hazır bir mesaj var, istersen değiştirebilirsin.</p></div>
+      <p>${T('Math Safarix')}'i düzenli kullandığını görüyoruz, harikasın! 🌟</p><p class="muted">Sevdiğin birine önermek ister misin? Hazır bir mesaj var, istersen değiştirebilirsin.</p></div>
       <button class="btn share" id="tvEvet">💌 Evet, öner</button>
       <button class="btn ghost" id="tvSonra">Şimdi değil</button>
       <button class="tvAsla" id="tvAsla">Bir daha sorma</button>`);

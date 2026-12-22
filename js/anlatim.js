@@ -121,6 +121,8 @@
   }
   function speakText(el) {
     const c = el.cloneNode(true);
+    c.querySelectorAll('.nosay').forEach(x => x.remove());                                          // yalnız görünür, okunmaz
+    c.querySelectorAll('[lang=en]').forEach(x => x.replaceWith(`\u0001${x.dataset.kisi || 0}${x.textContent}\u0002`));   // İngilizce parça: İngilizce sesle okunur
     c.querySelectorAll('.frac').forEach(f => { const [a, b] = f.children; f.replaceWith(T` ${a ? a.textContent : ''} bölü ${b ? b.textContent : ''} `); });
     c.querySelectorAll('sup').forEach(s => s.replaceWith(T` üssü ${s.textContent} `));
     let t = noktaOku(emojiOku(c.textContent));
@@ -159,6 +161,7 @@
     [...container.childNodes].forEach(n => {
       if (n.nodeType === 3) { runNodes.push(n); return; }
       if (n.nodeType !== 1) return;
+      if (n.classList.contains('nosay') && !INLINE(n)) { flush(); return; }
       if (n.tagName === 'BR') { flush(); return; }
       if (INLINE(n)) { runNodes.push(n); return; }
       flush();
@@ -240,6 +243,14 @@
   }
   // Uzun metni cümlelere böl: her cümle ayrı söylenir, aralarda nefes payı kalır (daha az robotik)
   async function say(text, myRun) {
+    if (text.includes('\u0001')) {                      // karışık metin: Türkçe kısımlar Türkçe, İngilizce kısımlar İngilizce sesle; İngilizceden sonra çocuk tekrar etsin diye durulur
+      for (const p of text.split(/(\u0001[^\u0002]*\u0002)/)) {
+        if (myRun !== run) return;
+        if (p[0] === '\u0001') { if (window.DERS && DERS.soyle) await DERS.soyle(p.slice(2, -1), +p[1], rateKey); }
+        else if (/[\p{L}\p{N}]/u.test(p)) await say(p.trim(), myRun);
+      }
+      return;
+    }
     const parts = text.split(/(?<=[.!?:;])\s+/).map(s => s.trim()).filter(Boolean);
     for (let j = 0; j < parts.length; j++) {
       if (myRun !== run) return;
@@ -286,7 +297,7 @@
     view.querySelector('.lesson')?.classList.add('narr-on');
     if (idx >= segs.length) idx = 0;
     const TC = TOPICS[cur.i], lastK = TC.lesson.length - 1;
-    const sub = s => s.replace('{t}', TC.name).replace('{a}', (TC.animal || '').split(' ')[0]);
+    const sub = s => s.replace('{t}', TC.tr || TC.name).replace('{a}', (TC.animal || '').split(' ')[0]);
     if (idx === 0) {
       if (cur.k === 0) { mark(-1); await aside(sub(fill(LINES.intro)), myRun); }
       else if (cur.auto && Math.random() < .5) { mark(-1); await aside(fill(LINES.next), myRun); }
@@ -321,7 +332,8 @@
     if (k < lastK) { await sleep(500); if (myRun === run) lesson(i, k + 1, { auto: true }); }
     else { playing = false; paintBtn(); const ln = $('ln'); if (ln) { ln.classList.add('cta'); ln.scrollIntoView({ behavior: 'smooth', block: 'center' }); } }
   }
-  function pause() { run++; playing = false; if (SS) SS.cancel(); if (window.TTS) TTS.stop(); talking(false); hidePen(); paintBtn(); }
+  window.anlatimDur = () => { if (playing) pause(); };
+  function pause() { run++; playing = false; if (window.DERS && DERS.sus) DERS.sus(); if (SS) SS.cancel(); if (window.TTS) TTS.stop(); talking(false); hidePen(); paintBtn(); }
   function stop() { pause(); idx = 0; segs = []; }
 
   // ---------- ders ekranına anlatım çubuğu ----------

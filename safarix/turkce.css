@@ -1,0 +1,19 @@
+/* Türkçe dersine özgü parçalar; sepet, eşleştirme, tablo gibi ortak parçalar fen.css ve ders.css dosyalarından, geri kalan her şey matematiğin style.css dosyasından gelir. */
+.trkM{text-align:left;font-size:20px;line-height:1.6}
+.trkM p{margin:0 0 .6em}.trkM p:last-child{margin:0}
+.trkM .siir{text-align:left;width:max-content;max-width:100%;margin-inline:auto}
+.trkM .siir:last-child{margin-inline:auto}
+.trkD{width:100%;background:#fff8ea;border-radius:16px;text-align:left}
+.trkD summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:6px;padding:4px 14px;font-weight:800}
+.trkD summary::before{content:'▸';color:var(--muted)}.trkD[open] summary::before{content:'▾'}
+.trkD .trkM{padding:0 14px 12px;font-size:18px;line-height:1.5;max-height:42vh;overflow-y:auto}
+.trkS{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:100%}
+.trkS .btn{width:auto;margin:0;flex:1 1 130px}
+.trkO{font-size:19px;font-weight:600;line-height:1.4}
+.trkK{font-size:24px;font-weight:800;align-items:center;line-height:1.35}
+.trkW button:disabled{opacity:1;color:var(--muted)}
+.prc button.ok,.trkW button.ok:disabled{border-color:var(--ok);background:var(--okbg);color:inherit}
+.fenQ .soru u,.choice u,.qtext u,.lesson u{text-underline-offset:3px;text-decoration-thickness:2px}
+.fenKs small{display:block;font-size:.86em;color:var(--muted);line-height:1.3}
+#view .qtext .trkD{font-weight:500;margin-bottom:8px}
+@media (max-width:420px){.trkM{font-size:18.5px}.trkD .trkM{font-size:17px}}

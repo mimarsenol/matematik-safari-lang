@@ -191,8 +191,8 @@
     const ds = (SV.duello || []);
     if (ds.length) {
       h += `<div class="bilS">⚔️ Düellolar</div>` + ds.slice(0, 8).map(d => {
-        const t = topicOf(d.konu), dk = (/^(ing|fen)\d/.exec(d.konu) || [])[1], kad = t ? `${t.emoji} ${esc(t.name)}` : dk === 'ing' ? '🇬🇧 İngilizce dersi' : dk === 'fen' ? '🔬 Fen dersi' : '🔢 Matematik dersi';
-        if (!d.cevap && d.ben === 'davetli') return `<div class="bilK yeni"><b>⚔️</b><div class="ic"><b>${esc(d.rakip)}</b> seni düelloya çağırdı!<small>${kad} · ${d.n} soru · ${zaman(d.t)}</small><div class="bt">${t ? `<button data-oyna="${d.id}">⚔️ Oyna</button>` : `<button data-ders="${dk ? '/safarix/' + { ing: 'ingilizce', fen: 'fen' }[dk] + '/' : '/?ders=mat'}">${{ ing: 'İngilizceye', fen: 'Fene' }[dk] || 'Matematiğe'} geç ve oyna</button>`}</div></div></div>`;
+        const t = topicOf(d.konu), dk = (/^(ing|fen|tur)\d/.exec(d.konu) || [])[1], kad = t ? `${t.emoji} ${esc(t.name)}` : dk === 'ing' ? '🇬🇧 İngilizce dersi' : dk === 'fen' ? '🔬 Fen dersi' : dk === 'tur' ? '📚 Türkçe dersi' : '🔢 Matematik dersi';
+        if (!d.cevap && d.ben === 'davetli') return `<div class="bilK yeni"><b>⚔️</b><div class="ic"><b>${esc(d.rakip)}</b> seni düelloya çağırdı!<small>${kad} · ${d.n} soru · ${zaman(d.t)}</small><div class="bt">${t ? `<button data-oyna="${d.id}">⚔️ Oyna</button>` : `<button data-ders="${dk ? '/safarix/' + { ing: 'ingilizce', fen: 'fen', tur: 'turkce' }[dk] + '/' : '/?ders=mat'}">${{ ing: 'İngilizceye', fen: 'Fene', tur: 'Türkçeye' }[dk] || 'Matematiğe'} geç ve oyna</button>`}</div></div></div>`;
         if (!d.cevap) return `<div class="bilK"><b>⏳</b><div class="ic"><b>${esc(d.rakip)}</b> düellonu henüz oynamadı.<small>${kad} · senin puanın ${d.benim.d}/${d.n}</small></div></div>`;
         const s = sonucMetni(d);
         return `<div class="bilK ${d.yeni ? 'yeni' : ''}"><b>${s.e}</b><div class="ic"><b>${s.b}</b> · ${esc(d.rakip)}<small>${kad} · sen ${d.benim.d}/${d.n} (${sure(d.benim.ms)}) – o ${d.onun.d}/${d.n} (${sure(d.onun.ms)})</small>

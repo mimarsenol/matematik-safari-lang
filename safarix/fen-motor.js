@@ -6,19 +6,14 @@
    n neden|sonuç|kz      y ifade|D ya da Y|açıklama|kz      q düzey 1-3|kz|soru|doğru|yanlış…|açıklama      g evde gözlem görevi
    Metin içinde *kalın*, tablo [[Başlık;Başlık//a;b//c;d]], çizgi grafik [[~yatay;dikey//0;5//1;9]]. */
 import { CIZIM } from './fen-cizim.js';
+import { bol, kzL, simgeAyir, kac, zengin, karistir, sec1, sikSay, kartAdi, soruSec, kartSec } from './metin.js';
+export { kisaAd, kartAdi, kac, grafik, zengin, duz, karistir, sikSay, yildiz } from './metin.js';
 
 export const YENI_PROGRAM = [3, 5, 6, 7];   // Türkiye Yüzyılı Maarif Modeli (2026); 4 ve 8: 2018 programı. 2026-2027 yıllık planına göre.
 export const programAdi = g => YENI_PROGRAM.includes(g) ? 'Fen Bilimleri Dersi Öğretim Programı, Türkiye Yüzyılı Maarif Modeli, 2026' : 'Fen Bilimleri Dersi Öğretim Programı, 2018';
 export const kodAdi = (u, kz) => `${YENI_PROGRAM.includes(u.sinif) ? 'FB' : 'F'}.${u.id}.${kz}`;
 export const TUR_ADI = ['Keşfet', 'Sınıflandır', 'Deney', 'Şema ve sıra', 'Neden-sonuç', 'Ünite ölçmesi'];
 export const TUR_SIMGE = ['🔎', '🧺', '🧪', '🧩', '💡', '🏆'];
-
-const bol = (s, a = '|') => s.split(a).map(x => x.trim());
-const kzL = s => bol(s, ',');
-const simgeAyir = s => { const m = s.match(/^(.*?)\s*((?:\p{Extended_Pictographic}|[\u{1F1E6}-\u{1F1FF}\u200d\ufe0f\u{1F3FB}-\u{1F3FF}])+)$/u); return m && m[1] ? { ad: m[1].trim(), e: m[2] } : { ad: s.trim(), e: '' }; };
-const HARF = { ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u', â: 'a', î: 'i', û: 'u' };
-export const kisaAd = s => s.toLocaleLowerCase('tr').replace(/[çğıöşüâîû]/g, h => HARF[h]).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
-export const kartAdi = (u, w) => `${u.id}:${kisaAd(w.ad)}`;
 
 export function coz(metin) {
   const L = []; let u = null;
@@ -42,23 +37,6 @@ export function coz(metin) {
   return L;
 }
 
-// ---------- metin → HTML ----------
-export const kac = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-const satirlar = s => s.split('//').map(x => bol(x, ';'));
-function tablo(s) { const [b, ...L] = satirlar(s); return `<table class="fenT"><thead><tr>${b.map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>${L.map(r => `<tr>${r.map(x => `<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table>`; }
-export function grafik(s) {
-  const [b, ...H] = satirlar(s), sozlu = H.some(p => isNaN(+p[0])), P = H.map((p, i) => [sozlu ? i : +p[0], p[1], p[0]]), X = P.map(p => p[0]),   // yatay eksen ay adı gibi sözcük de olabilir
-    Y = P.map(p => +p[1]), x1 = Math.max(...X), y0 = Math.min(0, ...Y), y1 = Math.max(...Y), x0 = Math.min(...X) > x1 / 2 ? Math.min(...X) : 0, px = x => 60 + (x - x0) / (x1 - x0) * 222, py = y => 168 - (y - y0) / (y1 - y0) * 142;
-  const yL = [...new Set(Y)].sort((a, c) => a - c).filter((y, i, A) => !i || py(A[i - 1]) - py(y) > 11), xL = [...new Set(X)];
-  return `<svg class="fenG" viewBox="0 0 310 208" role="img" aria-label="${b[0]} ve ${b[1]} grafiği: ${P.map(p => `${p[2]} → ${p[1]}`).join(', ')}"><path d="M52 16V168H300" fill="none" stroke="#3b3a46" stroke-width="2"/>${yL.map(y => `<path d="M52 ${py(y)}H294" stroke="#d9d4e2" stroke-dasharray="3 4"/><text x="46" y="${py(y) + 4}" text-anchor="end">${y}</text>`).join('')}${xL.map(x => `<text x="${px(x)}" y="183" text-anchor="middle">${P.find(p => p[0] === x)[2]}</text>`).join('')}<path d="${P.map((p, i) => (i ? 'L' : 'M') + px(+p[0]).toFixed(1) + ' ' + py(+p[1]).toFixed(1)).join('')}" fill="none" stroke="#e2574c" stroke-width="3.5" stroke-linejoin="round"/><text x="176" y="202" text-anchor="middle" font-weight="700">${b[0]}</text><text x="56" y="11" font-weight="700">${b[1]}</text></svg>`;
-}
-export const zengin = s => kac(s).replace(/\[\[(~?)(.+?)\]\]/g, (_, g, x) => g ? grafik(x) : tablo(x)).replace(/\*(.+?)\*/g, '<b>$1</b>');
-export const duz = s => s.replace(/\[\[.+?\]\]/g, ' ').replace(/\*/g, '').replace(/\s+/g, ' ').trim();
-
-// ---------- yardımcılar ----------
-export const karistir = (a, r = Math.random) => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
-const sec1 = (a, r) => a[Math.floor(r() * a.length)];
-export const sikSay = g => g <= 4 ? 3 : 4;
 const kodlar = (u, x) => x.kz.map(k => kodAdi(u, k));
 // Bir soruyu çözmeye yetecek ipucu: aynı kazanımın ders kartındaki bilgi
 export const ipucu = (u, x) => { const a = u.a.find(y => y.kz.some(k => x.kz.includes(k))) || u.a[0]; return `<b>${kac(a.ad)}:</b> ${zengin(a.metin.replace(/\[\[.+?\]\]/g, ''))}`; };
@@ -117,7 +95,7 @@ export function dersKur(u, no, r = Math.random) {
   } else if (no === 2) {
     u.s.forEach(s => { A.push({ tur: 'sepet', s, L: karistir(s.sepet.flatMap((b, i) => b.L.map(x => ({ x, i }))), r), kz: kodlar(u, s) }); A.push(farkliSoru(u, s, r)); });
     A.push(farkliSoru(u, sec1(u.s, r), r));
-  } else if (no === 3) u.d.forEach(d => A.push({ tur: 'deney', d, sik: karistir([d.dogru, ...d.yanlis], r), kz: kodlar(u, d) }));
+  } else if (no === 3) u.d.forEach(d => A.push({ tur: 'deney', tekHak: 1, d, sik: karistir([d.dogru, ...d.yanlis], r), kz: kodlar(u, d) }));
   else if (no === 4) {
     u.c.forEach(c => A.push({ tur: 'sema', c, sira: karistir(CIZIM[c.ciz].p.map((_, i) => i), r), kz: kodlar(u, c) }));
     u.r.forEach(s => { let L = karistir(s.L, r); if (L.join() === s.L.join()) L = L.reverse(); A.push({ tur: 'sirala', s, L, kz: kodlar(u, s) }); A.push(siraSoru(u, s, r)); });
@@ -129,19 +107,9 @@ export function dersKur(u, no, r = Math.random) {
   return A;
 }
 /* Ünite ölçmesi: derslerde ve öteki turlarda gösterilmeyen soru bankasından en az 10 soru. Önce her kazanımdan bir soru, kolaydan zora. */
-export function olcmeKur(u, r = Math.random, n = u.sinif === 8 ? 14 : 12) {
-  const H = karistir(u.q, r), sec = [], gor = new Set();
-  for (const q of H) if (sec.length < n && q.kz.some(k => !gor.has(k))) { sec.push(q); q.kz.forEach(k => gor.add(k)); }
-  for (const d of [3, 2, 1, 3, 2, 3, 2, 1, 3, 2, 1, 3]) { const q = H.find(x => x.duzey === d && !sec.includes(x)); if (q && sec.length < n) sec.push(q); }
-  for (const q of H) if (sec.length < n && !sec.includes(q)) sec.push(q);
-  return sec.sort((a, b) => a.duzey - b.duzey).map(q => ({ ...bankaSoru(u, q, r), olcme: 1 }));
-}
+export const olcmeKur = (u, r = Math.random, n = u.sinif === 8 ? 14 : 12) => soruSec(u.q, n, r).map(q => ({ ...bankaSoru(u, q, r), olcme: 1 }));
 // Fen Kartlarım tekrarı: önce günü gelen kavramlar, sonra yeniler; yalnız seçili sınıf
-export function gunlukKur(U, kart, bugun, r = Math.random, n = 10) {
-  const H = U.flatMap(u => u.k.map(w => ({ u, w, k: kart[kartAdi(u, w)] }))), a = H.filter(x => x.k && x.k[1] <= bugun).sort((x, y) => x.k[0] - y.k[0] || x.k[1] - y.k[1]), b = H.filter(x => !x.k), c = karistir(H.filter(x => x.k && x.k[1] > bugun), r);
-  return karistir([...a, ...b, ...c].slice(0, n), r).map((x, i) => kavramSoru(x.u, x.w, i % 3 === 2, r));
-}
-export const yildiz = (d, t) => { const o = t ? d / t : 1; return o >= .9 ? 3 : o >= .7 ? 2 : o >= .5 ? 1 : 0; };
+export const gunlukKur = (U, kart, bugun, r = Math.random, n = 10) => kartSec(U, kart, bugun, r, n).map((x, i) => kavramSoru(x.u, x.w, i % 3 === 2, r));
 /* Uygulamanın tek başına ölçemediği kazanımlar (tasarlama, deney yapma, araştırma, tartışma, davranış): burada alıştırılır, evde gözlem göreviyle ve okulda tamamlanır */
 const KISMI = new Set(`3.1.1 3.4.2 3.8.3 5.1.3 5.1.4 5.2.2 5.3.4 5.5.6 5.6.2 5.7.3 6.1.2 6.1.4 6.2.2 6.3.9 6.4.7 6.5.2 6.5.6 6.6.1 6.6.2 6.7.4 7.1.2 7.1.3 7.3.2 7.3.4 7.3.5 7.3.7 7.3.9 7.5.3 7.5.10 7.6.2 7.7.2
 4.2.1.6 4.3.1.1 4.3.2.4 4.4.2.1 4.4.4.1 4.4.4.2 4.4.5.3 4.5.1.2 4.5.2.1 4.5.3.3 4.5.4.2 4.5.5.3 4.6.1.1 4.7.1.2 8.2.2.3 8.2.5.2 8.2.5.3 8.4.4.3 8.4.4.5 8.4.4.6 8.4.6.1 8.4.6.2 8.5.1.2 8.6.3.3 8.6.4.1 8.6.4.2 8.6.4.4 8.6.4.5 8.7.3.2 8.7.3.4 8.7.3.6`.split(/\s+/));

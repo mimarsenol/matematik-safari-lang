@@ -16,6 +16,7 @@
   .pfSer{display:flex;gap:6px;margin:8px 0 10px}
   .pfSer a{flex:1 1 auto;min-width:0;display:flex;align-items:center;justify-content:center;gap:4px;min-height:46px;padding:4px;box-sizing:border-box;border-radius:16px;background:#fff;border:3px solid var(--line);color:#3b3346;font-size:clamp(13px,3.9vw,17px);font-weight:800;line-height:1.1;text-decoration:none;white-space:nowrap}
   .pfSer a i{font-style:normal;font-size:20px}
+  @media (max-width:460px){.pfSer{gap:4px}.pfSer a{flex-direction:column;gap:0;padding:4px 2px;font-size:clamp(12px,3.6vw,16px)}}
   .pfSer a[aria-current]{border-color:var(--pf);background:color-mix(in srgb,var(--pf) 14%,#fff)}
   .pfSer a:focus-visible{outline:4px solid #1f4fa0;outline-offset:2px}
   body.pfKay{touch-action:pan-y}

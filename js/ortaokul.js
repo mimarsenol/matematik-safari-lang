@@ -258,7 +258,7 @@
         return { q: 'Bu açınım hangi cisme aittir?', vis: acinim(k), ...fixedOpts(Object.values(AD_C), AD_C[k]), hint: 'Kaç taban var, yan yüzler hangi şekilde?', exp: AD_C[k] }; }
       const r = R(1, 5), h = R(2, 10), t = R(0, 1);
       if (t === 0) return { q: `Yarıçapı ${r} cm, yüksekliği ${h} cm olan silindirin <b>toplam yüzey alanı</b> kaç cm²? (π = 3)`, long: true, ans: 2 * 3 * r * r + 2 * 3 * r * h, hint: '2πr² + 2πrh', exp: `2 · 3 · ${r}² + 2 · 3 · ${r} · ${h} = ${6 * r * r} + ${6 * r * h} = ${6 * r * r + 6 * r * h}` };
-      return { q: `Yarıçapı ${r} cm, yüksekliği ${h} cm olan silindirin açınımındaki dikdörtgenin uzun kenarı kaç cm? (π = 3)`, long: true, ans: 6 * r, hint: 'Taban çevresi: 2πr', exp: `2 · 3 · ${r} = ${6 * r} cm` };
+      return { q: `Yarıçapı ${r} cm, yüksekliği ${h} cm olan silindirin açınımındaki dikdörtgenin taban çevresine eşit olan kenarı kaç cm? (π = 3)`, long: true, ans: 6 * r, hint: 'Taban çevresi: 2πr', exp: `2 · 3 · ${r} = ${6 * r} cm` };
     } };
 
   // ================================================ 7) YAMUK VE EŞKENAR DÖRTGEN ALANI

@@ -230,7 +230,7 @@
       <button class="btn ghost" id="oyH">🗺️ Haritaya dön</button>`;
     view.querySelectorAll('.oylv button').forEach(b => b.onclick = () => { sndTap(); D().lv = +b.dataset.lv; save(); hub(); });
     view.querySelectorAll('.oyg').forEach(b => b.onclick = () => { sndTap(); const g = b.dataset.g; ({ balon, kosu, zipla, duel: duelSetup })[g](); });
-    $('oyH').onclick = home;
+    $('oyH').onclick = home; window.macera && macera.kart(view.querySelector('.oygames'));
     window.scrollTo(0, 0);
   }
   window.oyunParki = hub;
@@ -615,7 +615,7 @@
     if ($('oyBan')) return;
     const after = $('ctBan') || view.querySelector('.hello'); if (!after) return;
     const d = D(), n = Object.values(d.n).reduce((a, b) => a + b, 0);
-    after.insertAdjacentHTML('afterend', T`<button class="oyban" id="oyBan"><div class="e">🐷🦗</div><div style="flex:1"><b>🎮 Oyun Parkı</b><small>${T('Balon, 60 sn koşu, sayı doğrusu, düello')}${n ? T` · ${n} oyun oynandı` : ''}</small></div><span style="font-size:26px">▶</span></button>`);
+    after.insertAdjacentHTML('afterend', T`<button class="oyban" id="oyBan"><div class="e">🐷🦗</div><div style="flex:1"><b>🎮 Oyun Parkı</b><small>${T('Safari Koşusu, balon, sayı doğrusu, düello')}${n ? T` · ${n} oyun oynandı` : ''}</small></div><span style="font-size:26px">▶</span></button>`);
     $('oyBan').onclick = () => { sndTap(); hub(); };
   };
 

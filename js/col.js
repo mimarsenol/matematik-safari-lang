@@ -214,6 +214,8 @@
     if (window.TTS && TTS.ready) TTS.play(m).catch(cihaz); else cihaz();
   }
 
+  window.soruOku = { var: sesVar, oku, sus };   // Safari Koşusu da aynı sesi kullanır
+
   // ---------------------------------------------------------------- soru ekranı
   let E = null;   // açık soru: { G, q, input, bitti }
   function soru(G) {

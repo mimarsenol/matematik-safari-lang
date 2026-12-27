@@ -1,7 +1,4 @@
 /* Yalnız İngilizceye özgü parçalar; geri kalan her şey matematiğin style.css dosyasından gelir. */
-#yukle{display:none}
-html.bekle #app,html.bekle #modal,html.bekle #nav{visibility:hidden}
-html.bekle #yukle{display:block;position:fixed;inset:40% 0 auto;text-align:center;font-size:22px;font-weight:700}
 /* resimler */
 .emj{line-height:1.1}
 .rsm{width:1.25em;height:1.25em;vertical-align:-.2em}

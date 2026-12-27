@@ -105,7 +105,7 @@
     if (iyiTur) { iyiTur = false; if (yorumlanabilir()) { soruldu = true; yorumSor(); } }
   }
   if (uygulamada) setInterval(bak, 1500);
-  if (tarayicida) kuruluMu().then(() => {
+  const hazir = !tarayicida ? Promise.resolve() : kuruluMu().then(() => {
     kapiBak(); setInterval(kapiBak, 700);
     // Play'den dönünce uygulama kurulduysa ekran kalkar, silindiyse gelir
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') kuruluMu(); });
@@ -125,5 +125,5 @@
   .plIc .tvAsla{color:#5f5968;min-height:44px}
   @media (max-height:420px) and (orientation:landscape){.plIc img{display:none}}`;
   document.head.appendChild(css);
-  window.__play = { yorumlanabilir, yorumSor, kapiBak, uygulamada, tarayicida };
+  window.__play = { yorumlanabilir, yorumSor, kapiBak, uygulamada, tarayicida, hazir };
 })();

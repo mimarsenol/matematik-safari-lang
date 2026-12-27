@@ -60,9 +60,10 @@
     if (hesapta && !$('modal').classList.contains('hidden')) return;
     hesapta = false; if (kurulu) kapiKapat(); else kapiAc();
   }
-  // Chrome, kurulu uygulamayı manifest'teki kayıttan bildirir
+  // Chrome, kurulu uygulamayı manifest'teki kayıttan bildirir. Cevabı esastır: uygulama silindiyse eski "uyg" kaydı ekranı engellemez.
+  // "uyg" kaydı yalnız bunu bildiremeyen tarayıcılarda kullanılır.
   const kuruluMu = () => navigator.getInstalledRelatedApps
-    ? navigator.getInstalledRelatedApps().then(l => { if (l.some(x => x.id === PAKET)) kurulu = true; }).catch(() => {}) : Promise.resolve();
+    ? navigator.getInstalledRelatedApps().then(l => { kurulu = l.some(x => x.id === PAKET); }).catch(() => {}) : Promise.resolve();
 
   // ------------------------------------------------ 2) uygulamada bir süre sonra yorum
   const aktifGun = () => Object.values(S.hist || {}).filter(v => v && v.q > 0).length;
@@ -106,8 +107,8 @@
   if (uygulamada) setInterval(bak, 1500);
   if (tarayicida) kuruluMu().then(() => {
     kapiBak(); setInterval(kapiBak, 700);
-    // Play'den dönünce uygulama kurulduysa ekran kalkar
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !kurulu) kuruluMu(); });
+    // Play'den dönünce uygulama kurulduysa ekran kalkar, silindiyse gelir
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') kuruluMu(); });
   });
 
   const css = document.createElement('style');

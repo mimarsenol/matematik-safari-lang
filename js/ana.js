@@ -108,9 +108,12 @@
   function ayir(t) { const m = /^((?:\p{Extended_Pictographic}|\p{Regional_Indicator}|[\u200d\ufe0f\u20e3])+)\s*/u.exec(t), n = /\((\d+)\)\s*$/.exec(t); return [m ? m[1] : '', t.slice(m ? m[0].length : 0).replace(/\s*\(\d+\)\s*$/, '').trim(), n ? +n[1] : 0]; }
 
   // ---------------------------------------------------------------- kutular (önem sırasıyla); el: asıl düğme
-  const RENK = { konu: ['#ffe2b8', '#e2b777'], sinav: ['#ffc9a8', '#e58f5c'], kosu: ['#e6d3ff', '#bd9ee6'], oyun: ['#ffd3df', '#e39bb0'], col: ['#ffe39a', '#dcb552'], kart: ['#d6e4ff', '#a3bde8'], tek: ['#c9f0e4', '#8fcdb9'], oly: ['#fff0a8', '#d9c258'], cark: ['#ffd9c2', '#e3aa86'], guc: ['#ffd0cc', '#e09a94'], hata: ['#dcefc2', '#abc986'], daha: ['#ece7df', '#c9c0b2'] };
+  const RENK = { konu: ['#ffe2b8', '#e2b777'], sinav: ['#ffc9a8', '#e58f5c'], kosu: ['#e6d3ff', '#bd9ee6'], oyun: ['#ffd3df', '#e39bb0'], col: ['#ffe39a', '#dcb552'], kart: ['#d6e4ff', '#a3bde8'], tek: ['#c9f0e4', '#8fcdb9'], oly: ['#fff0a8', '#d9c258'], cark: ['#ffd9c2', '#e3aa86'], guc: ['#ffd0cc', '#e09a94'], hata: ['#dcefc2', '#abc986'], daha: ['#ece7df', '#c9c0b2'], haz: ['#d3f2c4', '#9ccb86'] };
+  const hz = () => window.DERS && DERS.hazirlik, hzOnce = () => hz() && hz().once();   // Almanca "Sıfırdan başla" basamağı (almanca-hazirlik.js)
   function kutular() {
     const L = [{ k: 'konu', e: '📚', ad: 'Konular', is: () => { konularda = true; ciz(true); } }], ekle = (k, el, e, ad, r) => { if (el && !gizliMi(el)) L.push({ k, el, e, ad, r }); };
+    const hzK = hz() && { k: 'haz', e: '🐣', ad: 'Sıfırdan başla', is: hz().ac }, go = bul('.sfKart .sfGo,.sfKart #sfEk');
+    if (hzK && hzOnce() && go) L.push({ k: 'haz', el: go, e: '🎯', ad: 'Bugünkü görev' }); else if (hzK && !hz().bitti()) L.push(hzK);
     ekle('sinav', bul('.snvBan'), '📝', 'Sınav Haftası', -1);   // 15 gün görünür; sonra .snvArs düğmesi "Daha fazla"ya düşer (sinav.js)
     const kosu = bul('.mcBan'); ekle('kosu', kosu, metin(kosu && kosu.querySelector('.e')) || '🏃', 'Safari Koşusu');
     ekle('oyun', bul('#oyBan'), '🎮', 'Oyunlar');
@@ -121,6 +124,7 @@
     const ck = bul('.ckBtn'); ekle('cark', ck, ck && /🎁/.test(metin(ck)) ? '🎁' : '🎡', 'Günün çarkı', -1);
     ekle('guc', bul('#wGo'), '🎯', 'Güçlendir');
     const h = bul('#mMist'); ekle('hata', h, '📒', 'Hatalarım', ayir(metin(h))[2]);
+    if (hzK && hz().bitti()) L.push(hzK);   // bitince sona geçer, yer yoksa "Daha fazla"da kalır
     return L;
   }
   // Kutuya sığmayanlar ve tanınmayan bütün düğmeler
@@ -160,6 +164,8 @@
     else if (tamam) { g = `<button class="anaG ok" data-is="go"><i aria-hidden="true">✅</i><span><b>Bugünkü görev tamam!</b>İstersen ek çalışma yap</span><em aria-hidden="true">▶</em></button>`; is.go = ek; }
     else if (go) { g = `<button class="anaG" data-is="go"><i aria-hidden="true">${gorsel}</i><span>${esc(metin(go).replace(/\s*▶\s*$/, ''))}<b>${esc(baslik)}</b>${esc(yuk)}</span><em aria-hidden="true">▶</em></button>`; is.go = go; }
     else if (dv) { g = `<button class="anaG" data-is="go"><i aria-hidden="true">${metin(dv.querySelector('.gnE'))}</i><span><b>${esc(metin(dv.querySelector('b')))}</b>Kaldığın yerden devam et</span><em aria-hidden="true">▶</em></button>`; is.go = dv; }
+    const bas = G && hzOnce();
+    if (bas) { g = `<button class="anaG" data-is="go"><i aria-hidden="true">${bas.e}</i><span>${esc(bas.ust)}<b>${esc(bas.ad)}</b>${esc(bas.alt)}</span><em aria-hidden="true">▶</em></button>`; is.go = bas.is; }
     // İkinci sıra: sınıf değiştir, koçun günlük planı, Koçum. "Devam et" yer varsa burada, yoksa "Daha fazla"da
     const sn = sf && sf.querySelector('#sfSinif'), kb = koc ? [...koc.querySelectorAll('.kocBt button')].filter(b => b.dataset.k !== 'ilk') : [], P = koc ? [...koc.querySelectorAll('.kocP i')] : [];
     const yan = []; if (sn) yan.push([sn, `${G}. sınıf ▾`, 'Sınıfı değiştir']);
@@ -170,7 +176,7 @@
     const K = kutular(), goster = K.slice(0, 8), adlar = goster.map(k => k.k);
     goster.forEach(k => { is[k.k] = k.is || k.el; }); is.daha = () => daha(adlar, yan.map(x => x[0]));
     const R = r => r > 0 ? `<span class="anaR">${r > 99 ? '99+' : r}</span>` : r < 0 ? '<span class="anaR n" role="img" aria-label="yeni"></span>' : '';
-    const h = `<section class="anaK" aria-label="Koç Bilge ve bugünkü görev"><div class="anaU"><div class="kocA" aria-hidden="true">${av ? av.innerHTML : '🦁'}</div><div class="anaS"><h1>Merhaba ${esc(S.name || '')}!</h1><p><b>Koç Bilge:</b> ${esc(konusma)}</p></div></div>${g}${y ? `<div class="anaY">${y}</div>` : ''}</section>
+    const h = `<section class="anaK" aria-label="Koç Bilge ve bugünkü görev"><div class="anaU"><div class="kocA" aria-hidden="true">${av ? av.innerHTML : '🦁'}</div><div class="anaS"><h1>Merhaba ${esc(S.name || '')}!</h1><p><b>Koç Bilge:</b> ${esc(bas ? bas.soz : konusma)}</p></div></div>${g}${y ? `<div class="anaY">${y}</div>` : ''}</section>
       <nav class="anaT" aria-label="Bölümler">${goster.concat([{ k: 'daha', e: '☰', ad: 'Daha fazla' }]).map(k => `<button data-is="${k.k}" style="--z:${RENK[k.k][0]};--g:${RENK[k.k][1]}"><i aria-hidden="true">${k.e}</i><b>${esc(k.ad)}</b>${R(k.r)}</button>`).join('')}</nav>
       <div class="anaB"><span>🎯 Bugün ${Math.min(dr, GOAL)}/${GOAL} tur</span>${say.map(s => `<span>${esc(s)}</span>`).join('')}</div>`;
     return [h, is];

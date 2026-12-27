@@ -15,7 +15,13 @@ export const dil = {
   ekAdim: null,                             // (u, ders no, r) → dile özgü ek adımlar (artikel, çoğul…)
   gunlukAdim: null,                          // günlük tekrarda dile özgü soru sırası
   yaziEk: null,                              // serbest yazıda dile özgü denetim: [tamam mı, metin]
-  kazanim: null, programAdi: null
+  kazanim: null, programAdi: null,
+  acik: false,                               // öğretim adımlarında (dinle, söyle, kalıp) Türkçesi baştan görünsün mü?
+  sira: [1, 2, 3, 4, 5, 6], adlar: null,     // ünitedeki turların sırası ve adları (Almancada 9 küçük adım)
+  ders: null,                                // (u, tur no, r, yardımcılar) → dile özgü ders akışı; boş dönerse ortak akış
+  unite: null,                               // çözülen her üniteye dile özgü bilgi ekler (okunuş, öğretim sırası)
+  olcmeTr: 4,                                // ünite ölçmesinde sorunun Türkçesi bu sınıfa kadar görünür
+  az: null                                   // günlük tekrarda bilinen kelime 10'dan azsa ne yapılacağı
 };
 export const dilKur = p => Object.assign(dil, p);
 const Y = s => dil.yon[s] || s;
@@ -50,6 +56,7 @@ export function coz(metin) {
     else if (t === 'z') v.split(' ').forEach(x => { const [a, b] = x.split('='); u.z[a] = b.split(','); });
     else throw new Error('Bilinmeyen satır türü: ' + s);
   }
+  if (dil.unite) L.forEach(dil.unite);
   return L;
 }
 
@@ -83,10 +90,11 @@ export function dersAdlari(g) { return ['Yeni kelimeler', 'Kelimeler ve kalıpla
 
 // Yanlış seçenekler: aynı resmi paylaşan kelimeler (Turkey, Turkish) bir arada sorulmaz
 export function celdirici(u, w, n, r, alan) { const g = new Set([w.resim]); return karistir(u.k, r).filter(x => x.en !== w.en && x[alan] && !g.has(x.resim) && g.add(x.resim)).slice(0, n); }
-function kelimeAdim(u, w, tur, r) {
+export function kelimeAdim(u, w, tur, r) {
   const n = sikSay(u.sinif) - 1, a = { tur, w, kart: `${u.id}:${w.en}`, kz: kazanim(u, tur) };
   if (tur === 'sec') { if (!w.resim) return kelimeAdim(u, w, 'tanim', r); a.sik = karistir([w, ...celdirici(u, w, n, r, 'resim')], r); }
   if (tur === 'kelime') { if (!w.resim) return kelimeAdim(u, w, 'tanim', r); a.sik = karistir([w, ...celdirici(u, w, n, r, 'en')], r); }
+  if (tur === 'anlam') a.sik = karistir([w, ...celdirici(u, w, n, r, 'en')], r);
   if (tur === 'tanim') { a.sik = karistir([w, ...celdirici(u, w, n, r, 'en')], r); if (!w.tanim) a.tur = dil.tanimYok; }
   if (tur === 'harf') a.harf = karistir([...w.en.replace(/ /g, '')], r);
   return a;
@@ -97,6 +105,9 @@ const soru = (u, q, tur, ek, r) => ({ tur: 'soru', soru: q.en, tr: q.tr, dogru: 
 const yansit = (u, tur, cumle) => ({ tur: 'yansit', cumle, kz: kazanim(u, tur) });
 
 export function dersKur(u, no, r = Math.random) {
+  return dil.ders && dil.ders(u, no, r, { kelimeAdim, bosluk, sirala, kur: () => ortakDers(u, no, r) }) || ortakDers(u, no, r);
+}
+function ortakDers(u, no, r) {
   const g = u.sinif, orta = Math.ceil(u.k.length / 2), A = [];
   const kelimeDers = L => {
     for (let i = 0; i < L.length; i += 3) {
@@ -168,13 +179,15 @@ export function olcmeKur(u, r = Math.random) {
 export function gunlukKur(uniteler, kayit, bugun, r = Math.random, n = 10) {
   const bul = a => { const i = a.indexOf(':'), u = uniteler.find(x => x.id === a.slice(0, i)), w = u && u.k.find(x => x.en === a.slice(i + 1)); return w && { u, w }; };
   const gelen = vaktiGelen(kayit, bugun), diger = karistir(Object.keys(kayit.kart).filter(a => !gelen.includes(a)), r), L = [...gelen, ...diger].map(bul).filter(Boolean);
-  if (L.length < n) { const b = Math.max(0, uniteler.findIndex(x => !kayit.bit[x.id + '.1'])); for (const u of [...uniteler.slice(b), ...uniteler.slice(0, b)]) for (const w of u.k) if (L.length < n && !L.some(o => o.w.en === w.en)) L.push({ u, w }); }
+  if (L.length < n && dil.az) L.push(...dil.az(uniteler, kayit, L.length));
+  else if (L.length < n) { const b = Math.max(0, uniteler.findIndex(x => !kayit.bit[x.id + '.1'])); for (const u of [...uniteler.slice(b), ...uniteler.slice(0, b)]) for (const w of u.k) if (L.length < n && !L.some(o => o.w.en === w.en)) L.push({ u, w }); }
   const tekil = [], gor = new Set(); for (const o of L) if (!gor.has(o.w.en) && tekil.length < n) { gor.add(o.w.en); tekil.push(o); }
-  return karistir(tekil, r).map(({ u, w }, i) => dil.gunlukAdim ? dil.gunlukAdim(u, w, i, r, kelimeAdim) : kelimeAdim(u, w, u.sinif >= 5 ? ['tanim', 'kelime', 'sec', 'yazk'][i % 4] : ['sec', 'kelime', 'sec', 'icinden'][i % 4], r));
+  if (dil.az) for (let i = 0, m = tekil.length; m && tekil.length < n; i++) tekil.push({ ...tekil[i % m], tekrar: 1 + Math.floor(i / m) });   // az kelime bilen çocuğa aynı kelime başka soru türüyle gelir
+  return karistir(tekil, r).map(({ u, w, tekrar = 0 }, i) => dil.gunlukAdim ? dil.gunlukAdim(u, w, i, r, kelimeAdim, tekrar, kayit) : kelimeAdim(u, w, u.sinif >= 5 ? ['tanim', 'kelime', 'sec', 'yazk'][i % 4] : ['sec', 'kelime', 'sec', 'icinden'][i % 4], r));
 }
 // Oyun kelimeleri: önce çocuğun öğrendikleri, azsa sınıfın ilk ünitesi
-export function oyunKelime(U, kayit) {
-  const L = U.flatMap(u => u.k.filter(w => w.resim && kayit.kart[`${u.id}:${w.en}`])), H = L.length >= 8 ? L : [...L, ...U[0].k.filter(w => w.resim)], g = new Set();
+export function oyunKelime(U, kayit, ek = []) {
+  const L = [...ek, ...U].flatMap(u => u.k.filter(w => w.resim && kayit.kart[`${u.id}:${w.en}`])), H = L.length >= 8 ? L : [...L, ...U[0].k.filter(w => w.resim)], g = new Set();
   return H.filter(w => !g.has(w.resim) && !g.has(w.en) && g.add(w.resim) && g.add(w.en));
 }
 export const yildiz = (d, t) => { const o = t ? d / t : 1; return o >= .9 ? 3 : o >= .7 ? 2 : o >= .5 ? 1 : 0; };

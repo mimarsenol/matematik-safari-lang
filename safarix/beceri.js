@@ -7,6 +7,7 @@ import { soyle as sesCal, sus, sesVar } from './ses.js';
 import { resim } from './resim.js';
 
 const AD = ['Yeni kelimeler', 'Kelimeler ve kalıplar', 'Dinle', 'Oku ve yaz', 'Konuş', 'Ünite ölçmesi'];
+const turAd = no => dil.adlar ? dil.adlar[no] : AD[no - 1], sonrakiTur = no => dil.sira[dil.sira.indexOf(no) + 1];
 const bekle = ms => new Promise(r => setTimeout(r, ms));
 let D = null;   // { L, i, d, t, ti, u, no, ad, jeton, tr, q }
 const hayvan = () => TOPICS[D.ti].emoji;
@@ -15,7 +16,7 @@ const soyle = (m, o) => sesCal(m, o);
 
 export function tur(ti, no) {
   const u = ING.uniteBul(TOPICS[ti].id);
-  basla(dersKur(u, no), { ti, no, u, ad: AD[no - 1], yine: () => tur(ti, no) });
+  basla(dersKur(u, no), { ti, no, u, ad: turAd(no), yine: () => tur(ti, no) });
 }
 export function basla(L, o) {
   stopTimer(); closeModal(); window.anlatimDur && anlatimDur();
@@ -24,7 +25,7 @@ export function basla(L, o) {
   adim();
 }
 function cik() {
-  const git = () => { sus(); D = null; Q = null; home(); };
+  const don = D.geri || home, git = () => { sus(); D = null; Q = null; don(); };
   if (!D.i) return D.bitince ? bitir() : git();
   onayla('Bu turun başına dönersin. Öğrendiğin kelimeler kayıtlı kalır.', { emoji: '🥺', baslik: 'Çıkmak istiyor musun?', evet: 'Çık', hayir: 'Devam et' }).then(e => e && git());
 }
@@ -37,6 +38,7 @@ function adim() {
   $('qx').onclick = cik;
   $('hb').onclick = () => { D.tr = !D.tr; view.querySelectorAll('.trk').forEach(x => x.classList.toggle('hidden', !D.tr)); };
   CIZ[a.tur](a);
+  if (dil.acik && ['duy', 'soyle', 'tekrarla', 'kalip'].includes(a.tur)) { view.querySelectorAll('.trk').forEach(x => x.classList.remove('hidden')); $('hb').parentNode.classList.add('hidden'); }   // öğretirken Türkçesi baştan görünür
   if (!view.querySelector('.trk')) $('hb').parentNode.classList.add('hidden');
   window.scrollTo(0, 0);
 }
@@ -84,14 +86,21 @@ async function geriSay(j, n = 3) { for (let i = n; i > 0; i--) { const s = $('sy
 function ozDenetim(a) { $('al').innerHTML = '<div class="row"><button class="btn ghost" id="bT">🔁 Bir daha</button><button class="btn green" id="bA">😀 Söyledim!</button></div>'; $('bA').onclick = ileri; $('bT').onclick = () => { if (a.kart && a.tur === 'icinden' && !D.ornek) { kartIsle(ING.K(), a.kart, false, gunNo()); save(); } adim(); }; }
 function soylet(a, en, r, tr) {
   const j = D.jeton; yon('Listen. Now you say it!', 'Dinle, sonra yüksek sesle sen söyle.');
-  orta(`${buyuk(r)}<div class="en ${en.length > 22 ? 'uz' : ''}" lang="${dil.kod}">${esc(en)}</div>${sesDg()}<div class="sayac hidden" id="sy" aria-hidden="true"></div>${trk(tr)}`); sesBag(en); devam('Geç ▶', ileri, 'ghost');
+  orta(`${buyuk(r)}<div class="en ${en.length > 22 ? 'uz' : ''}" lang="${dil.kod}">${esc(en)}</div>${a.w ? okunus(a.w) : ''}${sesDg()}<div class="sayac hidden" id="sy" aria-hidden="true"></div>${trk(tr)}`); sesBag(en); devam('Geç ▶', ileri, 'ghost');
   (async () => { await soyle(en); if (!canli(j)) return; $('sy').classList.remove('hidden'); if (!await geriSay(j, 2)) return; await bekle(900 + en.length * 45); if (!canli(j)) return; await soyle(en); if (canli(j)) ozDenetim(a); })();
 }
 
+const okunus = w => w.oku ? `<div class="okn" aria-label="Türkçe okunuşu">🗣️ ${esc(w.oku)}</div>` : '';
 const CIZ = {
+  // Türkçe açıklama kartı: *kalın* sözler, dokununca okunan örnekler, istenirse harf tablosu
+  bilgi(a) {
+    const kalin = s => esc(s).replace(/\*(.+?)\*/g, `<b lang="${dil.kod}">$1</b>`), duzS = s => s.replace(/\*/g, ''); $('say').innerHTML = '<b>Önce birlikte bakalım.</b>';
+    orta(`<h2>${esc(a.ad)}</h2><p class="blg">${kalin(a.metin)}</p>${a.harfler ? `<div class="hrf" lang="${dil.kod}">${a.harfler.map(h => `<button type="button" data-m="${h}">${h}</button>`).join('')}</div>` : ''}<div class="hik${a.ornek.length > 3 ? ' iki' : ''}">${a.ornek.map(o => `<button type="button" data-m="${esc(duzS(o.en).split('→').pop())}">${o.resim ? `<i>${resim(o.resim)}</i>` : ''}<span lang="${dil.kod}">${esc(o.en).replace(/\*(.+?)\*/g, '<b>$1</b>')}</span>${o.tr ? `<small>${esc(o.tr)}</small>` : ''}</button>`).join('')}</div>`);
+    view.querySelectorAll('.or [data-m]').forEach(b => b.onclick = () => soyle(b.dataset.m)); devam('Anladım ▶', ileri, 'green');
+  },
   duy(a) {
     const w = a.w, j = D.jeton; yon('Listen and look.', 'Dinle ve bak.');
-    orta(`${buyuk(w.resim)}${sesDg()}<div class="en ${sesVar() ? 'hidden' : ''}" id="yz" lang="${dil.kod}">${esc(w.en)}</div>${w.tanim ? `<div class="def" lang="${dil.kod}">${esc(w.tanim)}</div>` : ''}${trk(w.tr)}`); sesBag(w.en); devam();
+    orta(`${buyuk(w.resim)}${sesDg()}<div class="en ${sesVar() ? 'hidden' : ''}" id="yz" lang="${dil.kod}">${esc(w.en)}</div>${okunus(w)}${w.tanim ? `<div class="def" lang="${dil.kod}">${esc(w.tanim)}</div>` : ''}${trk(w.tr)}`); sesBag(w.en); devam();
     (async () => { await soyle(w.en); if (!canli(j)) return; await bekle(300); if (!canli(j)) return; $('yz').classList.remove('hidden'); await soyle(w.en, { yavas: true }); })();
   },
   sec(a) { yon('Listen and tap the picture.', 'Dinle, doğru resme dokun.'); orta(sesDg() + sessiz(a.w.en) + (a.olcme ? '' : trk(a.w.tr))); sesBag(a.w.en); soyle(a.w.en); secmeli(a, a.sik.map(w => w.resim), a.w.resim, { resimli: true, sonra: a.w.en }); },
@@ -160,8 +169,9 @@ const CIZ = {
     sesBag(O.s.join(' ')); view.querySelectorAll('.hik button').forEach((b, i) => b.onclick = () => soyle(O.s[i])); devam();
   },
   soru(a) {
-    yon(esc(a.soru), !a.olcme || D.u.sinif <= 4 ? esc(a.tr) : ''); const m = a.metin; let h = buyuk(a.resim);
+    yon(esc(a.soru), !a.olcme || D.u.sinif <= dil.olcmeTr ? esc(a.tr) : ''); const m = a.metin; let h = buyuk(a.resim);
     if (a.duy) h += sesDg() + sessiz(a.duy); if (a.oku) h += `<div class="kap" lang="${dil.kod}">${esc(a.oku)}</div>`;
+    if (a.soz) h += `<p class="szk">📘 ${a.soz.map(s => `<span><b lang="${dil.kod}">${esc(s.en)}</b> ${esc(s.tr)}</span>`).join('')}</p>`;
     if (m && a.kaynak === 'oku') h += `<div class="kap" lang="${dil.kod}">${m.s.map(esc).join('<br>')}</div>`; if (m && a.kaynak === 'din') h += '<button class="btn ghost" id="yd">🎧 Yeniden dinle</button>';
     orta(h); if (a.duy) { sesBag(a.duy); soyle(a.duy); } else if (!a.olcme) soyle(a.soru);
     if ($('yd')) $('yd').onclick = () => sesVar() ? soyle(m.s.map(c => c.en).join(' ')) : ($('yd').outerHTML = `<div class="kap" lang="${dil.kod}">${m.s.map(c => esc(c.en)).join('<br>')}</div>`);
@@ -209,20 +219,20 @@ const CIZ = {
 function bitir() {
   const B = D; sus(); D = null;
   if (B.ornek) { Q = null; sndWin(); return B.bitince ? B.bitince() : home(); }
-  const y = yildiz(B.d, B.t), k = ING.K(), id = B.no && `${B.u.id}.${B.no}`;
+  const y = yildiz(B.d, B.t), k = ING.K(), id = B.bit || B.no && `${B.u.id}.${B.no}`;
   if (id) k.bit[id] = Math.max(k.bit[id] || 0, y);
   if (B.no === 6) {   // ünite ölçmesi: yıldızı haritaya, hayvanı bahçeye yazar (matematikteki alıştırma turu gibi)
     if (S.learned && typeof S.learned === 'object') S.learned[TOPICS[B.ti].id] = S.learned[TOPICS[B.ti].id] || today();
-    Q = { ti: B.ti, mode: 'practice', n: B.t, total: B.t, pts: B.d, correct: B.d, first: B.d, xp: B.xp, time: 0, cur: null }; finish();
+    Q = { ti: B.ti, mode: 'practice', n: B.t, total: B.t, pts: B.d, correct: B.d, first: B.d, xp: B.xp, time: 0, cur: null, olcme: 1 }; finish();
     if ($('rA')) $('rA').onclick = B.yine; return;
   }
   Q = { ti: -1, mode: 'beceri', n: B.t, total: Math.max(1, B.t), pts: B.d, correct: B.d, first: B.d, xp: Math.min(150, B.xp), time: 0, cur: null };
   const xp = Q.xp; finish(); save(); topbar();
-  const son = B.no && B.no < 6;
-  view.innerHTML = `<div class="card res"><div style="font-size:64px">${B.emoji || TOPICS[B.ti].emoji}</div><h2>${esc(B.ad)}</h2>${B.no ? `<p class="muted" style="margin:0">${esc(TOPICS[B.ti].name)}</p>` : ''}
+  const son = B.no && sonrakiTur(B.no) ? { ad: `Sıradaki: ${turAd(sonrakiTur(B.no))}`, f: () => tur(B.ti, sonrakiTur(B.no)) } : B.sonra;
+  view.innerHTML = `<div class="card res"><div style="font-size:64px">${B.emoji || TOPICS[B.ti].emoji}</div><h2>${esc(B.ad)}</h2>${B.no || B.alt ? `<p class="muted" style="margin:0">${esc(B.alt || TOPICS[B.ti].name)}</p>` : ''}
     <div class="stars">${[0, 1, 2].map(n => `<span>${n < y ? '⭐' : '☆'}</span>`).join('')}</div><p>${y === 3 ? `Kusursuz! Kulağın ${dil.e} alıştı.` : y ? 'Güzel! Bir kez daha yaparsan iyice yerleşir.' : 'Öğreniyorsun! Bir kez daha dinleyip söyleyelim.'}</p>
     <div class="stat"><div><b>${B.d}/${B.t}</b>doğru</div><div><b>${B.L.length}</b>adım</div><div><b>+${xp}</b>⭐ puan</div></div></div>
-    <div class="row"><button class="btn ghost" id="rH">🗺️ Harita</button><button class="btn" id="rA">🔁 Tekrar</button></div>${son ? `<button class="btn green" id="rN">Sıradaki: ${AD[B.no]} ▶</button>` : ''}`;
-  $('rH').onclick = home; $('rA').onclick = B.yine; if ($('rN')) $('rN').onclick = () => tur(B.ti, B.no + 1);
+    <div class="row"><button class="btn ghost" id="rH">🗺️ Harita</button><button class="btn" id="rA">🔁 Tekrar</button></div>${son ? `<button class="btn green" id="rN">${esc(son.ad)} ▶</button>` : ''}`;
+  $('rH').onclick = home; $('rA').onclick = B.yine; if ($('rN')) $('rN').onclick = son.f;
   if (y >= 2) { sndWin(); confetti(); } window.scrollTo(0, 0);
 }

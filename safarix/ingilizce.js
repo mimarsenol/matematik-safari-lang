@@ -10,7 +10,7 @@
    ========================================================= */
 (function () {
   const I = window.ING; if (!I || !window.DERS) return;
-  const { motor: M, kayit: KY, ses, resim, beceri: B, U } = I, L_ = M.dil, P_ = I.PAKET || {}, ON = DERS.id;   // ON: konu ve kayıt öneki (ing, alm)
+  const { motor: M, kayit: KY, ses, resim, beceri: B, U, HAZ = [] } = I, L_ = M.dil, P_ = I.PAKET || {}, ON = DERS.id;   // ON: konu ve kayıt öneki (ing, alm)
   const ILK = Math.min(...U.map(u => u.sinif)), SON = 8;
   const K = () => { if (!S[ON] || typeof S[ON] !== 'object') S[ON] = KY.BOS(); const k = S[ON]; k.bit = k.bit || {}; k.kart = k.kart || {}; return k; };
   const bugun = () => KY.gunNo();
@@ -65,6 +65,30 @@
     A.push(['Sıra sende: konuş!', `Hayvan rehberin söyler, sen cevap verirsin.${parca(u.kon, u.kon.length)[0].slice(0, 3).map(c => `<div class="ex">${satir(c.soz, c.resim)}${satir(c.cevap, '', 1)}</div>`).join('')}<div class="tip">🏡 Evde dene: ${gorevHtml(u.gor)}</div>`]);
     return A;
   }
+  // Küçük adımlı ders (Almanca): tahtada yalnız sıradaki adım anlatılır, Türkçesi ve okunuşu baştan görünür. Ünite bitince dersin tamamı açılır
+  const notKart = n => [`🧩 ${n.ad}`, `${zengin(n.metin)}<div class="ex">${n.ornek.map(x => { const [a, t] = x.split('~'); return ornekSatir(a.trim()) + (t ? `<small class="nosay">${esc(t.trim())}</small>` : ''); }).join('')}</div>`];
+  const sozKart = (L, ad) => parca(L, 6).map(x => [ad, `İçinde bu sözler geçecek. Dokun, dinle.<div class="ingKs">${x.map(w => `<div>${satir(w.en)}<small class="ingOk nosay">${esc(w.tr)}</small></div>`).join('')}</div>`]);
+  function adimDersi(u, s) {
+    const T = dersKur(u), A = [], bas = `Küçük adım ${s + 1}/${P_.ADIM}`, bul = e => T.find(k => k[0].startsWith(e)), kel = L => `<div class="ingKs">${L.map(w => `<div>${satir(w.en, w.resim)}<small class="ingOk nosay">${esc(w.tr)}${w.oku ? ` · 🗣️ ${esc(w.oku)}` : ''}</small></div>`).join('')}</div>`;
+    if (s < 3) {
+      const L = P_.bolum(u);
+      if (s) A.push(['Önce hatırlayalım', `Geçen adımın sözleri. Dokun, dinle.${kel(L[s - 1])}`]);
+      A.push([`${bas} · Yeni kelimeler`, `Bu adımda ${L[s].length} yeni söz var. Dinle, bak ve sen de söyle.${kel(L[s])}`]);
+      if (s === 2) A.push(...(u.ses.length ? [bul('Kulağını')] : []), ...P_.kartlar(u, 8).map(notKart));
+    } else if (s < 5) {
+      const P = s === 3 ? u.sira.slice(0, 3) : u.sira.slice(3);
+      P.forEach((x, i) => { A.push(...x.not.map(notKart), [`${bas} · Cümle ${i + 1}/3`, `Biri sorar, öteki cevap verir. Cevabı sen de söyle.<div class="ex">${satir(x.p.soru, x.p.resim)}${satir(x.p.cevap, '', 1)}<small class="nosay">${esc(x.p.tr)}</small></div>`]); });
+      if (s === 4) A.push(...u.sonNot.map(notKart), ...P_.kartlar(u, 9).map(notKart));
+    } else A.push(...sozKart(u.soz.D, `${bas} · 🎧 Önce yeni sözler`), bul('🎧'), ...sozKart(u.soz.O, `${bas} · 📖 Önce yeni sözler`), bul('📖'), bul('Sıra sende'));
+    return A;
+  }
+  // Başlayan adım tur bitene dek değişmez (kartlar soru soru işlenir): S.adim = { ünite: [adım, o andaki tur kaydı sayısı] }
+  const turSay = u => Object.keys(K().bit).filter(a => a.startsWith(u.id + '.')).length;
+  const hesapAdim = u => P_.asama(u, K(), (S.stars[ON + u.id.replace('.', '')] || 0) >= 1);
+  function adimi(u, tut) {
+    if (!P_.asama) return 6; const a = S.adim && S.adim[u.id]; if (a && a[1] === turSay(u)) return a[0];
+    const s = hesapAdim(u); if (tut && s < P_.ADIM) { S.adim = S.adim || {}; S.adim[u.id] = [s, turSay(u)]; } return s;
+  }
   // Dil bilgisi notu: *kalın*, "yabancı dildeki söz"
   const zengin = m => gorevHtml(m).replace(/\*(.+?)\*/g, '<b>$1</b>');
   // Görev metnindeki tırnak içi İngilizce, İngilizce sesle okunsun
@@ -100,11 +124,16 @@
     if (kisisel() && chance(.5)) { const b = bugun(), L = u.k.filter(w => { const k = K().kart[`${u.id}:${w.en}`]; return k && k[1] <= b; }); if (L.length) return pick(L); }
     return pick(u.k);
   }
-  function soruUret(u, d) {
+  function soruUret(asil, d) {
+    let u = asil, yeni = [];
+    if (P_.asama && kisisel()) {   // kişisel turda yalnız öğretilen sorulur; adımın yeni kelimeleri önce ve bir kez mutlaka gelir
+      const kendi = Q.ti >= 0 && TOPICS[Q.ti] && uniteBul(TOPICS[Q.ti].id) === asil, s = adimi(asil, kendi), g = s < P_.ADIM && !kendi ? Math.max(0, s - 1) : s;
+      u = P_.gorunen(asil, g); if (kendi && s < 3) yeni = P_.bolum(asil)[s].filter(w => !K().kart[`${asil.id}:${w.en}`]);
+    }
     const L = P_.duzey ? P_.duzey(u, d) : d === 1 ? ['duyResim', 'duyResim', 'resimKelime', 'resimKelime', ...(u.ses.length ? ['sesAyirt'] : [])]
       : d === 2 ? ['bosluk', 'bosluk', u.sinif >= 5 ? 'tanim' : 'duyKelime', 'cevapSec', 'duyResim'] : ['cumle', 'cumle', 'dinle', 'oku', u.sinif >= 5 ? 'tanim' : 'bosluk'];
     const s = son[u.id] = son[u.id] || []; let q, iz;
-    for (let i = 0; i < (kisisel() ? 8 : 1); i++) { const w = kelimeSec(u); q = TUR[pick(L)](u, w); iz = q.exp + q.sub; if (!kisisel() || !s.includes(iz)) break; }
+    for (let i = 0; i < (kisisel() ? 8 : 1); i++) { const w = yeni.length ? pick(yeni) : kelimeSec(u); q = TUR[pick(yeni.length ? ['duyResim', 'resimKelime', 'anlam'] : L)](u, w); iz = q.exp + q.sub; if (!kisisel() || !s.includes(iz)) break; }
     if (kisisel()) { s.push(iz); if (s.length > 12) s.shift(); }
     return q;
   }
@@ -114,8 +143,8 @@
   Object.keys(GRADES).forEach(k => delete GRADES[k]);
   TOPICS.length = 0;
   U.forEach(u => {
-    const id = ON + u.id.replace('.', ''), h = rehber[u.id]; let L = null; GRADES[id] = u.sinif;
-    TOPICS.push({ id, region: bolgeNo(u), emoji: h.e, animal: h.a, name: u.ad, tr: u.tr, get lesson() { return L || (L = dersKur(u)); }, set lesson(x) { L = x; }, gen: d => soruUret(u, d) });
+    const id = ON + u.id.replace('.', ''), h = rehber[u.id]; let L = null, LA = -1; GRADES[id] = u.sinif;
+    TOPICS.push({ id, region: bolgeNo(u), emoji: h.e, animal: h.a, name: u.ad, tr: u.tr, get lesson() { const s = P_.asama ? adimi(u) : 6; if (!L || s !== LA) { L = s < 6 && u.sira ? adimDersi(u, s) : dersKur(u); LA = s; } return L; }, set lesson(x) { L = x; LA = P_.asama ? adimi(u) : 6; }, gen: d => soruUret(u, d) });
   });
 
   // ---------------------------------------------------------------- 4) ses: dokun-dinle, kendiliğinden çalma, anlatım
@@ -148,6 +177,26 @@
     if (q.done && b && S.sound && (!Q || Q.mode !== 'speed')) setTimeout(() => { if (Q && Q.cur === q) ses.soyle(b.dataset.en); }, 420);
     return r;
   };
+  // Küçük adımlı ünitede alıştırma turu bir adımı bitirir; ünitenin yıldızı ve hayvanı son adımda gelir (ünite ölçmesi de verir)
+  if (P_.asama) {
+    const _finish = finish;
+    finish = function () {
+      const t = Q && Q.mode === 'practice' && !Q.olcme && TOPICS[Q.ti], u = t && uniteBul(t.id), s = u ? adimi(u) : 6; if (s >= P_.ADIM) return _finish.apply(this, arguments);
+      const o = Q.total ? Q.pts / Q.total : 0, gecti = o >= .6, ti = Q.ti, q = Q, y = M.yildiz(Q.pts, Q.total);
+      if (gecti) { P_.adimBitir(u, K(), s, bugun()); if (S.learned) delete S.learned[t.id]; }   // sıradaki adım yine önce anlatımla açılır
+      if (S.adim) delete S.adim[u.id];
+      if (gecti && s === P_.ADIM - 1) { S.learned = S.learned || {}; S.learned[t.id] = today(); return _finish.apply(this, arguments); }
+      Q = { ...q, ti: -1, mode: 'beceri', gorev: undefined }; const xp = q.xp; _finish.apply(this, arguments);
+      const n = gecti ? s + 1 : s;
+      view.innerHTML = `<div class="card res"><div style="font-size:64px">${t.emoji}</div><h2>${gecti ? `Küçük adım ${n}/${P_.ADIM} tamam!` : 'Bu adımı bir daha yapalım'}</h2><p class="muted" style="margin:0">${esc(t.name)}</p>
+        <div class="stars">${[0, 1, 2].map(i => `<span>${i < y ? '⭐' : '☆'}</span>`).join('')}</div><div class="adimC" role="img" aria-label="${n}/${P_.ADIM} adım">${Array.from({ length: P_.ADIM }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</div>
+        <p>${gecti ? `Altı adım bitince ünitenin yıldızı ve ${esc(t.animal)} senin!` : 'Acele yok. Anlatımı bir kez daha dinle, sonra yeniden dene.'}</p>
+        <div class="stat"><div><b>${q.correct}/${q.total}</b>doğru</div><div><b>${q.first}</b>ilk denemede</div><div><b>+${xp}</b>⭐ puan</div></div></div>
+        <div class="row"><button class="btn ghost" id="rH">🗺️ Harita</button><button class="btn green" id="rN">${gecti ? 'Sıradaki adım ▶' : '📖 Anlatımı dinle ▶'}</button></div>`;
+      $('rH').onclick = home; $('rN').onclick = () => lesson(ti, 0);
+      if (y >= 2) { sndWin(); confetti(); } window.scrollTo(0, 0);
+    };
+  }
   const _render = render;
   render = function () {
     const r = _render.apply(this, arguments), c = view.querySelector('.choices');
@@ -169,41 +218,44 @@
     }
     return r;
   };
-  const BECERI = ['👂', '🧩', '🎧', '📖', '💬', '🏆'], BAD = ['Kelimeler', 'Kalıplar', 'Dinle', 'Oku ve yaz', 'Konuş', 'Ünite ölçmesi'];
+  const BECERI = { 1: '👂', 2: '🧩', 3: '🎧', 4: '📖', 5: '💬', 6: '🏆', 7: '👂', 8: '👂', 9: '🧩' }, BAD = L_.adlar || { 1: 'Kelimeler', 2: 'Kalıplar', 3: 'Dinle', 4: 'Oku ve yaz', 5: 'Konuş', 6: 'Ünite ölçmesi' };
+  // Sonradan bölünen turlar (7–9): daha ilerisini yapmış çocukta "geçildi" görünür
+  const gecildi = (u, n) => n > 6 && L_.sira.slice(L_.sira.indexOf(n) + 1).some(x => K().bit[`${u.id}.${x}`] !== undefined);
   const _topicSheet = topicSheet;
   topicSheet = function (i) {
     _topicSheet.apply(this, arguments);
     const son_ = $('tS'), u = TOPICS[i] && uniteBul(TOPICS[i].id); if (!son_ || !u) return;
-    $('tL').textContent = '📖 Önce dersi dinle';
+    const as = adimi(u); $('tL').textContent = as < 6 && P_.asama ? `📖 Dersi dinle · küçük adım ${as + 1}/${P_.ADIM}` : '📖 Önce dersi dinle';
+    if (I.hazirlikAc && u.no === 1 && !I.hazirlikBitti()) { $('tL').insertAdjacentHTML('beforebegin', '<button class="btn ghost" id="tHz">🐣 Hiç bilmiyorum, sıfırdan başlat</button>'); $('tHz').onclick = () => { sndTap(); I.hazirlikAc(); }; }
     const h = document.querySelector('#sheet .head .muted'); if (h) h.insertAdjacentHTML('beforebegin', `<p style="margin:2px 0;font-weight:700">${esc(u.tr)}</p>`);
-    son_.insertAdjacentHTML('afterend', `<h3 style="margin:12px 0 2px;font-size:18px">🎯 Beceri turları</h3><div class="ingG">${BECERI.map((e, n) => { const y = K().bit[`${u.id}.${n + 1}`]; return `<button data-b="${n + 1}" class="${y ? 'y' : ''}"><b aria-hidden="true">${e}</b><span>${BAD[n]}<small>${y === undefined ? 'Henüz yapılmadı' : '⭐'.repeat(y) + '☆'.repeat(3 - y)}</small></span></button>`; }).join('')}</div>
+    son_.insertAdjacentHTML('afterend', `<h3 style="margin:12px 0 2px;font-size:18px">🎯 Beceri turları</h3><div class="ingG">${L_.sira.map(n => { const y = K().bit[`${u.id}.${n}`]; return `<button data-b="${n}" class="${y ? 'y' : ''}"><b aria-hidden="true">${BECERI[n]}</b><span>${BAD[n]}<small>${y === undefined ? gecildi(u, n) ? 'Geçildi' : 'Henüz yapılmadı' : '⭐'.repeat(y) + '☆'.repeat(3 - y)}</small></span></button>`; }).join('')}</div>
       ${P_.sesYok && !ses.sesVar() ? `<p class="muted" style="margin:4px 0">🔇 ${P_.sesYok}</p>` : ''}
       <button class="btn ghost" id="tK">📋 Veli için: kazanımlar</button>`);
     document.querySelectorAll('#sheet [data-b]').forEach(b => b.onclick = () => { sndTap(); closeModal(); B.tur(i, +b.dataset.b); });
     $('tK').onclick = () => kazanimlar(i, u);
   };
   function kazanimlar(i, u) {
-    const m = new Map(); [1, 2, 3, 4, 5, 6].forEach(n => M.dersKur(u, n).forEach(a => a.kz.forEach(k => { if (!m.has(k)) m.set(k, new Set()); m.get(k).add(n); })));
+    const m = new Map(); L_.sira.forEach(n => M.dersKur(u, n).forEach(a => a.kz.forEach(k => { if (!m.has(k)) m.set(k, new Set()); m.get(k).add(n); })));
     openModal(`<div class="head"><div class="big">📋</div><h2>${esc(u.ad)}</h2><p class="muted">${esc(M.programAdi(u.sinif))}</p></div>
-      ${m.size ? `<ul class="kzl">${[...m].sort((a, b) => a[0].localeCompare(b[0])).map(([k, n]) => `<li><b>${k}</b> · ${[...n].map(x => BAD[x - 1]).join(', ')}${M.kismi(k) ? '<br><small>Burada alıştırılır; evde konuşma ya da yazma göreviyle tamamlanır.</small>' : ''}</li>`).join('')}</ul>` : '<p>1. sınıfta resmî İngilizce dersi yok. Bu bölüm 2. sınıfa hazırlıktır; resmî kazanım içermez.</p>'}
+      ${m.size ? `<ul class="kzl">${[...m].sort((a, b) => a[0].localeCompare(b[0])).map(([k, n]) => `<li><b>${k}</b> · ${[...n].map(x => BAD[x]).join(', ')}${M.kismi(k) ? '<br><small>Burada alıştırılır; evde konuşma ya da yazma göreviyle tamamlanır.</small>' : ''}</li>`).join('')}</ul>` : '<p>1. sınıfta resmî İngilizce dersi yok. Bu bölüm 2. sınıfa hazırlıktır; resmî kazanım içermez.</p>'}
       <p>🏡 <b>Evde konuşma görevi:</b> ${esc(u.gor)}</p><button class="btn" id="kzK">Tamam</button>`);
     $('kzK').onclick = () => topicSheet(i);
   }
 
   // ---------------------------------------------------------------- 6) Kelimelerim ve aralıklı tekrar (Çarpım Tablosu'nun yeri)
   const seciliSinif = () => Math.max(ILK, Math.min(SON, +S.grade || ILK));
-  const tekrarSay = () => { const g = String(seciliSinif()); return KY.vaktiGelen(K(), bugun()).filter(a => a[0] === g).length; };
-  function tekrar() { const g = seciliSinif(); B.basla(M.gunlukKur(sinifU(g), K(), bugun()), { ti: TOPICS.findIndex(t => GRADES[t.id] === g), ad: 'Bugünkü Tekrar', emoji: '📇', yine: tekrar }); }
+  const tekrarSay = () => { const g = String(seciliSinif()); return KY.vaktiGelen(K(), bugun()).filter(a => a[0] === g || HAZ.length && a[0] === '0').length; };
+  function tekrar() { const g = seciliSinif(); B.basla(M.gunlukKur([...HAZ, ...sinifU(g)], K(), bugun()), { ti: TOPICS.findIndex(t => GRADES[t.id] === g), ad: 'Bugünkü Tekrar', emoji: '📇', yine: tekrar }); }
   window.carpimTekrarSayisi = tekrarSay; window.carpimTekrar = tekrar;   // sade.js ve koc.js "Bugünkü Tekrar"ı bu adlarla çağırır
   function kelimelerim(uid) {
     stopTimer(); Q = null; closeModal();
-    const g = seciliSinif(), L = sinifU(g), u = L.find(x => x.id === uid) || L.find(x => x.k.some(w => !K().kart[`${x.id}:${w.en}`])) || L[0], v = tekrarSay();
+    const g = seciliSinif(), L = [...sinifU(g), ...HAZ], u = L.find(x => x.id === uid) || L.find(x => x.k.some(w => !K().kart[`${x.id}:${w.en}`])) || L[0], v = tekrarSay();
     view.innerHTML = `<div class="card"><h2 style="margin:0">📇 Kelimelerim</h2><p class="muted" style="margin:4px 0">Dokun, dinle ve sen de söyle. Türkçesi dokununca görünür. Kartlar unutmak üzereyken yeniden sorulur.</p>
       <button class="btn green" id="kelT">🔁 10 kelimelik tekrar${v ? ` · ${v} kelimenin zamanı geldi` : ''}</button>
-      <label style="display:block;margin:6px 0"><b>Ünite:</b> <select id="kelU" class="txt" style="font-size:17px;width:100%;box-sizing:border-box;margin:2px 0">${L.map(x => `<option value="${x.id}" ${x === u ? 'selected' : ''}>${x.no}. ${esc(x.ad)} (${esc(x.tr)})</option>`).join('')}</select></label>
+      <label style="display:block;margin:6px 0"><b>Ünite:</b> <select id="kelU" class="txt" style="font-size:17px;width:100%;box-sizing:border-box;margin:2px 0">${L.map(x => `<option value="${x.id}" ${x === u ? 'selected' : ''}>${x.sinif ? `${x.no}. ${esc(x.ad)} (${esc(x.tr)})` : `🐣 Sıfırdan ${x.no}: ${esc(x.ad)}`}</option>`).join('')}</select></label>
       <div class="kel">${u.k.map((w, i) => { const k = K().kart[`${u.id}:${w.en}`]; return `<button data-w="${i}" class="${k && k[0] > 2 ? 'y' : ''}">${resim(w.resim)}<span lang="${L_.kod}"${artikel(w)}>${esc(w.en)}</span><small></small><i aria-label="Kart düzeyi ${k ? k[0] : 0}/6">${'●'.repeat(k ? k[0] : 0)}${'○'.repeat(6 - (k ? k[0] : 0))}</i></button>`; }).join('')}</div></div>
       <button class="btn ghost" id="kelH">🗺️ Haritaya dön</button>`;
-    view.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { const w = u.k[+b.dataset.w]; b.querySelector('small').textContent = w.tr + (w.cogul && w.cogul[0] ? w.cogul[0] === '=' ? ' · hep çoğul' : ` · çoğulu: ${w.cogul[0]}` : ''); ses.soyle(w.en); });
+    view.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { const w = u.k[+b.dataset.w]; b.querySelector('small').textContent = w.tr + (w.oku ? ` · 🗣️ ${w.oku}` : '') + (w.cogul && w.cogul[0] ? w.cogul[0] === '=' ? ' · hep çoğul' : ` · çoğulu: ${w.cogul[0]}` : ''); ses.soyle(w.en); });
     $('kelU').onchange = () => kelimelerim($('kelU').value); $('kelT').onclick = () => { sndTap(); tekrar(); }; $('kelH').onclick = home;
     window.scrollTo(0, 0);
   }
@@ -213,7 +265,7 @@
   // Cevap bir sayıdır (kelime sırası); 5000 ve üstü "yazı olarak göster" demektir. Sınıflar karışmaz.
   let SOZ = [];
   const oyunSinif = lv => { const g = seciliSinif(); return Math.ceil(g / 2) === lv ? g : Math.max(ILK, lv * 2 - 1); };
-  const sozler = lv => { const L = M.oyunKelime(sinifU(oyunSinif(lv)), K()); return L.map(w => { let i = SOZ.indexOf(w); if (i < 0) i = SOZ.push(w) - 1; return i; }); };
+  const sozler = lv => { const L = M.oyunKelime(sinifU(oyunSinif(lv)), K(), HAZ); return L.map(w => { let i = SOZ.indexOf(w); if (i < 0) i = SOZ.push(w) - 1; return i; }); };
   let sonHavuz = [], sonSoz = -1;
   DERS.oyun = {
     gen(lv, oyun) {
@@ -254,5 +306,6 @@
         msg: g.correct >= 9 ? 'Cümle ustası oldun! 🦗' : g.correct >= 6 ? 'Çok iyi! Cümleler yerine oturuyor.' : 'Önce cümleyi dinle, sonra zıpla. Bir dahakine daha iyi olacak!' });
     }
   }
+  if (I.hazirlikTak) I.hazirlikTak(I);
   if (view.querySelector('.hello')) home();
 })();

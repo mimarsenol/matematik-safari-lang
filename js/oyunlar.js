@@ -28,7 +28,7 @@
   const D = () => {
     if (!S.oy || typeof S.oy !== 'object') S.oy = {};
     const d = S.oy; d.best = d.best || {}; d.n = d.n || {}; d.duel = d.duel || {};
-    if (!d.lv) d.lv = guessLv();
+    if (!LVS.includes(d.lv)) { const t = guessLv(); d.lv = LVS.includes(t) ? t : LVS[0]; }   // ders o seviyeyi kapsamıyorsa (Almanca 5–8) ilk seviyesi
     return d;
   };
   // Çocuğun yıldız aldığı en yüksek sınıfa göre başlangıç seviyesi

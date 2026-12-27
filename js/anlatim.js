@@ -122,7 +122,7 @@
   function speakText(el) {
     const c = el.cloneNode(true);
     c.querySelectorAll('.nosay').forEach(x => x.remove());                                          // yalnız görünür, okunmaz
-    c.querySelectorAll('[lang=en]').forEach(x => x.replaceWith(`\u0001${x.dataset.kisi || 0}${x.textContent}\u0002`));   // İngilizce parça: İngilizce sesle okunur
+    c.querySelectorAll('[lang=en],[lang=de]').forEach(x => x.replaceWith(`\u0001${x.dataset.kisi || 0}${x.textContent}\u0002`));   // İngilizce ya da Almanca parça: dersin kendi sesiyle okunur
     c.querySelectorAll('.frac').forEach(f => { const [a, b] = f.children; f.replaceWith(T` ${a ? a.textContent : ''} bölü ${b ? b.textContent : ''} `); });
     c.querySelectorAll('sup').forEach(s => s.replaceWith(T` üssü ${s.textContent} `));
     let t = noktaOku(emojiOku(c.textContent));

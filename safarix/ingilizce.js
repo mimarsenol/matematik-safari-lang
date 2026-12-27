@@ -1,6 +1,7 @@
 'use strict';
 /* =========================================================
-   Safarix İngilizce: matematiğin uygulamasına İngilizce içeriği takar.
+   Safarix yabancı dil dersleri: matematiğin uygulamasına İngilizce içeriği takar; Almanca da bu dosyayı kullanır.
+   Dile özgü her şey pakettedir: M.dil (motor.js) ve I.PAKET (almanca.js: bölgeler, ek sorular, duyuru). Paket yoksa ders İngilizcedir.
    boot.js bu dosyayı ortaokul.js'ten hemen sonra, oyunlar/bahçe/koç/sade… modüllerinden önce yükler. Yaptıkları:
    1) TOPICS / REGIONS / GRADES yerine 64 ünite geçer. Hayvanlar (emoji + ad) matematiğin kendi konu listesinden alınır.
    2) Her ünitenin dersi (tahta kartları) ve soru üreticisi; İngilizce kısımlar İngilizce sesle okunur.
@@ -9,23 +10,26 @@
    ========================================================= */
 (function () {
   const I = window.ING; if (!I || !window.DERS) return;
-  const { motor: M, kayit: KY, ses, resim, beceri: B, U } = I;
-  const K = () => { if (!S.ing || typeof S.ing !== 'object') S.ing = KY.BOS(); S.ing.bit = S.ing.bit || {}; S.ing.kart = S.ing.kart || {}; return S.ing; };
+  const { motor: M, kayit: KY, ses, resim, beceri: B, U } = I, L_ = M.dil, P_ = I.PAKET || {}, ON = DERS.id;   // ON: konu ve kayıt öneki (ing, alm)
+  const ILK = Math.min(...U.map(u => u.sinif)), SON = 8;
+  const K = () => { if (!S[ON] || typeof S[ON] !== 'object') S[ON] = KY.BOS(); const k = S[ON]; k.bit = k.bit || {}; k.kart = k.kart || {}; return k; };
   const bugun = () => KY.gunNo();
-  const en = (s, kisi) => `<span lang="en"${kisi ? ` data-kisi="${kisi}"` : ''}>${esc(s)}</span>`;
+  const en = (s, kisi) => `<span lang="${L_.kod}"${kisi ? ` data-kisi="${kisi}"` : ''}>${esc(s)}</span>`;
   const duyD = (m, oto) => `<span class="ingS"><button type="button" class="ingB" data-en="${esc(m)}"${oto ? ' data-oto' : ''} aria-label="Dinle">🔊</button><button type="button" class="ingB kc" data-en="${esc(m)}" data-yavas aria-label="Yavaş dinle">🐢</button></span>${ses.sesVar() ? '' : `<br>${en(m)}`}`;
   const buyukR = r => `<div class="ingR">${resim(r)}</div>`;
   const kisaMi = L => L.every(s => /^\P{L}{1,12}$/u.test(s) || /^(svg|renk|bayrak):/.test(s));   // seçenekler resim mi?
-  const uniteBul = id => U.find(u => 'ing' + u.id.replace('.', '') === id);
+  const uniteBul = id => U.find(u => ON + u.id.replace('.', '') === id);
   const sinifU = g => U.filter(u => u.sinif === g);
+  const artikel = w => { const a = L_.cogul && /^(der|die|das) /.exec(w.en); return a ? ` class="art-${a[1]}"` : ''; };   // artikel renkleri: der mavi, die kırmızı, das yeşil
   I.K = K; I.uniteBul = uniteBul;
 
   // Matematikte puanla açılan bölümler (Oyun Parkı, Gelişimim, Kupa…) İngilizcede baştan açıktır
   DEF.sv = { basla: 1, acik: 3, gordu: 3 }; if (!S.sv || S.sv.basla == null) S.sv = { ...DEF.sv };
+  if (S.grade && S.grade < ILK) S.grade = ILK;
 
   // ---------------------------------------------------------------- 1) bölgeler ve konular
   // Bölge simgeleri matematikle aynıdır: sade.js ve safari.js sınıfın bölgesini simgesinden bulur
-  const BOLGE = [
+  const BOLGE = P_.BOLGE || [
     { name: 'Merhaba Çayırı', grade: '1–2', emoji: '🌼', sub: 'Selamlaşma, aile, okul, ilk kelimeler', bg: '#fff1c9' },
     { name: 'Renkli Bahçe', grade: '1–2', emoji: '🌷', sub: 'Renkler, oyunlar, hayvanlar, yiyecekler', bg: '#f1e6fb' },
     { name: 'Kelime Ormanı', grade: '3–5', emoji: '🌳', sub: 'Okul, aile, duygular, günlük yaşam', bg: '#dff3d6' },
@@ -37,7 +41,7 @@
     { name: 'İngilizce Zirvesi', grade: '8', emoji: '🌋', sub: 'Arkadaşlık, gençlik, mutfak, iletişim', bg: '#f6e1e6' },
     { name: 'Usta Kampı', grade: '8', emoji: '🏕️', sub: 'Macera, turizm, ev işleri, bilim', bg: '#e8f0e0' }
   ];
-  const bolgeNo = u => { const b = u.sinif <= 2 ? 0 : u.sinif <= 5 ? 2 : (u.sinif - 4) * 2; return b + (u.no > Math.ceil(sinifU(u.sinif).length / 2) ? 1 : 0); };
+  const bolgeNo = u => { const b = u.sinif <= 2 ? 0 : u.sinif <= 5 ? 2 : (u.sinif - 4) * 2; return b - (P_.BOLGE ? 2 : 0) + (u.no > Math.ceil(sinifU(u.sinif).length / 2) ? 1 : 0); };
   // Hayvanlar doğrudan matematiğin konularından: önce aynı sınıfın rehberleri, yetmezse boşta kalanlar
   const havuz = TOPICS.map(t => ({ e: t.emoji, a: t.animal, g: GRADES[t.id] || 0 })), rehber = {};
   for (let g = 1; g <= 8; g++) sinifU(g).forEach(u => { const i = havuz.findIndex(h => h.g === g); if (i >= 0) rehber[u.id] = havuz.splice(i, 1)[0]; });
@@ -46,6 +50,8 @@
   // ---------------------------------------------------------------- 2) ders kartları
   const tr = L => `<details class="nosay ingTr"><summary>💡 Türkçesi</summary><div>${L.map(esc).join('<br>')}</div></details>`;
   const satir = (m, r, kisi, ad) => `<div class="ingK" role="button" tabindex="0" data-en="${esc(m)}"${kisi ? ` data-kisi="${kisi}"` : ''}>${r ? `<span class="nosay">${resim(r)}</span> ` : ''}${ad ? `<b class="nosay">${esc(ad)}: </b>` : ''}${en(m, kisi)}</div>`;
+  // Dil bilgisi örneğinde *vurgu* kalın yazılır; seslendirilen metinde yıldız kalmaz
+  const ornekSatir = a => { const d = a.replace(/\*/g, ''); return satir(d).replace(en(d), () => `<span lang="${L_.kod}">${esc(a).replace(/\*(.+?)\*/g, '<b>$1</b>')}</span>`); };
   const parca = (L, n) => { const k = Math.ceil(L.length / n), b = Math.ceil(L.length / k); return Array.from({ length: k }, (_, i) => L.slice(i * b, i * b + b)); };
   function dersKur(u) {
     const A = [], n = u.sinif <= 2 ? 3 : 4, W = parca(u.k, n), P = parca(u.p, 2);
@@ -55,11 +61,14 @@
     const kim = [...new Set(u.din.s.map(c => c.kim))];
     A.push([`🎧 ${u.din.ad}`, `Şimdi bir konuşma dinleyelim.<div class="ex">${u.din.s.map(c => satir(c.en, '', kim.indexOf(c.kim) % 3, c.kim)).join('')}</div>`]);
     A.push([`📖 ${u.oku.ad}`, `Birlikte okuyalım.<div class="ex">${u.oku.s.map(s => satir(s, '')).join('')}</div>`]);
+    u.not.forEach(n => A.push([`🧩 ${n.ad}`, `${zengin(n.metin)}<div class="ex">${n.ornek.map(x => { const [a, t] = x.split('~'); return ornekSatir(a.trim()) + (t ? `<small class="nosay">${esc(t.trim())}</small>` : ''); }).join('')}</div>`]));
     A.push(['Sıra sende: konuş!', `Hayvan rehberin söyler, sen cevap verirsin.${parca(u.kon, u.kon.length)[0].slice(0, 3).map(c => `<div class="ex">${satir(c.soz, c.resim)}${satir(c.cevap, '', 1)}</div>`).join('')}<div class="tip">🏡 Evde dene: ${gorevHtml(u.gor)}</div>`]);
     return A;
   }
+  // Dil bilgisi notu: *kalın*, "yabancı dildeki söz"
+  const zengin = m => gorevHtml(m).replace(/\*(.+?)\*/g, '<b>$1</b>');
   // Görev metnindeki tırnak içi İngilizce, İngilizce sesle okunsun
-  const gorevHtml = m => esc(m).replace(/&quot;(.+?)&quot;/g, (_, x) => /[çğıöşüÇĞİÖŞÜ]/.test(x) ? `“${x}”` : `<span lang="en">${x}</span>`);
+  const gorevHtml = m => esc(m).replace(/&quot;(.+?)&quot;/g, (_, x) => (L_.kod === 'de' ? /[çğışÇĞİŞ]/ : /[çğıöşüÇĞİÖŞÜ]/).test(x) ? `“${x}”` : `<span lang="${L_.kod}">${x}</span>`);
 
   // ---------------------------------------------------------------- 3) sorular (hepsi seçmeli; Türkçesi yalnız ipucunda)
   const secenek = (L, d, f = x => en(x)) => L.map(x => ({ h: f(x), ok: x === d }));
@@ -67,13 +76,14 @@
   const celdir = (u, w, n) => M.karistir([w, ...M.celdirici(u, w, n, undefined, 'resim')]);
   const TUR = {
     duyResim(u, w) { return { q: duyD(w.en, 1), sub: 'Dinle, doğru resme dokun.', choices: secenek(celdir(u, w, M.sikSay(u.sinif) - 1).map(x => x.resim), w.resim, resim), hint: `Türkçesi: <b>${esc(w.tr)}</b>`, exp: aciklama(w.en, w.tr, u, w) }; },
-    resimKelime(u, w) { return { q: buyukR(w.resim), sub: 'Bu ne? İngilizcesini seç.', choices: secenek(celdir(u, w, M.sikSay(u.sinif) - 1).map(x => x.en), w.en), hint: `Türkçesi: <b>${esc(w.tr)}</b>`, exp: aciklama(w.en, w.tr, u, w) }; },
+    resimKelime(u, w) { return { q: buyukR(w.resim), sub: `Bu ne? ${L_.ini} seç.`, choices: secenek(celdir(u, w, M.sikSay(u.sinif) - 1).map(x => x.en), w.en), hint: `Türkçesi: <b>${esc(w.tr)}</b>`, exp: aciklama(w.en, w.tr, u, w) }; },
     duyKelime(u, w) { return { q: duyD(w.en, 1), sub: 'Dinle, duyduğun kelimeyi seç.', choices: secenek(celdir(u, w, M.sikSay(u.sinif) - 1).map(x => x.en), w.en), hint: `Türkçesi: <b>${esc(w.tr)}</b>`, exp: aciklama(w.en, w.tr, u, w) }; },
-    tanim(u, w) { if (!w.tanim) return TUR.duyKelime(u, w); return { q: en(w.tanim), long: true, sub: 'Açıklamaya uyan kelimeyi seç.', choices: secenek(celdir(u, w, 3).map(x => x.en), w.en), hint: `Türkçesi: <b>${esc(w.tr)}</b>`, exp: aciklama(w.en, `${w.tr} · ${w.tanim}`, u, w) }; },
+    tanim(u, w) { if (!w.tanim) return TUR[L_.tanimYok](u, w); return { q: en(w.tanim), long: true, sub: 'Açıklamaya uyan kelimeyi seç.', choices: secenek(celdir(u, w, 3).map(x => x.en), w.en), hint: `Türkçesi: <b>${esc(w.tr)}</b>`, exp: aciklama(w.en, `${w.tr} · ${w.tanim}`, u, w) }; },
     sesAyirt(u) { const c = pick(u.ses), d = pick(c), r = c.every(x => x.r); return { q: duyD(d.w, 1), sub: r ? 'Hangisini duyuyorsun? Resmine dokun.' : 'Hangi kelimeyi duyuyorsun?', choices: M.karistir(c).map(x => ({ h: r ? resim(x.r) : en(x.w), ok: x === d })), hint: 'Kaplumbağaya dokun, yavaş dinle.', exp: aciklama(d.w, '', u) }; },
     bosluk(u) { const p = pick(u.p); return { q: `${en(p.soru)}<br>${en(p.sablon)}`, long: true, vis: buyukR(p.resim), sub: 'Boşluğa hangisi gelir?', choices: secenek(M.karistir(p.sec), p.sec[0]), hint: esc(p.tr), exp: aciklama(p.cevap, p.tr, u) }; },
     cevapSec(u) { const c = pick(u.kon); return { q: `${en(c.soz)} ${duyD(c.soz, 1)}`, long: true, vis: buyukR(c.resim), sub: 'Sen ne dersin?', choices: secenek(M.karistir([c.cevap, c.yanlis]), c.cevap), hint: esc(c.tr), exp: aciklama(c.cevap, c.tr, u) }; },
     cumle(u) {
+      if (P_.cumle) return P_.cumle(u, { aciklama, secenek, buyukR, duyD });
       const L = u.p.filter(p => { const n = M.kelimeler(p.cevap).length; return n >= 3 && n <= 9 && !/[.!?] /.test(p.cevap); }), p = pick(L.length ? L : u.p), s = (p.cevap.match(/[.!?]$/) || [''])[0], W = M.kelimeler(p.cevap), Y = new Set([p.cevap]);
       for (let i = 0; i < 40 && Y.size < 4; i++) { const x = W.slice(), a = R(W.length > 3 ? 1 : 0, W.length - 2); [x[a], x[a + 1]] = [x[a + 1], x[a]]; if (!a) { if (!/^I\b/.test(x[1])) x[1] = x[1].charAt(0).toLowerCase() + x[1].slice(1); x[0] = x[0].charAt(0).toUpperCase() + x[0].slice(1); } Y.add(x.join(' ') + s); }
       return { q: esc(p.tr), long: true, vis: buyukR(p.resim), sub: 'Hangi cümle doğru sırada?', choices: secenek(M.karistir([...Y]), p.cevap), hint: `Dinle: ${duyD(p.cevap)}`, exp: aciklama(p.cevap, p.tr, u) };
@@ -81,6 +91,7 @@
     dinle(u) { const q = pick(u.din.q), k = kisaMi([q.dogru, ...q.yanlis]); return { q: `${duyD(u.din.s.map(c => c.en).join(' '), 1)}<br>${en(q.en)}`, long: true, sub: '🎧 ' + u.din.ad, choices: secenek(M.karistir([q.dogru, ...q.yanlis]), q.dogru, k ? resim : undefined), hint: esc(q.tr), exp: `<div>${u.din.s.map(c => `${esc(c.kim)}: ${en(c.en)}`).join('<br>')}</div>` }; },
     oku(u) { const q = pick(u.oku.q), k = kisaMi([q.dogru, ...q.yanlis]); return { q: `<div style="text-align:left;font-weight:600">${u.oku.s.map(s => en(s)).join('<br>')}</div><br>${en(q.en)}`, long: true, sub: '📖 ' + u.oku.ad, choices: secenek(M.karistir([q.dogru, ...q.yanlis]), q.dogru, k ? resim : undefined), hint: esc(q.tr), exp: `${en(q.en)}<br><b>${k ? resim(q.dogru) : en(q.dogru)}</b><br>${esc(q.tr)}` }; }
   };
+  if (P_.TUR) Object.assign(TUR, P_.TUR({ aciklama, secenek, celdir, buyukR, en }));
   I.TUR = TUR;   // sınav paketi (sinavek.js) aynı soruları kullanır
   // Kişisel tur: vakti gelen kelimeler önce sorulur, aynı soru art arda gelmez. Düello ve Çöl Safarisi'nde seçim herkes için rastgeledir.
   const kisisel = () => !window.TOHUMLU && !!(Q && Q.mode && Q.ti != null && Q.mode !== 'oyun');
@@ -90,7 +101,7 @@
     return pick(u.k);
   }
   function soruUret(u, d) {
-    const L = d === 1 ? ['duyResim', 'duyResim', 'resimKelime', 'resimKelime', ...(u.ses.length ? ['sesAyirt'] : [])]
+    const L = P_.duzey ? P_.duzey(u, d) : d === 1 ? ['duyResim', 'duyResim', 'resimKelime', 'resimKelime', ...(u.ses.length ? ['sesAyirt'] : [])]
       : d === 2 ? ['bosluk', 'bosluk', u.sinif >= 5 ? 'tanim' : 'duyKelime', 'cevapSec', 'duyResim'] : ['cumle', 'cumle', 'dinle', 'oku', u.sinif >= 5 ? 'tanim' : 'bosluk'];
     const s = son[u.id] = son[u.id] || []; let q, iz;
     for (let i = 0; i < (kisisel() ? 8 : 1); i++) { const w = kelimeSec(u); q = TUR[pick(L)](u, w); iz = q.exp + q.sub; if (!kisisel() || !s.includes(iz)) break; }
@@ -103,7 +114,7 @@
   Object.keys(GRADES).forEach(k => delete GRADES[k]);
   TOPICS.length = 0;
   U.forEach(u => {
-    const id = 'ing' + u.id.replace('.', ''), h = rehber[u.id]; let L = null; GRADES[id] = u.sinif;
+    const id = ON + u.id.replace('.', ''), h = rehber[u.id]; let L = null; GRADES[id] = u.sinif;
     TOPICS.push({ id, region: bolgeNo(u), emoji: h.e, animal: h.a, name: u.ad, tr: u.tr, get lesson() { return L || (L = dersKur(u)); }, set lesson(x) { L = x; }, gen: d => soruUret(u, d) });
   });
 
@@ -122,9 +133,9 @@
     sus: ses.sus,
     // Sesli anlatımda İngilizce parça: söyle, sonra çocuk tekrar edecek kadar bekle
     soyle: async (m, kisi, hiz) => { await ses.soyle(m, { kisi, yavas: hiz === 'slow' }); await bekle(Math.min(2600, 700 + m.length * 45)); },
-    oku: q => { const x = document.createElement('div'); x.innerHTML = q.q; const b = x.querySelector('[data-en]'), m = b ? b.dataset.en : [...x.querySelectorAll('[lang=en]')].map(e => e.textContent).join(' '); if (m) ses.soyle(m); },
+    oku: q => { const x = document.createElement('div'); x.innerHTML = q.q; const b = x.querySelector('[data-en]'), m = b ? b.dataset.en : [...x.querySelectorAll(`[lang=${L_.kod}]`)].map(e => e.textContent).join(' '); if (m) ses.soyle(m); },
     ornek: bitince => B.basla([...M.dersKur(U[0], 1).slice(0, 3), M.dersKur(U[0], 1).find(a => a.tur === 'sec'), M.dersKur(U[0], 1).find(a => a.tur === 'soyle')], { ti: 0, ad: 'Örnek görev', ornek: true, bitince }),
-    yenilik: [{ id: 'ing-acildi', t: Date.UTC(2026, 11, 22), e: '🦜', b: 'İngilizce dersi açıldı', m: '1–8. sınıf için 64 ünite: dinle, oku, yaz ve konuş. Matematikteki bütün oyunlar, bahçe ve Koç Bilge burada da var.' }]
+    yenilik: P_.yenilik || [{ id: 'ing-acildi', t: Date.UTC(2026, 11, 22), e: '🦜', b: 'İngilizce dersi açıldı', m: '1–8. sınıf için 64 ünite: dinle, oku, yaz ve konuş. Matematikteki bütün oyunlar, bahçe ve Koç Bilge burada da var.' }]
   });
 
   // Cevaptan sonra: doğru İngilizce duyulur, kelime kartı güncellenir (yalnız ilk deneme)
@@ -166,6 +177,7 @@
     $('tL').textContent = '📖 Önce dersi dinle';
     const h = document.querySelector('#sheet .head .muted'); if (h) h.insertAdjacentHTML('beforebegin', `<p style="margin:2px 0;font-weight:700">${esc(u.tr)}</p>`);
     son_.insertAdjacentHTML('afterend', `<h3 style="margin:12px 0 2px;font-size:18px">🎯 Beceri turları</h3><div class="ingG">${BECERI.map((e, n) => { const y = K().bit[`${u.id}.${n + 1}`]; return `<button data-b="${n + 1}" class="${y ? 'y' : ''}"><b aria-hidden="true">${e}</b><span>${BAD[n]}<small>${y === undefined ? 'Henüz yapılmadı' : '⭐'.repeat(y) + '☆'.repeat(3 - y)}</small></span></button>`; }).join('')}</div>
+      ${P_.sesYok && !ses.sesVar() ? `<p class="muted" style="margin:4px 0">🔇 ${P_.sesYok}</p>` : ''}
       <button class="btn ghost" id="tK">📋 Veli için: kazanımlar</button>`);
     document.querySelectorAll('#sheet [data-b]').forEach(b => b.onclick = () => { sndTap(); closeModal(); B.tur(i, +b.dataset.b); });
     $('tK').onclick = () => kazanimlar(i, u);
@@ -179,7 +191,7 @@
   }
 
   // ---------------------------------------------------------------- 6) Kelimelerim ve aralıklı tekrar (Çarpım Tablosu'nun yeri)
-  const seciliSinif = () => Math.max(1, Math.min(8, +S.grade || 1));
+  const seciliSinif = () => Math.max(ILK, Math.min(SON, +S.grade || ILK));
   const tekrarSay = () => { const g = String(seciliSinif()); return KY.vaktiGelen(K(), bugun()).filter(a => a[0] === g).length; };
   function tekrar() { const g = seciliSinif(); B.basla(M.gunlukKur(sinifU(g), K(), bugun()), { ti: TOPICS.findIndex(t => GRADES[t.id] === g), ad: 'Bugünkü Tekrar', emoji: '📇', yine: tekrar }); }
   window.carpimTekrarSayisi = tekrarSay; window.carpimTekrar = tekrar;   // sade.js ve koc.js "Bugünkü Tekrar"ı bu adlarla çağırır
@@ -189,9 +201,9 @@
     view.innerHTML = `<div class="card"><h2 style="margin:0">📇 Kelimelerim</h2><p class="muted" style="margin:4px 0">Dokun, dinle ve sen de söyle. Türkçesi dokununca görünür. Kartlar unutmak üzereyken yeniden sorulur.</p>
       <button class="btn green" id="kelT">🔁 10 kelimelik tekrar${v ? ` · ${v} kelimenin zamanı geldi` : ''}</button>
       <label style="display:block;margin:6px 0"><b>Ünite:</b> <select id="kelU" class="txt" style="font-size:17px;width:100%;box-sizing:border-box;margin:2px 0">${L.map(x => `<option value="${x.id}" ${x === u ? 'selected' : ''}>${x.no}. ${esc(x.ad)} (${esc(x.tr)})</option>`).join('')}</select></label>
-      <div class="kel">${u.k.map((w, i) => { const k = K().kart[`${u.id}:${w.en}`]; return `<button data-w="${i}" class="${k && k[0] > 2 ? 'y' : ''}">${resim(w.resim)}<span lang="en">${esc(w.en)}</span><small></small><i aria-label="Kart düzeyi ${k ? k[0] : 0}/6">${'●'.repeat(k ? k[0] : 0)}${'○'.repeat(6 - (k ? k[0] : 0))}</i></button>`; }).join('')}</div></div>
+      <div class="kel">${u.k.map((w, i) => { const k = K().kart[`${u.id}:${w.en}`]; return `<button data-w="${i}" class="${k && k[0] > 2 ? 'y' : ''}">${resim(w.resim)}<span lang="${L_.kod}"${artikel(w)}>${esc(w.en)}</span><small></small><i aria-label="Kart düzeyi ${k ? k[0] : 0}/6">${'●'.repeat(k ? k[0] : 0)}${'○'.repeat(6 - (k ? k[0] : 0))}</i></button>`; }).join('')}</div></div>
       <button class="btn ghost" id="kelH">🗺️ Haritaya dön</button>`;
-    view.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { const w = u.k[+b.dataset.w]; b.querySelector('small').textContent = w.tr; ses.soyle(w.en); });
+    view.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { const w = u.k[+b.dataset.w]; b.querySelector('small').textContent = w.tr + (w.cogul && w.cogul[0] ? w.cogul[0] === '=' ? ' · hep çoğul' : ` · çoğulu: ${w.cogul[0]}` : ''); ses.soyle(w.en); });
     $('kelU').onchange = () => kelimelerim($('kelU').value); $('kelT').onclick = () => { sndTap(); tekrar(); }; $('kelH').onclick = home;
     window.scrollTo(0, 0);
   }
@@ -200,7 +212,7 @@
   // ---------------------------------------------------------------- 7) Oyun Parkı soruları
   // Cevap bir sayıdır (kelime sırası); 5000 ve üstü "yazı olarak göster" demektir. Sınıflar karışmaz.
   let SOZ = [];
-  const oyunSinif = lv => { const g = seciliSinif(); return Math.ceil(g / 2) === lv ? g : lv * 2 - 1; };
+  const oyunSinif = lv => { const g = seciliSinif(); return Math.ceil(g / 2) === lv ? g : Math.max(ILK, lv * 2 - 1); };
   const sozler = lv => { const L = M.oyunKelime(sinifU(oyunSinif(lv)), K()); return L.map(w => { let i = SOZ.indexOf(w); if (i < 0) i = SOZ.push(w) - 1; return i; }); };
   let sonHavuz = [], sonSoz = -1;
   DERS.oyun = {
@@ -210,13 +222,13 @@
       return { q: buyukR(w.resim), a: i + 5000 };
     },
     secenek(a, n) { const t = a >= 5000 ? 5000 : 0; return shuffle([a, ...shuffle(sonHavuz.filter(i => i !== a - t)).slice(0, n - 1).map(i => i + t)]); },
-    yaz: v => v >= 5000 ? `<span class="ingO" lang="en">${esc(SOZ[v - 5000].en)}</span>` : resim(SOZ[v].resim),
+    yaz: v => v >= 5000 ? `<span class="ingO" lang="${L_.kod}">${esc(SOZ[v - 5000].en)}</span>` : resim(SOZ[v].resim),
     zipla
   };
   // Çekirge kelimelerin üstünden sırayla zıplar, cümle kurulur
   function zipla({ lv, gm, begin, alive, isPaused, quitAsk, finishGame, setBest, best, again }) {
     const H = sinifU(oyunSinif(lv)), g = { id: 'zipla', lv, n: 0, total: 10, correct: 0, score: 0 };
-    const bas = H.filter(u => (S.stars['ing' + u.id.replace('.', '')] || 0) >= 1), C = shuffle((bas.length ? bas : H.slice(0, 2)).flatMap(u => [...u.p, ...u.kon].map(p => ({ en: p.cevap, tr: p.tr.replace(/\s*\([^)]*\)/g, ''), r: p.resim }))).filter(c => { const n = M.kelimeler(c.en).length; return n >= 3 && n <= 8 && !/[.!?] /.test(c.en); }));
+    const bas = H.filter(u => (S.stars[ON + u.id.replace('.', '')] || 0) >= 1), C = shuffle((bas.length ? bas : H.slice(0, 2)).flatMap(u => [...u.p, ...u.kon].map(p => ({ en: p.cevap, tr: p.tr.replace(/\s*\([^)]*\)/g, ''), r: p.resim }))).filter(c => { const n = M.kelimeler(c.en).length; return n >= 3 && n <= 8 && !/[.!?] /.test(c.en); }));
     begin(g); sonraki();
     function sonraki() {
       if (!alive(g)) return; if (g.n >= g.total) return son();
@@ -224,7 +236,7 @@
       if (X.every((x, i) => x.i === i)) X.reverse();
       view.innerHTML = `<div class="qtop"><button class="chip" id="qx" style="font-size:20px">✖</button><div class="bar"><i style="width:${g.n / g.total * 100}%"></i></div><div class="chip">${g.n + 1}/${g.total}</div></div>
         <div class="mascot"><div class="ani" id="ani">${gm.e}</div><div class="say" id="say">Yapraklara doğru sırayla zıpla, cümleyi kur!</div></div>
-        <div class="qcard" id="qc"><div class="ingR">${resim(c.r)}</div><div class="muted">${esc(c.tr)}</div>${duyD(c.en, 1)}<div class="yapC" id="yapC" lang="en"></div><div class="yap" id="yap">${X.map((x, k) => `<button data-k="${k}" lang="en">${esc(x.w)}</button>`).join('')}<span class="cek" id="cek" style="left:calc(50% - 19px);top:6px">${gm.e}</span></div><div id="fbx"></div></div>`;
+        <div class="qcard" id="qc"><div class="ingR">${resim(c.r)}</div><div class="muted">${esc(c.tr)}</div>${duyD(c.en, 1)}<div class="yapC" id="yapC" lang="${L_.kod}"></div><div class="yap" id="yap">${X.map((x, k) => `<button data-k="${k}" lang="${L_.kod}">${esc(x.w)}</button>`).join('')}<span class="cek" id="cek" style="left:calc(50% - 19px);top:6px">${gm.e}</span></div><div id="fbx"></div></div>`;
       $('qx').onclick = () => quitAsk(g);
       const git = b => { const k = $('cek'); k.style.left = b.offsetLeft + b.offsetWidth / 2 - 19 + 'px'; k.style.top = b.offsetTop - 34 + 'px'; };
       view.querySelectorAll('#yap button').forEach(b => b.onclick = () => {

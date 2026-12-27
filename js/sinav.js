@@ -46,6 +46,7 @@
 (function () {
   if (typeof window === 'undefined' || typeof TOPICS === 'undefined') return;
   if (typeof LANG !== 'undefined' && LANG !== 'tr') return;
+  if (window.DERS && DERS.sinavYok) return;   // resmî sınav kapsamı olmayan ders (Almanca): paket hiç görünmez
   const C = window.SinavKural, PK = C.PAKET, SRC = document.currentScript ? document.currentScript.src : '/sinav.js';
   const DERSI = window.DERS ? DERS.id : 'mat', DERSAD = window.DERS ? DERS.ad : 'Matematik', SINIFLAR = window.DERS && DERS.siniflar || [1, 2, 3, 4, 5, 6, 7, 8];
   const bitisGunu = () => { const d = new Date(PK.basla + 'T12:00:00'); d.setDate(d.getDate() + PK.SURE - 1); return d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' }); };

@@ -13,7 +13,8 @@ html.bekle #yukle{display:block;position:fixed;inset:40% 0 auto;text-align:cente
 .ingR{font-size:clamp(60px,15vh,104px);line-height:1.1}
 .ingR .tkv i{width:34px;height:46px;font-size:20px}
 .choice .emj,.choice .rsm,.choice .rnk{font-size:44px}
-.choice>[lang=en]{overflow-wrap:anywhere;line-height:1.2}
+.choice>[lang=en],.choice>[lang=de]{overflow-wrap:anywhere;line-height:1.2}
+.choice{min-width:0}.choice .tkv{display:flex;gap:2px;width:100%;max-width:190px;margin:0 auto}.choice .tkv i{flex:1 1 0;width:auto;min-width:0;font-size:clamp(10px,3.2vw,14px)}
 .choices.uzun{grid-template-columns:1fr}.choices.uzun .choice{font-size:20px;padding:10px 12px}
 .choices.uc{grid-template-columns:repeat(3,1fr)}
 /* dinleme düğmeleri */
@@ -74,6 +75,12 @@ html.bekle #yukle{display:block;position:fixed;inset:40% 0 auto;text-align:cente
 .kel small{font-weight:600;font-size:14px;color:var(--muted);min-height:1.2em}
 .kel i{font-style:normal;font-size:11px;letter-spacing:1px}
 @media (min-width:1000px){#app:has(.kel){max-width:min(1240px,96vw)}}
+/* artikel renkleri: der mavi, die kırmızı, das yeşil */
+.kel .art-der{color:#1f5fc4}.kel .art-die{color:#c22f2f}.kel .art-das{color:#0b7a37}
+/* ä ö ü ß tuşları */
+.tusS{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;width:100%}
+.tusS button{flex:1 1 40px;max-width:64px;min-width:40px;min-height:46px;border-radius:12px;border:3px solid var(--line);background:#fff;font:inherit;font-size:21px;font-weight:800;box-shadow:0 3px 0 var(--line)}
+.tusS button:active{transform:translateY(2px)}.tusS button:focus-visible{outline:4px solid #1f4fa0;outline-offset:2px}
 /* oyunlar */
 .oybal .emj{font-size:34px}.oybal .rsm,.oybal .rnk{font-size:38px}
 .oych button:has(.ingO){font-size:clamp(17px,4.6vw,26px);overflow-wrap:anywhere}

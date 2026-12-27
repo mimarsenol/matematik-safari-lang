@@ -64,7 +64,11 @@
     body.anaAc .pfSer{margin-top:2px}body.anaAc .pfSer a{flex-direction:row;min-height:36px;padding-top:0;padding-bottom:0;gap:6px}.ana{padding:5px 0 7px!important}
     .ana .anaT{gap:7px}.ana .anaG{min-height:52px;padding:4px 12px}.ana .anaU .kocA{width:44px;height:44px}.ana .anaG i{font-size:30px}.ana .anaY button{font-size:13px!important;padding:2px 4px;min-height:40px}.ana.s4 .anaK{gap:4px;padding:4px 8px 6px;border-width:2px}.ana.s4 .anaS p{-webkit-line-clamp:1}.ana.s4 .anaS h1{font-size:14px}.ana.s4 .anaU .kocA{width:32px;height:32px}.ana.s4 .anaG{min-height:44px;padding:2px 10px}body.anaAc #top{padding-top:calc(3px + env(safe-area-inset-top));padding-bottom:3px}
   }
-  @media (max-height:480px) and (max-width:640px) and (orientation:landscape){.ana:not(.har){grid-template-columns:1fr 1fr}.ana .anaY button{font-size:12px!important}.ana.s4 .anaT button b{font-size:12px}}
+  @media (max-height:480px) and (max-width:480px){   /* çok küçük dikey telefon: beş ders sekmesi ve alt menü yan yana sığsın */
+    body.anaAc .pfSer{gap:3px}body.anaAc .pfSer a{padding:0 1px;border-width:2px;font-size:clamp(11px,3.7vw,14px)}body.anaAc .pfSer a i{display:none}
+    body.anaAc #nav button{flex-direction:column;gap:0;font-size:12px;padding:2px 1px}body.anaAc #nav button b{font-size:18px}
+  }
+  @media (max-height:480px) and (max-width:640px) and (orientation:landscape){body.anaAc .pfSer a{font-size:14px;gap:4px}.ana:not(.har){grid-template-columns:1fr 1fr}.ana .anaY button{font-size:12px!important}.ana.s4 .anaT button b{font-size:12px}}
   /* konular ekranı */
   .anaH{flex:none;display:flex;align-items:center;gap:8px}
   .anaH button{border:0;background:#fff;border-radius:14px;min-height:46px;min-width:46px;padding:4px 14px;font-weight:800;font-size:17px;box-shadow:0 3px 0 var(--line)}

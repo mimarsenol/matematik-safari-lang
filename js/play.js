@@ -1,16 +1,21 @@
 'use strict';
 /* =========================================================
-   Google Play: Android'de uygulamaya yönlendirme + bir süre kullanınca Play'de yorum isteme
-   - Tarayıcıda (Android, uygulama kurulu değilse): ana sayfada kalıcı "Google Play'den indir" düğmesi ve
-     kendi penceremizle davet. Davet 3 günde bir, en fazla 5 kez; "Bir daha sorma" denebilir. Site kullanılmaya devam eder.
+   Google Play: Android'de uygulama zorunlu + bir süre kullanınca Play'de yorum isteme
+   - Android tarayıcısında (uygulama kurulu değilse) tam ekran "uygulamayı indir" ekranı açılır; indirmeden site kullanılamaz, kapatılamaz.
+     Play uygulamasının içi, ana ekrana eklenmiş site, iPhone/iPad, bilgisayar ve Google Play'i olmayan Huawei cihazları kapsam dışıdır.
+     Konu sayfaları (/konu/…, /konular), gizlilik ve hesap silme bu betiği yüklemez, herkese açık kalır.
+   - "Uygulamayı aç" uygulama kuruluysa onu açar (tanınmayan kurulu cihaz kilitli kalmasın), değilse Play'e gider.
+   - Tarayıcıda hesapsız ilerlemesi olan çocuk, ekrandan ayrılmadan hesap açıp puanlarını saklayabilir.
    - Play uygulamasının içinde: 3 ayrı gün çalışmış, 150+ puanlı kişiye iyi geçen bir turdan sonra Play'de yorum daveti.
      14 günde bir, en fazla 3 kez; Play'i açan kişiye bir daha sorulmaz. Yorum karşılığında ödül verilmez, puan yönlendirilmez.
-   - Soru çözerken ya da başka pencere açıkken ikisi de çıkmaz. Yalnızca Türkçe sayfada.
+     Soru çözerken ya da başka pencere açıkken çıkmaz.
    ========================================================= */
 (function () {
   if (typeof LANG !== 'undefined' && LANG !== 'tr') return;
   const PAKET = 'com.mathsafarix.app', GUN = 864e5, AD = 'matSafari_play';
   const ADRES = 'https://play.google.com/store/apps/details?id=' + PAKET;
+  const INDIR = ADRES + '&referrer=' + encodeURIComponent('utm_source=mathsafarix&utm_medium=site');   // Play Console'da siteden gelen indirmeler ayrı görünür
+  const AC = 'intent://mathsafarix.com/#Intent;scheme=https;package=' + PAKET + ';S.browser_fallback_url=' + encodeURIComponent(INDIR) + ';end';
   const oku = () => { try { return JSON.parse(localStorage.getItem(AD) || 'null') || {}; } catch (e) { return {}; } };
   const yaz = o => { try { localStorage.setItem(AD, JSON.stringify(Object.assign(oku(), o))); } catch (e) {} };
 
@@ -22,37 +27,42 @@
     } catch (e) { return document.referrer.startsWith('android-app://' + PAKET); }
   })();
   if (uygulamada) yaz({ uyg: Date.now() });   // Chrome ile uygulama aynı kaydı paylaşır: tarayıcı da kurulu olduğunu bilir
-  const tarayicida = /Android/i.test(navigator.userAgent) && !uygulamada && !window.Capacitor && !matchMedia('(display-mode: standalone)').matches;
+  const ua = navigator.userAgent, playYok = /HuaweiBrowser|HMSCore|HarmonyOS/i.test(ua);
+  const tarayicida = /Android/i.test(ua) && !playYok && !uygulamada && !window.Capacitor && !matchMedia('(display-mode: standalone)').matches;
   let kurulu = Date.now() - (oku().uyg || 0) < 60 * GUN;
 
   const bos = () => $('modal').classList.contains('hidden') && !(typeof Q !== 'undefined' && Q) && !!view.querySelector('.hello') && document.visibilityState === 'visible';
   const baglanti = (id, yazi) => `<a class="btn plAc" id="${id}" href="${ADRES}" target="_blank" rel="noopener">${yazi}</a>`;
 
-  // ------------------------------------------------ 1) tarayıcıdan uygulamaya
-  function indirilebilir(now = Date.now()) {
-    const p = oku();
-    return tarayicida && !kurulu && !p.kapali && (p.n || 0) < 5 && now - (p.son || 0) >= 3 * GUN;
+  // ------------------------------------------------ 1) tarayıcıdan uygulamaya: zorunlu indirme ekranı
+  let kapi = null, hesapta = false;
+  const hesapVar = () => { try { return !!localStorage.getItem('matSafari_auth'); } catch (e) { return false; } };
+  const kilit = v => [...document.body.children].forEach(e => { if (e !== kapi) e.inert = v; });   // alt menü dahil sayfanın tamamı
+  function kapiAc() {
+    if (kapi || !tarayicida || kurulu) return;
+    kapi = document.createElement('div'); kapi.id = 'plKapi';
+    kapi.setAttribute('role', 'dialog'); kapi.setAttribute('aria-modal', 'true'); kapi.setAttribute('aria-labelledby', 'plBas');
+    kapi.innerHTML = `<div class="plIc"><img src="/icons/icon-192.png" alt="" width="112" height="112">
+      <h1 id="plBas">Safari artık uygulamada!</h1>
+      <p>Matematik, İngilizce, Fen, Türkçe ve Almanca tek uygulamada. Devam etmek için ücretsiz uygulamayı indir.</p>
+      <a class="btn green plAc" id="plIndir" href="${INDIR}">▶ Google Play'den indir</a>
+      <a class="btn ghost plAc" id="plUyg" href="${AC}">Zaten yüklü, uygulamayı aç</a>
+      <small>Hesabın varsa uygulamada aynı hesapla gir; puanların seninle gelir.</small>
+      ${(S.xp || 0) > 0 && !hesapVar() ? '<button class="tvAsla" id="plHesap">Puanlarım kaybolmasın: önce hesap aç</button>' : ''}</div>`;
+    document.body.appendChild(kapi); document.body.classList.add('plKilit'); kilit(true);
+    if ($('plHesap')) $('plHesap').onclick = hesapAc;
+    if ($('plIndir').focus) $('plIndir').focus({ preventScroll: true });
   }
-  function indirSor() {
-    yaz({ son: Date.now(), n: (oku().n || 0) + 1 });
-    openModal(`<div class="head"><div class="big">🦁📲</div><h2>Uygulamamız Google Play'de!</h2>
-      <p>Telefonuna kur, safariyi ana ekrandan tek dokunuşla aç. Ücretsiz.</p>
-      <p class="muted">Hesabın varsa uygulamada aynı hesapla gir; puanların seninle gelir.</p></div>
-      ${baglanti('plIndir', "▶ Google Play'den indir")}
-      <button class="btn ghost" id="plSonra">Tarayıcıda devam et</button>
-      <button class="tvAsla" id="plAsla">Bir daha sorma</button>`);
-    $('plIndir').onclick = () => { setTimeout(closeModal, 300); };
-    $('plSonra').onclick = () => closeModal();
-    $('plAsla').onclick = () => { yaz({ kapali: 1 }); closeModal(); };
+  function kapiKapat() { if (!kapi) return; kapi.remove(); kapi = null; document.body.classList.remove('plKilit'); kilit(false); }
+  // Hesap penceresi (hesap.js) açıkken ekran çekilir; pencere kapanınca geri gelir
+  function hesapAc() { kapiKapat(); hesapta = true; settings(); const b = $('sA'); if (b) b.click(); }
+  function kapiBak() {
+    if (hesapta && !$('modal').classList.contains('hidden')) return;
+    hesapta = false; if (kurulu) kapiKapat(); else kapiAc();
   }
-  function dugme() {
-    const eski = view.querySelector('.plDug');
-    if (!tarayicida || kurulu) { if (eski) eski.remove(); return; }
-    const h = view.querySelector('.hello'); if (!h || eski) return;
-    const a = document.createElement('a'); a.className = 'plDug'; a.href = ADRES; a.target = '_blank'; a.rel = 'noopener';
-    a.innerHTML = '<i aria-hidden="true">📲</i><span><b>Uygulamayı indir</b>Google Play\'de ücretsiz</span><em aria-hidden="true">▶</em>';
-    (view.querySelector('.sfKart') || view.querySelector('.kocK') || h).after(a);   // Koç Bilge ve Bugünkü Safari hep üstte kalır
-  }
+  // Chrome, kurulu uygulamayı manifest'teki kayıttan bildirir
+  const kuruluMu = () => navigator.getInstalledRelatedApps
+    ? navigator.getInstalledRelatedApps().then(l => { if (l.some(x => x.id === PAKET)) kurulu = true; }).catch(() => {}) : Promise.resolve();
 
   // ------------------------------------------------ 2) uygulamada bir süre sonra yorum
   const aktifGun = () => Object.values(S.hist || {}).filter(v => v && v.q > 0).length;
@@ -85,33 +95,34 @@
     try { const n = q && (q.mode === 'speed' ? q.n : q.total); if (n >= 5 && q.correct / n >= .7) iyiTur = true; } catch (e) {}
     return r;
   };
-  const _home = home;
-  home = function () { const r = _home.apply(this, arguments); try { dugme(); } catch (e) { console.warn('play', e); } return r; };
   // Ana sayfa art arda iki bakışta boşsa sorar: başka bir pencere tam açılırken araya girmez. Oturumda en fazla bir pencere.
   let sakin = 0;
   function bak() {
     if (soruldu) return;
     sakin = bos() ? sakin + 1 : 0;
     if (sakin < 2) return;
-    if (indirilebilir()) { soruldu = true; indirSor(); }
-    else if (iyiTur) { iyiTur = false; if (yorumlanabilir()) { soruldu = true; yorumSor(); } }
+    if (iyiTur) { iyiTur = false; if (yorumlanabilir()) { soruldu = true; yorumSor(); } }
   }
-  function basla() { try { dugme(); } catch (e) { console.warn('play', e); } if (tarayicida || uygulamada) setInterval(bak, 1500); }
-  // Chrome, kurulu uygulamayı manifest'teki kayıttan bildirir
-  if (tarayicida && navigator.getInstalledRelatedApps) {
-    navigator.getInstalledRelatedApps().then(l => { if (l.some(x => x.id === PAKET)) kurulu = true; }).catch(() => {}).then(basla);
-  } else basla();
+  if (uygulamada) setInterval(bak, 1500);
+  if (tarayicida) kuruluMu().then(() => {
+    kapiBak(); setInterval(kapiBak, 700);
+    // Play'den dönünce uygulama kurulduysa ekran kalkar
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !kurulu) kuruluMu(); });
+  });
 
   const css = document.createElement('style');
   css.textContent = `
   a.plAc{display:block;text-align:center;text-decoration:none;box-sizing:border-box}
-  .plDug{display:flex;align-items:center;gap:12px;box-sizing:border-box;width:100%;min-height:68px;margin:10px 0;padding:10px 16px;border-radius:24px;text-decoration:none;color:#fff;background:#146c43;box-shadow:0 6px 0 #0c4a2d}
-  .plDug:active{transform:translateY(3px);box-shadow:0 3px 0 #0c4a2d}
-  .plDug:focus-visible,a.plAc:focus-visible{outline:4px solid #ffd24a;outline-offset:2px}
-  .plDug i{font-style:normal;font-size:34px;line-height:1}
-  .plDug span{flex:1;min-width:0;font-size:16px;line-height:1.3}
-  .plDug b{display:block;font-size:20px;line-height:1.2}
-  .plDug em{font-style:normal;font-size:22px}`;
+  a.plAc:focus-visible{outline:4px solid #ffd24a;outline-offset:2px}
+  body.plKilit{overflow:hidden}
+  #plKapi{position:fixed;inset:0;z-index:60;display:flex;overflow:auto;padding:16px;box-sizing:border-box;text-align:center;background:linear-gradient(180deg,var(--bg),var(--bg2))}
+  .plIc{margin:auto;width:100%;max-width:420px}
+  .plIc img{display:block;margin:0 auto min(16px,2vh);width:min(112px,18vh);height:auto;border-radius:26px;box-shadow:var(--shadow)}
+  .plIc h1{margin:0 0 8px;font-size:clamp(23px,4.2vh,32px);line-height:1.15}
+  .plIc p{margin:0 0 min(18px,2.4vh);font-size:clamp(15px,2.4vh,18px);line-height:1.4}
+  .plIc small{display:block;margin-top:10px;font-size:14px;color:#5f5968}
+  .plIc .tvAsla{color:#5f5968;min-height:44px}
+  @media (max-height:420px) and (orientation:landscape){.plIc img{display:none}}`;
   document.head.appendChild(css);
-  window.__play = { indirilebilir, yorumlanabilir, indirSor, yorumSor, uygulamada, tarayicida };
+  window.__play = { yorumlanabilir, yorumSor, kapiBak, uygulamada, tarayicida };
 })();

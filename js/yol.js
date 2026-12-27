@@ -18,6 +18,7 @@
   function detect() {
     let h = null;
     if (has('.colv')) h = 'col';
+    else if (has('.snvv')) h = 'sinav';
     else if (has('.zb')) h = 'zebra';
     else if (has('#kcGrid')) h = 'konu-calis';
     else if (has('#bzGrid')) h = 'bahce';
@@ -37,6 +38,7 @@
     try {
       if (h === 'zebra' && window.zebraGorev) return window.zebraGorev();
       if (h === 'col' && window.colSafarisi) return window.colSafarisi();
+      if (h === 'sinav' && window.sinavHaftasi) return window.sinavHaftasi();
       if (h === 'konu-calis' && window.konuCalis) return window.konuCalis();
       if (h === 'bahce' && window.bahce) return window.bahce();
       if (h === 'kupa' && $('btnLb')) return $('btnLb').click();

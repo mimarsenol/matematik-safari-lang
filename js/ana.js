@@ -104,9 +104,10 @@
   function ayir(t) { const m = /^((?:\p{Extended_Pictographic}|\p{Regional_Indicator}|[\u200d\ufe0f\u20e3])+)\s*/u.exec(t), n = /\((\d+)\)\s*$/.exec(t); return [m ? m[1] : '', t.slice(m ? m[0].length : 0).replace(/\s*\(\d+\)\s*$/, '').trim(), n ? +n[1] : 0]; }
 
   // ---------------------------------------------------------------- kutular (önem sırasıyla); el: asıl düğme
-  const RENK = { konu: ['#ffe2b8', '#e2b777'], kosu: ['#e6d3ff', '#bd9ee6'], oyun: ['#ffd3df', '#e39bb0'], col: ['#ffe39a', '#dcb552'], kart: ['#d6e4ff', '#a3bde8'], tek: ['#c9f0e4', '#8fcdb9'], oly: ['#fff0a8', '#d9c258'], cark: ['#ffd9c2', '#e3aa86'], guc: ['#ffd0cc', '#e09a94'], hata: ['#dcefc2', '#abc986'], daha: ['#ece7df', '#c9c0b2'] };
+  const RENK = { konu: ['#ffe2b8', '#e2b777'], sinav: ['#ffc9a8', '#e58f5c'], kosu: ['#e6d3ff', '#bd9ee6'], oyun: ['#ffd3df', '#e39bb0'], col: ['#ffe39a', '#dcb552'], kart: ['#d6e4ff', '#a3bde8'], tek: ['#c9f0e4', '#8fcdb9'], oly: ['#fff0a8', '#d9c258'], cark: ['#ffd9c2', '#e3aa86'], guc: ['#ffd0cc', '#e09a94'], hata: ['#dcefc2', '#abc986'], daha: ['#ece7df', '#c9c0b2'] };
   function kutular() {
     const L = [{ k: 'konu', e: '📚', ad: 'Konular', is: () => { konularda = true; ciz(true); } }], ekle = (k, el, e, ad, r) => { if (el && !gizliMi(el)) L.push({ k, el, e, ad, r }); };
+    ekle('sinav', bul('.snvBan'), '📝', 'Sınav Haftası', -1);   // 15 gün görünür; sonra .snvArs düğmesi "Daha fazla"ya düşer (sinav.js)
     const kosu = bul('.mcBan'); ekle('kosu', kosu, metin(kosu && kosu.querySelector('.e')) || '🏃', 'Safari Koşusu');
     ekle('oyun', bul('#oyBan'), '🎮', 'Oyunlar');
     const col = bul('.colBan'); ekle('col', col, metin(col && col.querySelector('.e')) || '🐫', 'Çöl Safarisi');

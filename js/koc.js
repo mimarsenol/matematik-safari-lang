@@ -42,6 +42,7 @@
     <path d="M86 100 l2 2 l3 -4 M93 100 h8 M86 107 l2 2 l3 -4 M93 107 h8 M86 113 h15" stroke="#2f6fe0" stroke-width="1.6" fill="none"/></g>
     <ellipse cx="84" cy="102" rx="6" ry="5" fill="#f6b45a"/><path d="M81 100 v3 M84 99.5 v3.5 M87 100 v3" stroke="#c9681f" stroke-width="1"/>
   </svg>`;
+  window.KOC_SVG = KOC;   // Sınav Haftası ekranı da aynı koçu gösterir
   const K = () => { const k = S.koc = S.koc || {}; k.son = k.son || {}; k.gunler = k.gunler || []; return k; };
   const dkey = d => d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();   // app.js today() biçimi
   const bugun = () => dkey(new Date());

@@ -81,6 +81,7 @@
     dinle(u) { const q = pick(u.din.q), k = kisaMi([q.dogru, ...q.yanlis]); return { q: `${duyD(u.din.s.map(c => c.en).join(' '), 1)}<br>${en(q.en)}`, long: true, sub: '🎧 ' + u.din.ad, choices: secenek(M.karistir([q.dogru, ...q.yanlis]), q.dogru, k ? resim : undefined), hint: esc(q.tr), exp: `<div>${u.din.s.map(c => `${esc(c.kim)}: ${en(c.en)}`).join('<br>')}</div>` }; },
     oku(u) { const q = pick(u.oku.q), k = kisaMi([q.dogru, ...q.yanlis]); return { q: `<div style="text-align:left;font-weight:600">${u.oku.s.map(s => en(s)).join('<br>')}</div><br>${en(q.en)}`, long: true, sub: '📖 ' + u.oku.ad, choices: secenek(M.karistir([q.dogru, ...q.yanlis]), q.dogru, k ? resim : undefined), hint: esc(q.tr), exp: `${en(q.en)}<br><b>${k ? resim(q.dogru) : en(q.dogru)}</b><br>${esc(q.tr)}` }; }
   };
+  I.TUR = TUR;   // sınav paketi (sinavek.js) aynı soruları kullanır
   // Kişisel tur: vakti gelen kelimeler önce sorulur, aynı soru art arda gelmez. Düello ve Çöl Safarisi'nde seçim herkes için rastgeledir.
   const kisisel = () => !window.TOHUMLU && !!(Q && Q.mode && Q.ti != null && Q.mode !== 'oyun');
   const son = {};

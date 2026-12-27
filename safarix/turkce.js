@@ -60,6 +60,7 @@
     q: (q.metin ? B.metinKutu(q.metin) : '') + M.zengin(q.soru), long: true, sub: esc(q.sub), vis: '',
     choices: q.sik.map(s => ({ h: M.zengin(s), ok: s === q.dogru })), hint: q.ipucu, exp: `<span${q.kart ? ` data-kart="${esc(q.kart)}"` : ''}>${M.zengin(q.acik)}</span>`
   });
+  F.soruHtml = soruHtml;   // sınav paketi (sinavek.js) aynı biçimi kullanır
   // Kişisel turda vakti gelen sözcükler önce sorulur, aynı soru art arda gelmez. Düello ve Çöl Safarisi'nde seçim herkes için rastgeledir.
   const kisisel = () => !window.TOHUMLU && !!(Q && Q.mode && Q.ti != null && Q.mode !== 'oyun');
   const son = {};

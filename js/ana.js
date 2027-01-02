@@ -115,7 +115,7 @@
     const hzK = hz() && { k: 'haz', e: '🐣', ad: 'Sıfırdan başla', is: hz().ac }, go = bul('.sfKart .sfGo,.sfKart #sfEk');
     if (hzK && hzOnce() && go) L.push({ k: 'haz', el: go, e: '🎯', ad: 'Bugünkü görev' }); else if (hzK && !hz().bitti()) L.push(hzK);
     ekle('sinav', bul('.snvBan'), '📝', 'Sınav Haftası', -1);   // 15 gün görünür; sonra .snvArs düğmesi "Daha fazla"ya düşer (sinav.js)
-    const kosu = bul('.mcBan'); ekle('kosu', kosu, metin(kosu && kosu.querySelector('.e')) || '🏃', 'Safari Koşusu');
+    const kosu = bul('.mcBan'); ekle('kosu', kosu, metin(kosu && kosu.querySelector('.e')) || '🧭', 'Safari Keşfi');
     ekle('oyun', bul('#oyBan'), '🎮', 'Oyunlar');
     const col = bul('.colBan'); ekle('col', col, metin(col && col.querySelector('.e')) || '🐫', 'Çöl Safarisi');
     const kart = bul('[data-ban="ctBan"]'); if (kart) { const e = metin(kart.querySelector('b')); ekle('kart', kart, e, metin(kart).replace(e, '').trim()); }

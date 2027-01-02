@@ -1,13 +1,14 @@
 'use strict';
 /* =========================================================
-   Safari Koşusu — girişler, kurallar ve sonuç ekranı (oyunlar.js'ten sonra yüklenir; yalnızca Türkçe sayfada)
-   - Konunun kendi hayvanı kendi doğasına göre ilerler: karada koşar, gökte uçar, denizde yüzer.
-   - Yolda soru kapıları çıkar: doğru kapı puan ve bir yavru kazandırır, yanlış kapı bir can götürür (3 can).
-     Soru gelince koşu yavaşlar, seçim yapılmadan kapıya girilmez: yavaş okuyan çocuk cezalandırılmaz.
-     Engele çarpmak can götürmez, yalnızca meyve düşürür; canı sadece sorular belirler.
-   - Üç doğru üst üste: dev modu. Beş soruda bir etap (günün saati değişir) ve bir can.
-   - Kurtarılan yavrular toplanır (S.oy.mac.y) ve süs açar. Rekor konu başınadır (S.oy.mac.r).
-   - Tur sonu finish() zincirinden geçer: puan, seri, günlük hedef, gelişim, haftalık liste diğer oyunlar gibi sayılır.
+   Safari Keşfi — girişler, kurallar ve sonuç ekranı (oyunlar.js'ten sonra yüklenir; yalnızca Türkçe sayfada)
+   - Hikâye: Gökkuşağı Feneri söndü, yedi renk kristali yedi diyara dağıldı. Çocuk konunun hayvanıyla bölüm bölüm yürür,
+     kristalleri toplar, sekizinci bölümde feneri yakar. Sonra daha zor sorularla Altın Yolculuk açılır.
+   - Her bölümde 6 durak vardır: hayvan durur, soru büyük ve sakin bir kartta sorulur (süre yok, can yok).
+     Doğru cevap yolu açar: kapı, köprü, sandık, araç… İlk yanlışta ipucu, ikincide çözüm ve aynı durak için yeni soru gelir.
+   - Bölüm yıldızı ilk denemede bilinen sorulardan gelir; bitirilen bölüm her durumda sıradakini açar.
+   - Kayıt (S.oy.mac): k sınıfa göre yolculuk {b: {bölüm: yıldız}, t: tur, ara: yarım bölüm}, h hazineler, y kurtarılan yavru
+     (süs açar), s takılı süs, son: son konu, n: oyun sayısı. Eski koşunun rekorları (r) silinmez, kullanılmaz.
+   - Bölüm sonu finish() zincirinden geçer: puan, seri, günlük hedef, gelişim, haftalık liste diğer oyunlar gibi sayılır.
    - Çizim motoru (macera-motor.js) ve oyun (macera-oyun.js) yalnızca oyun açılınca indirilir.
    ========================================================= */
 
@@ -15,7 +16,6 @@
 (function (kok) {
   const UC = '🦉🦅🦜🦩🦢🦆🦇🐝🐞🦋', YUZ = '🐊🐢🐧🦭🦦🐬🐳🐋🦈🐠🐟🐡🐙🦑🦀🦞';
   const mod = e => { const k = [...String(e)][0]; return [...UC].includes(k) ? 'uc' : [...YUZ].includes(k) ? 'yuz' : 'kos'; };
-  const FIIL = { kos: 'koş', uc: 'uç', yuz: 'yüz' };
   const karis = (L, z) => { L = L.slice(); for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(z() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; } return L; };
 
   // Sayı cevabına yakın, inandırıcı iki yanlış
@@ -28,12 +28,12 @@
     for (let d = 1; s.length < 2; d++) { const v = Math.round((a + d * bir) * 1e5) / 1e5; if (v !== a && !s.includes(v)) s.push(v); }
     return s;
   }
-  // Kapılara yazılacak seçenekler (2 ya da 3). y: {F, yaz, sg}; kurulamıyorsa null
+  // Karttaki seçenekler (seçmelide en çok 4, sayıda 3). y: {F, yaz, sg}; kurulamıyorsa null
   function secenek(q, z, y, eksi) {
     if (!q) return null;
     if (q.choices) {
       const d = q.choices.filter(c => c.ok), w = q.choices.filter(c => !c.ok); if (d.length !== 1 || !w.length) return null;
-      const al = new Set([d[0], ...karis(w, z).slice(0, 2)]), L = q.choices.filter(c => al.has(c)); return (q.fixed ? L : karis(L, z)).map(c => ({ h: c.h, ok: !!c.ok }));
+      const al = new Set([d[0], ...karis(w, z).slice(0, 3)]), L = q.choices.filter(c => al.has(c)); return (q.fixed ? L : karis(L, z)).map(c => ({ h: c.h, ok: !!c.ok }));
     }
     const kes = /^\s*<span class="frac"><span>([−-]?\d+)<\/span><span>(\d+)<\/span><\/span>\s*$/.exec(q.at || '');
     if (q.simp || kes) {                                          // kesir cevap: payı ya da paydayı şaşırt
@@ -47,28 +47,18 @@
     if (q.at) { const s = y.yaz(q.ans), p = String(q.at).split(s); if (p.length !== 2 || /\d/.test((p[0].slice(-1) || '') + (p[1][0] || ''))) return null; yaz = v => p[0] + y.yaz(v) + p[1]; }
     return karis([{ h: yaz(q.ans), ok: true }, ...yakin(q.ans, z, eksi || q.ans < 0).map(v => ({ h: yaz(v), ok: false }))], z);
   }
-  // Üç seçenek üç şerit; iki seçenek sol ve sağ şerit (orta kapalı)
-  const seritler = n => (n === 2 ? [0, 2] : [0, 1, 2]);
-  // Kolaydan zora; son soru yanlışsa bir basamak kolaylaşır
-  const zorluk = (n, sonYanlis) => Math.max(1, (n < 3 ? 1 : n < 7 ? 2 : 3) - (sonYanlis ? 1 : 0));
-  const puan = (kombo, hizli) => 100 * Math.min(5, Math.max(1, kombo)) + (hizli ? 50 : 0);
-  const hiz = (etap, sinif) => Math.min(17, (sinif && sinif <= 2 ? 8.5 : sinif <= 4 ? 10 : 11) + etap * .9);
-  const yildizPuan = (dogru, meyve) => dogru * 6 + Math.min(15, Math.floor(meyve / 10));
-  // Koşu bölümü: engel ve meyve sıraları. Her sırada en az bir şerit "dolu" değildir; meyve hep geçilebilir şerittedir.
-  function yol(z, uzun, etap) {
-    const L = [], sec = a => a[Math.floor(z() * a.length)]; let s = 4, l = 1, son = '', kutu = z() < .75 ? .3 + z() * .4 : 2;
-    while (s < uzun - 4) {
-      const r = z(), t = s < 14 ? 'dalga' : r < .2 ? 'dalga' : r < .5 ? 'dolu' : r < .76 ? 'alcak' : 'yuksek', b = L.length; l = Math.max(0, Math.min(2, l + sec([-1, 0, 1])));
-      if (kutu < s / uzun) { kutu = 2; L.push({ t: 'kutu', l, s: s + 1 }); s += 8; continue; }
-      if (t === 'dalga') { const y = sec([-1, 1]); for (let i = 0; i < 6; i++) L.push({ t: 'meyve', l: Math.max(0, Math.min(2, i < 3 ? l : l + y)), s: s + i * 1.7, y: 0 }); s += 10; }
-      else if (t === 'dolu') { const n = z() < .35 + etap * .12 ? 2 : 1, d = karis([0, 1, 2].filter(k => k !== l), z).slice(0, n); d.forEach(k => L.push({ t: 'engel', tip: 'dolu', l: k, s: s + 4 })); for (let i = 0; i < 5; i++) L.push({ t: 'meyve', l, s: s + .6 + i * 1.7, y: 0 }); s += 10; }
-      else { const hep = z() < .3 + etap * .1; [0, 1, 2].forEach(k => { if (k === l || hep) L.push({ t: 'engel', tip: t, l: k, s: s + 4.5 }); }); for (let i = 0; i < 5; i++) L.push({ t: 'meyve', l, s: s + 1.1 + i * 1.7, y: t === 'alcak' ? [0, .9, 1.45, .9, 0][i] : 0 }); s += 11; }
-      if (t === son && z() < .3) s += 2; son = t; if (L.length === b) s += 4;
-    }
-    return L;
-  }
+  // Kolaydan zora; son durakta takıldıysa bir basamak kolaylaşır, Altın Yolculuk bir basamak zor başlar
+  const zorluk = (i, takildi, tur) => Math.max(1, Math.min(3, (i < 2 ? 1 : i < 4 ? 2 : 3) + (tur ? 1 : 0) - (takildi ? 1 : 0)));
+  const yildizPuan = (dogru, parilti) => dogru * 6 + Math.min(10, parilti);
+  // Bölüm yıldızı: hepsi ilk denemede 3, en az yarısı 2, bitiren herkese 1
+  const bolumYildiz = (ilk, n) => (ilk >= n ? 3 : ilk * 2 >= n ? 2 : 1);
+  const acik = (k, i) => i === 0 || !!(k.b || {})[i - 1];
+  const sirada = k => { for (let i = 0; i < YER.length; i++) if (!(k.b || {})[i]) return i; return -1; };   // -1: yolculuk bitti
+  // Sınıfın yolculuk kaydı
+  function yolculuk(m, G) { m.k = m.k || {}; const k = m.k[G] || (m.k[G] = {}); k.b = k.b || {}; k.t = k.t || 0; return k; }
+  const YER = [['🌲', 'Fısıldayan Orman'], ['🌾', 'Savana Düzlüğü'], ['🏜️', 'Kum Tapınağı'], ['🐠', 'Mercan Denizi'], ['☁️', 'Bulut Adaları'], ['❄️', 'Buz Ülkesi'], ['🍄', 'Parıltı Mağarası'], ['🌈', 'Fener Tepesi']];
   const SUS = [['fiyonk', '🎀', 5, 'Fiyonk'], ['sapka', '🎉', 15, 'Parti şapkası'], ['gozluk', '🕶️', 30, 'Güneş gözlüğü'], ['tac', '👑', 60, 'Taç'], ['roket', '🚀', 100, 'Roket']];
-  kok.MaceraKural = { mod, FIIL, yakin, secenek, seritler, zorluk, puan, hiz, yildizPuan, yol, SUS, UC, YUZ, CAN: 3, ETAP: 5, DEV: 3 };
+  kok.MaceraKural = { mod, yakin, karis, secenek, zorluk, yildizPuan, bolumYildiz, acik, sirada, yolculuk, YER, SUS, UC, YUZ, DURAK: 6 };
 })(typeof window !== 'undefined' ? window : self);
 
 (function () {
@@ -77,23 +67,19 @@
   const K = window.MaceraKural, KAYNAK = document.currentScript && document.currentScript.src;
   const tiOf = id => TOPICS.findIndex(t => t.id === id), sinif = t => GRADES[t.id] || 0;
 
-  // Kayıt: r rekorlar (konu → puan), y kurtarılan yavru, s takılı süs, son: son oynanan konu, n: oyun sayısı
-  function M() { if (!S.oy || typeof S.oy !== 'object') S.oy = {}; const m = S.oy.mac || (S.oy.mac = {}); m.r = m.r || {}; m.y = m.y || 0; m.n = m.n || 0; return m; }
+  function M() { if (!S.oy || typeof S.oy !== 'object') S.oy = {}; const m = S.oy.mac || (S.oy.mac = {}); m.h = m.h || {}; m.y = m.y || 0; m.n = m.n || 0; return m; }
 
   const css = document.createElement('style');
   css.textContent = `
   .mcBan{position:relative;display:flex;align-items:center;gap:12px;width:100%;border:0;border-radius:22px;padding:12px 14px;margin:4px 0 12px;text-align:left;color:#fff;font:inherit;cursor:pointer;overflow:hidden;
-    background:linear-gradient(100deg,#7b3ff2 0%,#e5408f 55%,#ff8a3d 100%);box-shadow:0 5px 0 #8f2a72,0 10px 20px rgba(150,50,120,.22)}
-  .mcBan.uc{background:linear-gradient(100deg,#2f6bf2 0%,#5a9bff 50%,#a06bff 100%);box-shadow:0 5px 0 #2a4fae,0 10px 20px rgba(50,80,170,.22)}
-  .mcBan.yuz{background:linear-gradient(100deg,#0a6fb5 0%,#0fa3b1 55%,#2dc79a 100%);box-shadow:0 5px 0 #0b5a80,0 10px 20px rgba(20,110,140,.22)}
+    background:linear-gradient(100deg,#1b7f5c 0%,#2f6bd8 55%,#7b4fe0 100%);box-shadow:0 5px 0 #24488f,0 10px 20px rgba(40,80,150,.22)}
   .mcBan:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.3)}
-  .mcBan .e{font-size:44px;line-height:1;transform:scaleX(-1);animation:mcZip .7s ease-in-out infinite alternate}
+  .mcBan .e{font-size:44px;line-height:1;transform:scaleX(-1);animation:mcZip 1.2s ease-in-out infinite alternate}
   .mcBan b{display:block;font-size:21px;line-height:1.15}.mcBan span{display:block;font-size:15px;line-height:1.25}
-  .mcBan i{margin-left:auto;flex:none;font-style:normal;font-weight:900;font-size:17px;background:#fff;color:#7a2a8a;border-radius:999px;padding:9px 14px}
+  .mcBan i{margin-left:auto;flex:none;font-style:normal;font-weight:900;font-size:17px;background:#fff;color:#24488f;border-radius:999px;padding:9px 14px}
   .mcBan:focus-visible,#tM:focus-visible{outline:4px solid #1f4fa0;outline-offset:2px}
   @keyframes mcZip{from{transform:scaleX(-1) translateY(2px) rotate(-3deg)}to{transform:scaleX(-1) translateY(-4px) rotate(4deg)}}
-  #tM{background:linear-gradient(100deg,#7b3ff2,#e5408f);box-shadow:0 5px 0 #8f2a72;color:#fff}
-  #tM.uc{background:linear-gradient(100deg,#2f6bf2,#8b6bff);box-shadow:0 5px 0 #2a4fae}#tM.yuz{background:linear-gradient(100deg,#0a6fb5,#12a594);box-shadow:0 5px 0 #0b5a80}
+  #tM{background:linear-gradient(100deg,#1b7f5c,#2f6bd8);box-shadow:0 5px 0 #24488f;color:#fff}
   .oygames .mcBan{grid-column:1/-1;margin:0}
   .mcYk{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:linear-gradient(#3f9ff0,#cfeaff);color:#fff;font-size:22px;font-weight:800}
   .mcYk b{font-size:64px;animation:mcZip .5s ease-in-out infinite alternate}
@@ -104,12 +90,12 @@
   // ---------------------------------------------------------------- oyunu yükle ve aç
   let yuk = null;
   const betik = ad => new Promise((ok, hata) => { const s = document.createElement('script'); s.src = KAYNAK ? KAYNAK.replace(/macera\.js/, ad) : ad; s.async = false; s.onload = ok; s.onerror = () => { s.remove(); hata(new Error(ad)); }; document.head.appendChild(s); });
-  function ac(ti) {
+  function ac(ti, bolum) {
     if (document.querySelector('#mc,.mcYk')) return; closeModal();
     if (!(ti >= 0)) ti = oneri();
-    const p = document.createElement('div'); p.className = 'mcYk'; p.setAttribute('role', 'status'); p.innerHTML = `<b aria-hidden="true">${TOPICS[ti].emoji}</b>Isınıyor…`; document.body.appendChild(p);
+    const p = document.createElement('div'); p.className = 'mcYk'; p.setAttribute('role', 'status'); p.innerHTML = `<b aria-hidden="true">${TOPICS[ti].emoji}</b>Çanta hazırlanıyor…`; document.body.appendChild(p);
     yuk = yuk || Promise.all([betik('macera-motor.js'), betik('macera-oyun.js')]);
-    yuk.then(() => new Promise(r => setTimeout(r, 30))).then(() => window.MaceraOyun.ac(ti)).then(ok => { p.remove(); if (!ok) window.bildir('Bu cihazda üç boyutlu çizim kapalı görünüyor. Oyun Parkı\'ndaki öteki oyunları oynayabilirsin.', { emoji: '🎮', baslik: 'Koşu açılamadı' }); })
+    yuk.then(() => new Promise(r => setTimeout(r, 30))).then(() => window.MaceraOyun.ac(ti, bolum)).then(ok => { p.remove(); if (!ok) window.bildir('Bu cihazda üç boyutlu çizim kapalı görünüyor. Oyun Parkı\'ndaki öteki oyunları oynayabilirsin.', { emoji: '🎮', baslik: 'Keşif açılamadı' }); })
       .catch(e => { console.warn('macera', e); yuk = null; p.remove(); document.querySelector('#mc') && document.querySelector('#mc').remove(); window.bildir('Oyun indirilemedi. İnternet bağlantını kontrol edip yeniden dener misin?', { emoji: '📡', baslik: 'Bağlantı yok' }); });
   }
   // Sınıfın konularından: son oynanan, yoksa yıldızı eksik ilk konu
@@ -120,8 +106,8 @@
 
   // ---------------------------------------------------------------- girişler
   function afis(ti, metin) {
-    const t = TOPICS[ti], m = K.mod(t.emoji), b = document.createElement('button'); b.className = 'mcBan ' + m;
-    b.innerHTML = `<div class="e" aria-hidden="true">${t.emoji}</div><div style="min-width:0"><b>Safari Koşusu</b><span>${metin || `${t.animal} ile ${K.FIIL[m]}, soruları bil, yavruları kurtar!`}</span></div><i>Oyna</i>`;
+    const t = TOPICS[ti], k = K.yolculuk(M(), sinif(t)), i = K.sirada(k), b = document.createElement('button'); b.className = 'mcBan';
+    b.innerHTML = `<div class="e" aria-hidden="true">${t.emoji}</div><div style="min-width:0"><b>Safari Keşfi</b><span>${metin || (i < 0 ? 'Fener yandı! Altın Yolculuk seni bekliyor' : `${i + 1}. bölüm: ${K.YER[i][1]}`)}</span></div><i>Keşfet</i>`;
     b.onclick = () => { sndTap(); ac(ti); }; return b;
   }
   const _home = home;
@@ -135,35 +121,37 @@
   const _topicSheet = topicSheet;
   topicSheet = function (i) {
     const r = _topicSheet.apply(this, arguments), p = $('tP'), t = TOPICS[i];
-    if (p && t && !$('tM')) { const m = K.mod(t.emoji), b = document.createElement('button'); b.className = 'btn ' + m; b.id = 'tM'; b.textContent = `${t.emoji} ${t.animal} ile ${K.FIIL[m]} (oyun)`; b.onclick = () => { sndTap(); ac(i); }; p.after(b); }
+    if (p && t && !$('tM')) { const b = document.createElement('button'); b.className = 'btn'; b.id = 'tM'; b.textContent = `🧭 ${t.animal} ile keşfe çık (oyun)`; b.onclick = () => { sndTap(); ac(i); }; p.after(b); }
     return r;
   };
 
-  // ---------------------------------------------------------------- sonuç (oyun bitince finish zinciri)
-  // o: {ti, dogru, soru, meyve, yavru, enKombo, skor, metre, yanlis: [{q, vis, a, x}]}
+  // ---------------------------------------------------------------- sonuç (bölüm bitince ya da yarıda bırakılınca finish zinciri)
+  // o: {ti, b: bölüm, B: bölüm bilgisi, tam, soru, dogru, ilk, parilti, yavru, yanlis: [{q, vis, a, x}]}
   function bitti(o) {
-    const m = M(), t = TOPICS[o.ti], eski = m.r[t.id] || 0; m.n++; m.son = t.id; o.rekor = o.skor > eski; o.eski = eski; if (o.rekor) m.r[t.id] = o.skor;
+    const m = M(), t = TOPICS[o.ti], k = K.yolculuk(m, sinif(t)); m.n++; m.son = t.id;
     const once = m.y; m.y += o.yavru; o.sus = K.SUS.filter(s => once < s[2] && m.y >= s[2]);
-    o.xp = K.yildizPuan(o.dogru, o.meyve);
+    if (o.tam) { o.yildiz = K.bolumYildiz(o.ilk, K.DURAK); o.ilkKez = !k.b[o.b]; k.b[o.b] = Math.max(k.b[o.b] || 0, o.yildiz); m.h['o' + o.b] = 1; delete k.ara; }
+    o.xp = K.yildizPuan(o.dogru, o.parilti) + (o.tam ? 10 : 0);
     if (!o.soru) { save(); Q = null; return home(); }
-    Q = { ti: -1, mode: 'oyun', mac: o, n: o.soru, total: o.soru, correct: o.dogru, first: o.dogru, pts: 0, xp: o.xp, time: 0, cur: null };
+    Q = { ti: -1, mode: 'oyun', mac: o, n: o.soru, total: o.soru, correct: o.dogru, first: o.ilk, pts: 0, xp: o.xp, time: 0, cur: null };
     finish();
   }
   const _finish = finish;
   finish = function () { const o = Q && Q.mac, r = _finish.apply(this, arguments); if (o) sonuc(o); return r; };
   function sonuc(o) {
-    const t = TOPICS[o.ti], m = K.mod(t.emoji), iyi = o.dogru / o.soru, m0 = M(); save(); topbar();
-    view.innerHTML = `<div class="card res"><div style="font-size:64px">${t.emoji}</div><h2>${o.rekor && o.eski ? 'Yeni rekor!' : iyi >= .8 ? 'Harika bir yolculuktu!' : 'Güzel yol aldınız!'}</h2>
-        <p style="font-size:34px;font-weight:900;margin:2px 0">${o.skor.toLocaleString('tr')}</p><p class="muted" style="margin:0">${o.rekor ? (o.eski ? `Önceki rekorun ${o.eski.toLocaleString('tr')}` : 'Bu hayvanla ilk rekorun') : `Rekorun ${o.eski.toLocaleString('tr')}`} · ${o.metre} metre</p>
-        <div class="stat"><div><b>${o.dogru}/${o.soru}</b>doğru</div><div><b>${o.yavru}</b>yavru kurtuldu</div><div><b>${o.enKombo}</b>en uzun seri</div></div>
-        <p class="muted" style="font-size:15px;margin:4px 0 0">+${o.xp} ⭐ puan kazandın</p></div>
-      ${o.sus.map(s => `<div class="card res"><div style="font-size:52px">${s[1]}</div><h2>${s[3]} açıldı!</h2><p>Toplam ${m0.y} yavru kurtardın. Başlangıç ekranında takabilirsin.</p></div>`).join('')}
+    const t = TOPICS[o.ti], m0 = M(), k = K.yolculuk(m0, sinif(t)), B = o.B, s = K.sirada(k), sonraki = o.tam && s >= 0 ? s : -1; save(); topbar();
+    view.innerHTML = `<div class="card res">${o.tam ? `<div style="font-size:58px;line-height:1.1">${B.oyuncak[0]}</div><h2>${o.b + 1}. bölüm tamam!</h2>
+        <div class="stars" aria-label="${o.yildiz} yıldız">${[0, 1, 2].map(i => `<span>${i < o.yildiz ? '⭐' : '☆'}</span>`).join('')}</div>
+        <p style="margin:2px 0"><b>${B.kristal ? `${B.kristalAd} kristal ve ${B.oyuncak[1]}` : B.oyuncak[1]}</b> artık senin.</p>` : `<div style="font-size:58px;line-height:1.1">⛺</div><h2>Kamp kurdunuz</h2><p style="margin:2px 0">${t.animal} seni bekliyor. ${B.ad} bölümüne kaldığın yerden devam edersin.</p>`}
+        <div class="stat"><div><b>${o.ilk}/${o.soru}</b>ilk denemede</div><div><b>${o.yavru}</b>yavru kurtuldu</div><div><b>+${o.xp}</b>⭐ puan</div></div></div>
+      ${o.tam ? `<div class="card" style="text-align:center"><p style="font-size:18px;line-height:1.4;margin:0">${s < 0 && o.ilkKez ? 'Gökkuşağı Feneri yeniden yanıyor! Haritada daha zor sorularla <b>Altın Yolculuk</b> açıldı.' : B.merak}</p></div>` : ''}
+      <button class="btn green" id="mcT">${sonraki >= 0 ? `${K.YER[sonraki][0]} ${sonraki + 1}. bölüm: ${K.YER[sonraki][1]} ▶` : o.tam ? '🗺️ Keşif haritası' : '▶ Kaldığın yerden devam et'}</button>
+      ${o.sus.map(s => `<div class="card res"><div style="font-size:52px">${s[1]}</div><h2>${s[3]} açıldı!</h2><p>Toplam ${m0.y} yavru kurtardın. Bölüme başlarken takabilirsin.</p></div>`).join('')}
       ${S.day.rounds === GOAL ? `<div class="card res"><h2>🎯 Günlük hedef tamam!</h2><p>${streakNow()} gündür serin devam ediyor 🔥</p></div>` : ''}
-      ${o.yanlis.length ? `<details class="card" ${iyi < .6 ? 'open' : ''}><summary style="cursor:pointer;min-height:44px;font-weight:800">💡 Takıldığın ${o.yanlis.length} soru</summary><div class="list">${o.yanlis.map(y => `<div class="it"><div>${y.q}</div>${y.vis ? `<div class="vis">${y.vis}</div>` : ''}<div>Doğrusu: <b>${y.a}</b></div>${y.x ? `<div class="steps">${y.x}</div>` : ''}</div>`).join('')}</div></details>` : ''}
-      ${iyi < .6 ? `<button class="btn blue" id="mcD">📖 ${t.name} dersini aç</button>` : ''}
-      <div class="row"><button class="btn ghost" id="mcH">🗺️ Harita</button><button class="btn" id="mcT">${t.emoji} Yeniden ${K.FIIL[m]}</button></div>`;
-    window.scrollTo(0, 0); $('mcH').onclick = home; $('mcT').onclick = () => ac(o.ti); if ($('mcD')) $('mcD').onclick = () => lesson(o.ti, 0);
-    if (o.rekor || iyi >= .8) { sndWin(); confetti([t.emoji, '⭐', '🏆', '🎈']); }
+      ${o.yanlis.length ? `<details class="card"><summary style="cursor:pointer;min-height:44px;font-weight:800">💡 Takıldığın ${o.yanlis.length} soru</summary><div class="list">${o.yanlis.map(y => `<div class="it"><div>${y.q}</div>${y.vis ? `<div class="vis">${y.vis}</div>` : ''}<div>Doğrusu: <b>${y.a}</b></div>${y.x ? `<div class="steps">${y.x}</div>` : ''}</div>`).join('')}</div></details>` : ''}
+      <div class="row"><button class="btn ghost" id="mcH">🏠 Ana sayfa</button>${o.ilk / o.soru < .6 ? `<button class="btn blue" id="mcD">📖 Dersi aç</button>` : `<button class="btn ghost" id="mcY">🔁 Bölümü yinele</button>`}</div>`;
+    window.scrollTo(0, 0); $('mcH').onclick = home; $('mcT').onclick = () => ac(o.ti, sonraki >= 0 ? sonraki : o.tam ? undefined : o.b); if ($('mcD')) $('mcD').onclick = () => lesson(o.ti, 0); if ($('mcY')) $('mcY').onclick = () => ac(o.ti, o.b);
+    if (o.tam) { sndWin(); confetti([t.emoji, '⭐', '💎', B.oyuncak[0]]); }
   }
 
   window.macera = { ac, bitti, kayit: M, kart: y => { if (y) y.prepend(afis(oneri())); } };

@@ -35,8 +35,9 @@
   @keyframes boing{0%{transform:scale(1)}25%{transform:scale(1.25,.8) translateY(4px)}50%{transform:scale(.9,1.15) translateY(-14px)}75%{transform:scale(1.05,.95)}100%{transform:scale(1)}}
   .tickle{animation:tickle .9s ease}
   @keyframes tickle{0%,100%{transform:rotate(0)}10%,30%,50%,70%{transform:rotate(-18deg) scale(1.1)}20%,40%,60%,80%{transform:rotate(18deg) scale(1.1)}}
-  .bug{position:fixed;z-index:35;font-size:38px;cursor:pointer;user-select:none;filter:drop-shadow(0 3px 2px rgba(0,0,0,.2));animation:bugFly 9s linear forwards}
-  @keyframes bugFly{0%{left:-50px;transform:translateY(0) rotate(10deg)}25%{transform:translateY(-40px) rotate(-10deg)}50%{transform:translateY(20px) rotate(10deg)}75%{transform:translateY(-30px) rotate(-10deg)}100%{left:calc(100vw + 50px);transform:translateY(0) rotate(10deg)}}
+  .bug{position:fixed;left:-32px;top:-32px;width:64px;height:64px;z-index:35;pointer-events:none;user-select:none;-webkit-tap-highlight-color:transparent;will-change:transform}
+  .bug svg{display:block;width:100%;height:100%;overflow:visible}
+  .bug .dk{pointer-events:all;cursor:pointer}
   .gift{position:fixed;left:50%;top:45%;z-index:45;transform:translate(-50%,-50%);background:#fff;border:4px solid #ffb703;border-radius:22px;padding:14px 22px;text-align:center;
     font-weight:800;font-size:22px;box-shadow:0 8px 0 rgba(0,0,0,.15);animation:giftIn 2.4s ease forwards;pointer-events:none}
   .gift big{display:block;font-size:56px;line-height:1.1}
@@ -117,31 +118,82 @@
     }
   };
 
-  // ---------- haritada uçan uğur böceği ----------
+  // ---------- ana ekrandan geçen böcek: üstten çizim, gittiği yöne döner; kelebek çırpınıp konar, uğur böceği dura dura yürür, arı havada asılı kalır
   const weekId = () => Math.floor((Date.now() / 864e5 + 3) / 7);
+  const cift = h => `<g class="kn">${h}</g><g class="kn" data-y="-1">${h}</g>`;   // sağ kanat ve aynadaki eşi
+  const BOCEK = {
+    kelebek: { e: '🦋', hiz: 88, don: 3.2, sapma: 1.5, dur: [1800, 3400], golge: '5px 15px 3px', boy: 1,
+      c: cift('<path d="M1-4C7-22 25-27 28-18 30-9 17-1 1 0Z" fill="#f58a1f" stroke="#3b2416" stroke-width="2.2" stroke-linejoin="round"/><path d="M1 0C15 0 22 8 18 16 13 23 4 16 1 5Z" fill="#ffb347" stroke="#3b2416" stroke-width="2" stroke-linejoin="round"/><path d="M4-4 23-19M4-3 25-11M4 2 15 13" stroke="#3b2416" stroke-width="1" fill="none"/><circle cx="25" cy="-19" r="1.5" fill="#fff"/><circle cx="26.5" cy="-14" r="1.2" fill="#fff"/>')
+        + '<path d="M-1-11Q-3-18-7-20M1-11Q3-18 7-20" stroke="#3b2416" stroke-width="1" fill="none" stroke-linecap="round"/><ellipse rx="2.1" ry="9.5" cy="1" fill="#3b2416"/><circle cy="-10" r="2.5" fill="#3b2416"/>' },
+    ugur: { e: '🐞', hiz: 34, don: 2.2, sapma: .7, dur: [700, 2200], golge: '0 2px 1px', boy: .58,
+      c: [-9, 0, 9].map((y, i) => `<path class="by" data-i="${i}" d="M8 ${y}L16 ${y - 3 + i * 3}L20 ${y - 5 + i * 6}"/><path class="by" data-i="${i + 1}" data-y="-1" d="M-8 ${y}L-16 ${y - 3 + i * 3}L-20 ${y - 5 + i * 6}"/>`).join('').replace(/<path /g, '<path fill="none" stroke="#241c1c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" ')
+        + '<path d="M-3-19Q-6-25-10-26M3-19Q6-25 10-26" stroke="#241c1c" stroke-width="1.5" fill="none" stroke-linecap="round"/><circle cy="-14" r="8" fill="#241c1c"/><circle cx="-4.5" cy="-17" r="2" fill="#fff"/><circle cx="4.5" cy="-17" r="2" fill="#fff"/><ellipse rx="14" ry="16" cy="2" fill="#dd2c22"/><path d="M0-13V18" stroke="#241c1c" stroke-width="1.8"/><g fill="#241c1c"><circle cx="-7" cy="-5" r="3"/><circle cx="7" cy="-5" r="3"/><circle cx="-7.500" cy="6" r="2.800"/><circle cx="7.500" cy="6" r="2.800"/><circle cy="-10" r="2.600"/></g><ellipse cx="-5" cy="-7" rx="5" ry="3" fill="#fff" opacity=".28" transform="rotate(-35-5-7)"/>' },
+    ari: { e: '🐝', hiz: 135, don: 5, sapma: 2.6, dur: [500, 1300], golge: '4px 13px 3px', boy: .62,
+      c: '<ellipse rx="8" ry="13" cy="7" fill="#f6b81c"/><path d="M-7.300 3H7.300M-7.800 8.500H7.800M-6 14H6" stroke="#33241a" stroke-width="3"/><circle cy="-6" r="7.500" fill="#d9951a"/><circle cy="-15" r="5" fill="#33241a"/><path d="M-2-19-5-25M2-19 5-25" stroke="#33241a" stroke-width="1.400" stroke-linecap="round"/>'
+        + cift('<ellipse cx="14" cy="-5" rx="13" ry="5" transform="rotate(-18 4-5)" fill="#dff1ff" opacity=".72" stroke="#9fc0d8" stroke-width=".8"/><ellipse cx="11" cy="3" rx="9" ry="3.600" transform="rotate(14 3 2)" fill="#dff1ff" opacity=".62" stroke="#9fc0d8" stroke-width=".7"/>') }
+  };
+  const aci = a => Math.atan2(Math.sin(a), Math.cos(a));
+  // Bir kare: hedefe doğru yumuşak döner, rüzgârda hafif sapar; durakta bekler. Saf hesap, çizmez.
+  function bocekAdim(o, T, dt, W, H) {
+    o.t += dt;
+    if (o.bekle > 0) { o.bekle -= dt * 1000; o.v += (0 - o.v) * Math.min(1, dt * 7); }
+    else {
+      const h = o.yol[0], u = Math.hypot(h[0] - o.x, h[1] - o.y);
+      if (u < 26 + T.hiz * .12) { o.yol.shift(); if (!o.yol.length) return false; if (h[2]) o.bekle = h[2]; }
+      else {
+        o.sap += ((Math.random() - .5) * 2 * T.sapma - o.sap * 1.6) * Math.min(1, dt * 3);
+        const f = aci(Math.atan2(h[1] - o.y, h[0] - o.x) + o.sap * Math.min(1, u / 160) - o.a); o.a += Math.max(-T.don * dt, Math.min(T.don * dt, f * dt * 4));
+        o.v += (T.hiz * (1 - .55 * Math.min(1, Math.abs(f) / 1.6)) - o.v) * Math.min(1, dt * 3);
+      }
+    }
+    o.x += Math.cos(o.a) * o.v * dt; o.y += Math.sin(o.a) * o.v * dt; o.gez += o.v * dt;
+    return o.t < 150 && o.x > -90 && o.x < W + 90 && o.y > -90 && o.y < H + 90;
+  }
+  function bocekYolu(T, W, H) {   // kenardan girer, bir iki yerde durur, karşıdan çıkar
+    const sol = Math.random() < .5, y = () => 90 + Math.random() * Math.max(80, H - 250), n = W > 700 ? 3 : 2, L = [];
+    for (let i = 1; i <= n; i++) { const k = (i - .5 + (Math.random() - .5) * .5) / n; L.push([W * (sol ? k : 1 - k), y(), T.dur[0] + Math.random() * (T.dur[1] - T.dur[0])]); }
+    L.push([sol ? W + 70 : -70, y()]); const y0 = y();
+    return { x: sol ? -45 : W + 45, y: y0, a: sol ? 0 : Math.PI, v: T.hiz, t: 0, gez: 0, sap: 0, bekle: 0, yol: L };
+  }
   let bugTimer = null;
+  function bocekGel(ad) {
+    const T2 = BOCEK[ad], b = document.createElement('div'); b.className = 'bug'; b.dataset.ad = ad; b.style.filter = `drop-shadow(${T2.golge} rgba(40,30,20,.24))`;
+    b.innerHTML = `<svg viewBox="-32 -32 64 64" aria-hidden="true"><g class="gv">${T2.c}</g><circle class="dk" r="22" fill="none"/></svg>`;
+    const o = bocekYolu(T2, innerWidth, innerHeight), gv = b.querySelector('.gv'), K = [...b.querySelectorAll('.kn')], B = [...b.querySelectorAll('.by')]; let son = 0, tut = false, faz = 0;
+    const kare = z => {
+      if (!b.isConnected) return; const dt = son ? Math.min(.1, (z - son) / 1000) : .016; son = z;
+      if (!tut) { if (!bocekAdim(o, T2, dt, innerWidth, innerHeight) || Q || !view.querySelector('.hello')) return b.remove(); }
+      const konuk = Math.max(0, 1 - o.v / (T2.hiz * .5)); let s = 1, yy = 0;
+      if (ad === 'kelebek') { faz += dt * (30 - 26.5 * konuk); s = .58 + .42 * Math.cos(faz); yy = Math.sin(faz) * 3.5 * (1 - konuk); }   // uçarken hızlı çırpar, konunca kanadını ağır ağır açıp kapatır
+      else if (ad === 'ari') { faz += dt * 95; s = .72 + .28 * Math.cos(faz); yy = Math.sin(o.t * 5) * 2.5; }
+      else B.forEach(e => { const k = Math.sin(o.gez * .42 + (+e.dataset.i % 2) * Math.PI) * 11; e.setAttribute('transform', `rotate(${(k * (e.dataset.y ? -1 : 1)).toFixed(1)} ${e.dataset.y ? -8 : 8} 0)`); });
+      K.forEach(e => e.setAttribute('transform', `scale(${((e.dataset.y ? -1 : 1) * s).toFixed(3)} 1)`));
+      gv.setAttribute('transform', `rotate(${(o.a * 57.2958 + 90).toFixed(1)}) scale(${T2.boy})`);
+      b.style.transform = `translate(${o.x.toFixed(1)}px,${(o.y + yy).toFixed(1)}px)`; requestAnimationFrame(kare);
+    };
+    b.onclick = ev => {
+      ev.stopPropagation(); if (tut) return; tut = true;
+      const d = today(); if (!S.bugs || S.bugs.d !== d) S.bugs = { d, n: 0 };
+      let msg = T('Yakaladın! 🎉');
+      if (S.bugs.n < 3) {
+        S.bugs.n++; S.xp += 2;
+        const w = weekId(); if (!S.wk || S.wk.id !== w) S.wk = { id: w, xp: 0 }; S.wk.xp += 2;
+        save(); topbar(); msg = T('Yakaladın! +2 ⭐');
+      }
+      bubble(b, msg); hearts(b, ['✨', '⭐', T2.e]);
+      if (S.sound) beep([[1047, .06], [1319, .06], [1568, .12]]);
+      setTimeout(() => b.remove(), 600);
+    };
+    document.body.appendChild(b); requestAnimationFrame(kare); return b;
+  }
   function scheduleBug() {
     clearTimeout(bugTimer);
     bugTimer = setTimeout(() => {
-      if (Q || !view.querySelector('.hello') || document.querySelector('.bug') || !$('modal').classList.contains('hidden')) return scheduleBug();
-      const b = document.createElement('div'); b.className = 'bug'; b.textContent = pickR(['🐞', '🦋', '🐞', '🦋', '🐝']);
-      b.style.top = (90 + Math.random() * Math.max(100, window.innerHeight - 260)) + 'px';
-      b.onclick = ev => {
-        ev.stopPropagation(); b.style.animationPlayState = 'paused';
-        const d = today(); if (!S.bugs || S.bugs.d !== d) S.bugs = { d, n: 0 };
-        let msg = T('Yakaladın! 🎉');
-        if (S.bugs.n < 3) {
-          S.bugs.n++; S.xp += 2;
-          const w = weekId(); if (!S.wk || S.wk.id !== w) S.wk = { id: w, xp: 0 }; S.wk.xp += 2;
-          save(); topbar(); msg = T('Yakaladın! +2 ⭐');
-        }
-        bubble(b, msg); hearts(b, ['✨', '⭐', b.textContent]);
-        if (S.sound) beep([[1047, .06], [1319, .06], [1568, .12]]);
-        setTimeout(() => b.remove(), 600);
-      };
-      document.body.appendChild(b); setTimeout(() => b.remove(), 9200);
+      const az = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
+      if (!az && !document.hidden && !Q && view.querySelector('.hello') && !document.querySelector('.bug') && $('modal').classList.contains('hidden')) bocekGel(pickR(['kelebek', 'ugur', 'kelebek', 'ugur', 'ari']));
       scheduleBug();
     }, 25000 + Math.random() * 35000);
   }
+  window.__bocek = { gel: bocekGel, adim: bocekAdim, yol: bocekYolu, tur: BOCEK };   // denemeler için
   scheduleBug();
 })();

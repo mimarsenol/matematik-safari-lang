@@ -148,7 +148,8 @@
   .bz-pill{background:#fff;border-radius:999px;padding:5px 12px;font-weight:800;font-size:17px;box-shadow:0 3px 0 var(--line);display:flex;align-items:center;gap:4px}
   .bz-pill.c{background:#fff4cc;box-shadow:0 3px 0 #f0d98a}.bz-pill.f{background:#ffe7d6;box-shadow:0 3px 0 #f6c3a0}
   .bz-svg{display:block;width:100%;height:auto}
-  .bz-an{position:absolute;font-size:clamp(20px,7vw,30px);line-height:1;filter:drop-shadow(0 3px 0 rgba(0,0,0,.18));transition:left 3s ease-in-out,top 3s ease-in-out;pointer-events:none}
+  .bz-an{position:absolute;font-size:clamp(20px,7vw,30px);line-height:1;filter:drop-shadow(0 3px 0 rgba(0,0,0,.18));transition:left var(--sure,3s) cubic-bezier(.3,.08,.7,.92),top var(--sure,3s) cubic-bezier(.3,.08,.7,.92);pointer-events:none;--yon:-1}
+  .bz-an.rf{--yon:1}   /* görsel sağa bakar; öne eğilme yönü */
   .bz-an.baby{font-size:clamp(13px,4.5vw,18px)}
   .bz-an.hop{animation:bzh .6s}
   .bz-egg{position:absolute;font-size:18px;animation:bzw 1.6s ease-in-out infinite;pointer-events:none}
@@ -180,7 +181,7 @@
   .iz-map>svg{position:absolute;left:0;top:0;display:block}
   .iz-front{pointer-events:none}
   .iz-layer{position:absolute;inset:0;pointer-events:none}
-  .bz-an.iz{position:absolute;font-size:var(--az);transform:translate(-50%,-86%);translate:0 calc(-1 * var(--ch,0px));transition:left 2.8s ease-in-out,top 2.8s ease-in-out,translate 1.6s ease-in-out;filter:drop-shadow(0 3px 0 rgba(0,0,0,.2))}
+  .bz-an.iz{position:absolute;font-size:var(--az);transform:translate(-50%,-86%);translate:0 calc(-1 * var(--ch,0px));transition:left var(--sure,2.8s) cubic-bezier(.3,.08,.7,.92),top var(--sure,2.8s) cubic-bezier(.3,.08,.7,.92),translate 1.6s ease-in-out;filter:drop-shadow(0 3px 0 rgba(0,0,0,.2))}
   .bz-an.iz.baby{font-size:calc(var(--az)*.62)}
   .bz-art{width:1.4em;height:1.05em;display:inline-block;vertical-align:bottom;overflow:visible}
   .bz-hyb .bz-art{width:1.25em}
@@ -201,8 +202,8 @@
   .bz-an i{display:inline-block;font-style:normal}
   .bz-img{width:1.6em;height:1.6em;object-fit:contain;display:inline-block;vertical-align:bottom;-webkit-user-drag:none}
   .bz-hyb .bz-img{width:1.1em;height:1.1em}
-  .bz-an:not(.sv)>i{transition:transform .42s ease-in-out}
-  .bz-an .ax{display:inline-block;font-style:normal;transform-origin:50% 100%;animation:bzIdle 2.6s ease-in-out infinite}
+  .bz-an:not(.sv)>i{transition:transform .24s ease-in-out}
+  .bz-an .ax{display:inline-block;font-style:normal;transform-origin:50% 100%;animation:bzIdle 3.4s ease-in-out infinite}
   .bz-art .fr{display:none}.bz-an.face .bz-art .fr{display:inline}.bz-an.face .bz-art .sd{display:none}
   .bz-art g{transform-box:fill-box}
   .bz-art .lga rect,.bz-art .lgb rect{transform-box:fill-box;transform-origin:50% 8%}
@@ -213,19 +214,26 @@
   .walk .bz-art .lga rect:nth-child(1),.walk .bz-art .lgb rect:nth-child(2),.climbing .bz-art .lga rect:nth-child(1),.climbing .bz-art .lgb rect:nth-child(2){animation:bzLeg .42s ease-in-out infinite alternate}
   .walk .bz-art .lga rect:nth-child(2),.walk .bz-art .lgb rect:nth-child(1),.climbing .bz-art .lga rect:nth-child(2),.climbing .bz-art .lgb rect:nth-child(1){animation:bzLeg .42s ease-in-out infinite alternate-reverse}
   .walk.sv .ax{animation:bzBob .21s ease-in-out infinite alternate}
-  .walk:not(.sv) .ax{animation:bzWaddle .5s ease-in-out infinite alternate}
+  /* yürüyüş hayvanına göre: kedi köpek tırıs gider, fil ağır basar, tavşan zıplar, kuş paytak yürür, kaplumbağa sürünür */
+  .walk:not(.sv) .ax{animation:bzTiris .44s ease-in-out infinite}
+  .walk.y-agir .ax{animation:bzAgir 1.1s ease-in-out infinite}
+  .walk.y-zip .ax{animation:bzZipla .5s linear infinite}
+  .walk.y-kus .ax{animation:bzPaytak .56s ease-in-out infinite}
+  .walk.y-yer .ax{animation:bzSurun .9s ease-in-out infinite}
   .eat.sv .sd .hd{animation:bzNibble .45s ease-in-out infinite alternate}
-  .eat:not(.sv) .ax{animation:bzPeck .45s ease-in-out infinite alternate}
+  .eat:not(.sv) .ax{animation:bzPeck 2.8s ease-in-out}
+  .eat.y-kus .ax{animation:bzGaga .7s ease-in-out infinite}
   .face .ax{animation:bzBob .9s ease-in-out 2 alternate}
-  .look .ax{animation:bzLook 1.1s ease-in-out 2 alternate}
-  .play .ax{animation:bzJump .7s ease-out 2}
+  .look .ax{animation:bzLook 2.3s ease-in-out}
+  .play .ax{animation:bzJump .62s linear 2}
   .sleep .ax{transform:translateY(8%) scaleY(.86);animation:bzSnore 3s ease-in-out infinite}
   .sleep .bz-art .ey{animation:none;transform:scaleY(.12)}
   .sleep .bz-art .tl{animation:none}
   .sleep .bz-art .lga,.sleep .bz-art .lgb{transform-origin:50% 0;transform:scaleY(.35)}
   .climbing .ax{animation:bzClimb .3s ease-in-out infinite alternate}
   .swing .ax{transform-origin:50% 0;animation:bzSwing 1.3s ease-in-out 2 alternate}
-  .flap .ax,.fly .ax{animation:bzFlap .16s ease-in-out infinite alternate}
+  .flap .ax,.fly .ax{animation:bzFlap .15s ease-in-out infinite alternate}
+  .fly>i{animation:bzSuz 1.5s ease-in-out infinite}
   .bz-an.swim .ax{clip-path:inset(0 0 40% 0);transform:translateY(34%);animation:bzSwimA 1.4s ease-in-out infinite alternate}
   .bz-an.swim.swimming .ax{animation:bzSwimA .7s ease-in-out infinite alternate}
   .bz-an.swim.dive .ax{clip-path:none;animation:bzDive 1.4s ease-in-out}
@@ -240,16 +248,22 @@
   @keyframes bzBreath{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.035)}}
   @keyframes bzLeg{from{transform:rotate(-24deg)}to{transform:rotate(24deg)}}
   @keyframes bzBob{from{transform:translateY(0)}to{transform:translateY(-6%)}}
-  @keyframes bzWaddle{0%{transform:rotate(-8deg) translateY(0) scale(1.03,.97)}50%{transform:rotate(0) translateY(-12%) scale(.97,1.04)}100%{transform:rotate(8deg) translateY(0) scale(1.03,.97)}}
+  @keyframes bzTiris{0%,50%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-3.5%) rotate(1.3deg)}75%{transform:translateY(-3.5%) rotate(-1.3deg)}}
+  @keyframes bzAgir{0%,50%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-1.6%) rotate(.9deg)}75%{transform:translateY(-1.6%) rotate(-.9deg)}}
+  @keyframes bzZipla{0%{transform:translateY(0) rotate(calc(var(--yon)*-3deg))}20%{transform:translateY(-15%) rotate(calc(var(--yon)*-8deg))}40%{transform:translateY(-22%) rotate(0)}60%{transform:translateY(-15%) rotate(calc(var(--yon)*7deg))}80%,90%{transform:translateY(0) rotate(calc(var(--yon)*2deg)) scaleY(.96)}100%{transform:translateY(0) rotate(calc(var(--yon)*-3deg))}}
+  @keyframes bzPaytak{0%,50%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-2%) rotate(3.2deg)}75%{transform:translateY(-2%) rotate(-3.2deg)}}
+  @keyframes bzSurun{0%,100%{transform:scaleX(1)}50%{transform:scaleX(1.022)}}
+  @keyframes bzSuz{0%,100%{margin-top:0}50%{margin-top:-.22em}}
   @keyframes bzNibble{from{transform:rotate(8deg)}to{transform:rotate(24deg) translateY(10%)}}
-  @keyframes bzPeck{from{transform:rotate(0)}to{transform:rotate(-16deg) translateY(4%)}}
-  @keyframes bzLook{from{transform:scale(1)}to{transform:scale(1.08,.95)}}
-  @keyframes bzJump{0%{transform:translateY(0) scale(1.08,.9)}35%{transform:translateY(-38%) scale(.95,1.06)}70%{transform:translateY(0) scale(1.1,.88)}100%{transform:none}}
+  @keyframes bzPeck{0%,100%{transform:rotate(0)}18%,34%,50%,66%,82%{transform:rotate(calc(var(--yon)*8deg))}26%,42%,58%,74%{transform:rotate(calc(var(--yon)*6.4deg))}}   /* başını eğip otlar, çiğner, doğrulur */
+  @keyframes bzGaga{0%,45%,100%{transform:rotate(0)}65%,75%{transform:rotate(calc(var(--yon)*15deg))}}
+  @keyframes bzLook{0%,100%{transform:rotate(0)}22%,78%{transform:rotate(calc(var(--yon)*-2.6deg)) translateY(-1%)}}
+  @keyframes bzJump{0%,100%{transform:none}14%{transform:scaleY(.95)}34%{transform:translateY(-13%)}50%{transform:translateY(-17%)}66%{transform:translateY(-13%)}86%{transform:scaleY(.96)}}
   @keyframes bzZz{0%,100%{transform:translateY(0);opacity:.6}50%{transform:translateY(-30%);opacity:1}}
-  @keyframes bzClimb{from{transform:rotate(-9deg) translateX(-5%)}to{transform:rotate(9deg) translateX(5%)}}
-  @keyframes bzSwing{from{transform:rotate(-16deg)}to{transform:rotate(16deg)}}
-  @keyframes bzFlap{from{transform:scaleY(1) translateY(0)}to{transform:scaleY(.8) translateY(-8%)}}
-  @keyframes bzSwimA{from{transform:translateY(34%) rotate(-5deg)}to{transform:translateY(30%) rotate(5deg)}}
+  @keyframes bzClimb{from{transform:rotate(-3deg) translateY(1%)}to{transform:rotate(3deg) translateY(-2%)}}
+  @keyframes bzSwing{from{transform:rotate(-2.5deg)}to{transform:rotate(2.5deg)}}
+  @keyframes bzFlap{from{transform:scaleY(1)}to{transform:scaleY(.9) translateY(-3%)}}
+  @keyframes bzSwimA{from{transform:translateY(34%) rotate(-1.6deg)}to{transform:translateY(31.5%) rotate(1.6deg)}}
   @keyframes bzDive{0%{transform:translateY(34%)}40%{transform:translateY(-75%) rotate(-28deg)}70%{transform:translateY(-35%) rotate(28deg)}100%{transform:translateY(34%)}}
   @keyframes bzRip{0%{transform:scale(.6);opacity:.9}100%{transform:scale(1.35);opacity:0}}
   @keyframes bzFish{from{transform:translateY(0) rotate(-6deg)}to{transform:translateY(-3px) rotate(6deg)}}
@@ -283,12 +297,12 @@
   body.bz-full .bz-acts button{padding:5px 4px;font-size:12px;box-shadow:0 3px 0 rgba(0,0,0,.18)}
   body.bz-full .bz-acts button b{font-size:22px}
   body.bz-full .iz-zoom{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));right:10px;z-index:31}
-  @keyframes bzIdle{0%,100%{transform:scale(1,1)}50%{transform:scale(1.025,.965)}}
+  @keyframes bzIdle{0%,100%{transform:scale(1,1)}50%{transform:scale(1.004,1.014)}}
   @keyframes bzSnore{0%,100%{transform:translateY(8%) scale(1,.86)}50%{transform:translateY(8%) scale(1.04,.82)}}
   .iz-v img{height:2.5em;width:auto;display:block}
   .iz-v em{display:inline-block;font-style:normal;transform-origin:50% 100%}
   .iz-v.go em{animation:bzStep .38s ease-in-out infinite alternate}
-  @keyframes bzStep{from{transform:translateY(0) rotate(-5deg)}to{transform:translateY(-14%) rotate(5deg)}}
+  @keyframes bzStep{from{transform:translateY(0) rotate(-1.5deg)}to{transform:translateY(-3.5%) rotate(1.5deg)}}
   .iz-back .sw,.iz-front .sw{transform-box:fill-box;transform-origin:50% 100%;animation:bzSway 3.6s ease-in-out infinite}
   @keyframes bzSway{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.6deg)}}
   @keyframes bzh{0%,100%{transform:translateY(0)}40%{transform:translateY(-10px)}}
@@ -343,9 +357,11 @@
     return bodyOf(emojiOf(id));
   }
   // Hayvan öğesi: <span.bz-an> (konum, yükseklik) > <i> (yön) > <em.ax> (hareket) > görsel
+  const YUR = {}; for (const [k, L] of Object.entries({ 'y-agir': '🐘 🐻 🦒 🐼 🐫 🦖 🐨', 'y-zip': '🐰 🐸 🦘 🐿️', 'y-kus': '🐧 🐥 🐓 🦩 🦉 🦅 🦜', 'y-yer': '🐢 🐊 🦎 🦔 🐜 🐞 🐛 🐝 🦋 🦭 🐙 🐬 🐳' })) for (const e of L.split(' ')) YUR[e] = k;
+  const HIZ = { 'y-agir': .75, 'y-zip': 1.5, 'y-kus': .7, 'y-yer': .45 };   // saniyede kendi boyunun kaç katı yol alır
   function animalSpan(p, cls, style) {
     const h = art(p.sp), rf = h.indexOf('data-f="r"') > -1 && h.indexOf('bz-hyb') < 0;
-    return `<span class="bz-an ${cls}${rf ? ' rf' : ''}" data-food="${foodOf(p.sp)}" style="${style}"><i><em class="ax">${h}</em></i></span>`;
+    return `<span class="bz-an ${cls}${rf ? ' rf' : ''} ${YUR[emojiOf(p.sp)] || ''}" data-food="${foodOf(p.sp)}" style="${style}"><i><em class="ax">${h}</em></i></span>`;
   }
 
   // ---------------------------------------------------------------- yaşam alanındaki yerler (ağaç, kaya, su) — arsa içi ızgara koordinatı + yükseklik(px)
@@ -380,12 +396,17 @@
   function setFlip(a, f) { a.dataset.flip = f ? '1' : ''; a.firstChild.style.transform = f ? 'scaleX(-1)' : ''; }
   function turn(a, f, then) {   // çizimli hayvan önce öne döner (3B dönüş hissi), emoji yavaşça döner
     if (a.classList.contains('sv')) { a.classList.add('face'); setTimeout(() => { setFlip(a, f); setTimeout(() => { a.classList.remove('face'); then && then(); }, 170); }, 260); }
-    else { setFlip(a, f); setTimeout(() => then && then(), 430); }
+    else { setFlip(a, f); setTimeout(() => then && then(), 260); }
   }
   const hold = (a, ms, cls, after) => { a._t = setTimeout(() => { a._t = null; if (cls) a.classList.remove(cls); a.querySelectorAll('.fx.food').forEach(e => e.remove()); after && after(); }, ms); };
   function moveTo(a, x, y, unit, cls, after) {
     const ox = parseFloat(a.style.left) || 0, f = a.classList.contains('rf') ? x < ox : x > ox;
-    const go = () => { a.classList.add(cls); a.style.left = f1(x) + unit; a.style.top = f1(y) + unit; if (unit === 'px') a.style.zIndex = Math.round(y) + (a.dataset.up ? 80 : 0); hold(a, 2750, cls, after); };
+    // süre yola göre: yakına çabuk, uzağa uzun sürede gider; zıplayan tam sıçrayışla durur
+    const ku = a.parentElement, kx = unit === '%' ? ku.clientWidth / 100 : 1, ky = unit === '%' ? ku.clientHeight / 100 : 1, yol = Math.hypot((x - ox) * kx, (y - (parseFloat(a.style.top) || 0)) * ky);
+    const yr = Object.keys(HIZ).find(k => a.classList.contains(k)), hiz = (cls === 'fly' ? 2.2 : cls === 'swimming' ? .8 : cls === 'climbing' ? .7 : HIZ[yr] || 1.15) * (parseFloat(getComputedStyle(a).fontSize) || 30);
+    let ms = Math.max(600, Math.min(7000, yol / hiz * 1000)); if (cls === 'walk' && yr === 'y-zip') ms = Math.max(1, Math.round(ms / 500)) * 500;
+    a.style.setProperty('--sure', ms / 1000 + 's');
+    const go = () => { a.classList.add(cls); a.style.left = f1(x) + unit; a.style.top = f1(y) + unit; if (unit === 'px') a.style.zIndex = Math.round(y) + (a.dataset.up ? 80 : 0); hold(a, ms, cls, after); };
     a._t = 1;
     if (Math.abs(x - ox) > 3 && f !== (a.dataset.flip === '1')) turn(a, f, go); else go();
   }
